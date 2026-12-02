@@ -126,6 +126,27 @@ describe('differentiateProjects', () => {
     expect(result).toEqual([])
   })
 
+  it('matches a project title against a work title with a dash-separated subtitle (production shape)', () => {
+    const work = [workEntry('Study.IQ — EdTech Platform'), workEntry('Kanban Tab — Chrome Extension')]
+    const result = differentiateProjects(
+      [projectEntry('Study.IQ'), projectEntry('Kanban Tab'), projectEntry('GitHub PR Reviewer')],
+      work
+    )
+    expect(result.map((p) => p.title)).toEqual(['GitHub PR Reviewer'])
+  })
+
+  it('matches a project title against a work title with a colon-separated subtitle', () => {
+    const work = [workEntry('Kanban Tab: New Tab Board')]
+    const result = differentiateProjects([projectEntry('Kanban Tab')], work)
+    expect(result).toEqual([])
+  })
+
+  it('keeps projects whose titles differ beyond a shared prefix', () => {
+    const work = [workEntry('Kanban Tab — Chrome Extension')]
+    const result = differentiateProjects([projectEntry('Kanban')], work)
+    expect(result.map((p) => p.title)).toEqual(['Kanban'])
+  })
+
   it('keeps every project when no work entry overlaps', () => {
     const projects = [projectEntry('Kanban Tab'), projectEntry('Guardian Services')]
     expect(differentiateProjects(projects, [])).toHaveLength(2)

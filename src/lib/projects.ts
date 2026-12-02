@@ -11,6 +11,14 @@ export function normalizeText(value: string): string {
     .replace(/[.!?]+$/, "")
 }
 
+/** Collapse a title to its comparable key: the normalized text before a
+ * dash/colon subtitle separator, so a CMS project titled "Study.IQ" matches
+ * its work case study "Study.IQ — EdTech Platform". */
+export function titleKey(value: string): string {
+  const [head] = normalizeText(value).split(/\s+[—–-]\s+|:\s+/)
+  return head.replace(/[\s—–:-]+$/, "").trim()
+}
+
 // ─── Highlight cleanup ────────────────────────────────────────────────────────
 
 /** A highlight restates the description when equal or when one extends the other. */
@@ -84,10 +92,6 @@ export function differentiateProjects(
   projects: ProjectEntry[],
   workEntries: WorkEntry[]
 ): ProjectEntry[] {
-  const caseStudyTitles = new Set(
-    workEntries.map((entry) => normalizeText(entry.title))
-  )
-  return projects.filter(
-    (project) => !caseStudyTitles.has(normalizeText(project.title))
-  )
+  const caseStudyKeys = new Set(workEntries.map((entry) => titleKey(entry.title)))
+  return projects.filter((project) => !caseStudyKeys.has(titleKey(project.title)))
 }
