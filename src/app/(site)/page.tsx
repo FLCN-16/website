@@ -16,6 +16,7 @@ import { ProjectsGrid } from '@/components/sections/projects-grid'
 import { Education } from '@/components/sections/education'
 import { Certifications } from '@/components/sections/certifications'
 import { CtaBanner } from '@/components/sections/cta-banner'
+import { ctaBannerCopy } from '@/lib/availability'
 import { JsonLd } from '@/components/structured-data/json-ld'
 import { SectionTracker } from '@/components/site/section-tracker'
 import { graph, personNode, profilePageNode, webPageNode } from '@/lib/structured-data'
@@ -139,8 +140,7 @@ export default async function Home() {
       <Education items={educationItems} />
       <Certifications items={certificationItems} />
       <CtaBanner
-        eyebrow="Let's work together"
-        heading="Open to new opportunities"
+        {...ctaBannerCopy(cmsSettings?.availability?.available ?? false)}
         body="I'm selectively exploring senior full-stack and tech-lead roles at product companies. If you're building something ambitious and care about craft, let's talk."
         primaryCta={{ label: 'Get In Touch', href: '/contact' }}
         secondaryCta={{ label: 'View My Stack', href: '/stack' }}
