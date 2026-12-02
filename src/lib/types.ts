@@ -34,6 +34,7 @@ export interface ProjectEntry {
   endDate?: string
   highlights: string[]
   featured?: boolean
+  cover?: { url: string; width?: number | null; height?: number | null; alt?: string | null } | null
 }
 
 export interface TimelineEntry {
