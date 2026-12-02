@@ -22,7 +22,6 @@ import { SectionTracker } from '@/components/site/section-tracker'
 import { graph, personNode, profilePageNode, webPageNode } from '@/lib/structured-data'
 import { buildIdentity } from '@/lib/site-identity'
 import { createMetadata } from '@/lib/metadata'
-import { differentiateProjects } from '@/lib/projects'
 import { PostRow } from '@/components/writing/post-row'
 import type { WorkEntry, ProjectEntry, TimelineEntry, EducationEntry, CertificationEntry, Post } from '@/lib/types'
 
@@ -69,15 +68,12 @@ export default async function Home() {
   const cmsSettings = settingsResult.status === 'fulfilled' ? settingsResult.value : null
   const identity = buildIdentity(cmsSettings)
 
-  // Selected Work owns in-depth case studies; the Projects section shows only
-  // standalone shipped things — an engagement never appears in both sections.
-  // Differentiation is scoped to the case studies Selected Work renders
-  // (slice(0, 3)): production models every project as a case study too, so
-  // comparing against the full work list would empty this section.
-  const featuredProjects = differentiateProjects(
-    allProjects.filter((p) => p.featured),
-    workEntries.slice(0, 3)
-  ).slice(0, 6)
+  // The Featured projects section shows every project in the CMS collection —
+  // no featured-flag requirement and no Selected Work overlap exclusion. The
+  // user reported the filtered section as "removed" (it collapsed to a
+  // one-card static grid), so the swiper now renders the projects themselves.
+  // It is hidden only when the collection is genuinely empty.
+  const homepageProjects = allProjects
 
   return (
     <>
@@ -118,8 +114,8 @@ export default async function Home() {
         />
       )}
       <SelectedWork projects={workEntries.slice(0, 3)} showViewAll />
-      {featuredProjects.length > 0 && (
-        <ProjectsGrid projects={featuredProjects} showViewAll carousel />
+      {homepageProjects.length > 0 && (
+        <ProjectsGrid projects={homepageProjects} showViewAll carousel />
       )}
       {recentPosts.length > 0 && (
         <section id="latest-writing" className="py-16 border-t border-border">

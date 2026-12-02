@@ -225,9 +225,10 @@ export function ProjectsGrid({
           </div>
         )}
 
-        {/* A carousel needs at least three cards for a meaningful peek; fewer
-            render as the static grid. */}
-        {carousel && projects.length >= 3 ? (
+        {/* The carousel renders for any non-empty set — the user wants the
+            projects themselves in the slider, not a grid fallback. The static
+            grid remains for the /projects index and the empty case. */}
+        {carousel && projects.length > 0 ? (
           <ProjectsCarousel projects={projects} />
         ) : (
           <div className="grid sm:grid-cols-2 gap-5">
