@@ -40,7 +40,9 @@ export function ContactFormSection() {
   const NODE_STATS = [
     { label: "LOCATION", value: identity.location },
     { label: "TIMEZONE", value: identity.timezone },
-    { label: "STATUS", value: identity.status.label },
+    // Not the nav badge: this row must stay truthful when the flag is off,
+    // so it shows the CMS label only while available (the badge itself hides).
+    { label: "STATUS", value: identity.status.available ? identity.status.label : "NOT AVAILABLE" },
     { label: "RESPONSE", value: "~24 hours" },
     { label: "PREFERRED", value: "Email / This form" },
   ] as const
