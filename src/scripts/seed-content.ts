@@ -62,7 +62,7 @@ const WORK = [
     slug: "study-iq",
     category: "EdTech Platform",
     ord: "01",
-    title: "Study.IQ",
+    title: "Study.IQ — EdTech Platform",
     tags: ["Next.js", "React", "Razorpay", "SEO", "TypeScript"],
     description:
       "Led the React.js to Next.js migration and end-to-end rebuild of the checkout and payment flows — engineering backbone of a 9x web conversion lift on a 1M+ user platform.",
@@ -223,7 +223,7 @@ const PROJECTS = [
     },
   },
   {
-    title: "Kanban Tab",
+    title: "Kanban Tab — Chrome Extension",
     subtitle: "Chrome Extension — New Tab Kanban Board",
     description:
       "Replaces the new-tab page with a unified Kanban board syncing Jira, GitHub, Asana, and Linear in real time. Built end-to-end with Manifest V3 and OAuth 2.0 flows for four integrations.",
