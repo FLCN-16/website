@@ -11,11 +11,14 @@ import {
   extraTagCount,
 } from "@/lib/projects"
 import { cn } from "@/lib/utils"
+import { ProjectsCarousel } from "./projects-carousel"
 
 interface ProjectsGridProps {
   projects: ProjectEntry[]
   showSectionHeader?: boolean
   showViewAll?: boolean
+  /** Homepage featured variant: a Swiper carousel instead of a static grid. */
+  carousel?: boolean
 }
 
 function initials(title: string): string {
@@ -52,7 +55,7 @@ function PreviewFallback({ project }: { project: ProjectEntry }) {
   )
 }
 
-function ProjectCard({ project }: { project: ProjectEntry }) {
+export function ProjectCard({ project }: { project: ProjectEntry }) {
   const titleHref = project.liveUrl ?? project.repoUrl
   const points = projectCardPoints(project.highlights, project.description)
   const tags = projectCardTags(project.tags)
@@ -61,7 +64,7 @@ function ProjectCard({ project }: { project: ProjectEntry }) {
   return (
     <div
       className={cn(
-        "group relative flex flex-col border border-border transition-all duration-300",
+        "group relative flex flex-col h-full border border-border transition-all duration-300",
         "hover:border-foreground/25 hover:-translate-y-0.5 hover:shadow-lg dark:hover:shadow-black/40",
         project.featured && "border-primary/20 hover:border-primary/35"
       )}
@@ -206,6 +209,7 @@ export function ProjectsGrid({
   projects,
   showSectionHeader = true,
   showViewAll = false,
+  carousel = false,
 }: ProjectsGridProps) {
   return (
     <section id="projects" className="py-16 md:py-20 lg:py-24">
@@ -221,11 +225,17 @@ export function ProjectsGrid({
           </div>
         )}
 
-        <div className="grid sm:grid-cols-2 gap-5">
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
+        {/* A carousel needs at least three cards for a meaningful peek; fewer
+            render as the static grid. */}
+        {carousel && projects.length >= 3 ? (
+          <ProjectsCarousel projects={projects} />
+        ) : (
+          <div className="grid sm:grid-cols-2 gap-5">
+            {projects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+          </div>
+        )}
 
         {showViewAll && (
           <div className="mt-12 flex justify-start">

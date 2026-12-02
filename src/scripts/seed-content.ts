@@ -297,7 +297,7 @@ const PROJECTS = [
     category: "Mobile Apps",
     startDate: "",
     endDate: "",
-    featured: false,
+    featured: true,
     tags: ["Flutter", "Dart", "Shopify", "In-App Purchase", "Google Play"],
     liveUrl: "",
     repoUrl: "",

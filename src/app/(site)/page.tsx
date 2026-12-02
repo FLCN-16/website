@@ -116,7 +116,7 @@ export default async function Home() {
       )}
       <SelectedWork projects={workEntries.slice(0, 3)} showViewAll />
       {featuredProjects.length > 0 && (
-        <ProjectsGrid projects={featuredProjects} showViewAll />
+        <ProjectsGrid projects={featuredProjects} showViewAll carousel />
       )}
       {recentPosts.length > 0 && (
         <section id="latest-writing" className="py-16 border-t border-border">

@@ -1,8 +1,18 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeAll, afterEach } from 'vitest'
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import { ProjectsGrid } from '../projects-grid'
 import type { ProjectEntry } from '@/lib/types'
+
+vi.mock('swiper/react', () => ({
+  Swiper: ({ children }: { children?: React.ReactNode }) => (
+    <div data-testid="swiper">{children}</div>
+  ),
+  SwiperSlide: ({ children }: { children?: React.ReactNode }) => (
+    <div data-testid="swiper-slide">{children}</div>
+  ),
+}))
+vi.mock('swiper/modules', () => ({ A11y: {}, Keyboard: {} }))
 
 beforeAll(() => {
   if (!window.matchMedia) {
@@ -109,5 +119,36 @@ describe('ProjectsGrid ProjectCard description render', () => {
     const h2 = screen.getByRole('heading', { level: 2 })
     expect(h2.textContent).toBe('Featured projects')
     expect(screen.queryByRole('heading', { name: "Things I've shipped" })).toBeNull()
+  })
+})
+
+const kanban: ProjectEntry = { ...base, id: 'p2', title: 'Kanban Tab' }
+const study: ProjectEntry = { ...base, id: 'p3', title: 'Study.IQ' }
+
+describe('ProjectsGrid carousel variant', () => {
+  it('renders each featured project exactly once inside the swiper', () => {
+    render(<ProjectsGrid projects={[base, kanban, study]} carousel />)
+    expect(screen.getAllByTestId('swiper-slide')).toHaveLength(3)
+    for (const title of [base.title, kanban.title, study.title]) {
+      expect(screen.getAllByText(title)).toHaveLength(1)
+    }
+  })
+
+  it('exposes a labelled carousel region with accessible navigation buttons', () => {
+    render(<ProjectsGrid projects={[base, kanban, study]} carousel />)
+    expect(screen.getByRole('region', { name: 'Featured projects' })).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Previous projects' })).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Next projects' })).not.toBeNull()
+  })
+
+  it('keeps the /projects index as a static grid with no carousel', () => {
+    render(<ProjectsGrid projects={[base, kanban, study]} showSectionHeader={false} />)
+    expect(screen.queryByTestId('swiper')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Previous projects' })).toBeNull()
+  })
+
+  it('falls back to the static grid when fewer than three projects are featured', () => {
+    render(<ProjectsGrid projects={[base, kanban]} carousel />)
+    expect(screen.queryByTestId('swiper')).toBeNull()
   })
 })
