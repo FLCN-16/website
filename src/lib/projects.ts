@@ -12,8 +12,8 @@ export function normalizeText(value: string): string {
 }
 
 /** Collapse a title to its comparable key: the normalized text before a
- * dash/colon subtitle separator, so a CMS project titled "Study.IQ" matches
- * its work case study "Study.IQ — EdTech Platform". */
+ * dash/colon subtitle separator, so a CMS project titled "Kanban Tab" matches
+ * its work case study "Kanban Tab — Chrome Extension". */
 export function titleKey(value: string): string {
   const [head] = normalizeText(value).split(/\s+[—–-]\s+|:\s+/)
   return head.replace(/[\s—–:-]+$/, "").trim()
@@ -86,7 +86,17 @@ export function extraTagCount(tags: string[]): number {
 /**
  * Selected Work (case studies) and Projects (standalone shipped things) are two
  * collections that can describe the same engagement. The homepage must not show
- * the same title in both sections, so Projects yields to Work case studies.
+ * the same engagement in both sections, so Projects yields to the case studies
+ * Selected Work actually renders.
+ *
+ * Matching is by title key (normalized text before a dash/colon subtitle), and
+ * `workEntries` must already be scoped to the rendered window — the homepage
+ * passes `workEntries.slice(0, 3)`. Comparing against every work entry instead
+ * was tried and reverted: production models every project as a case study with
+ * a dash-suffixed work title, so unscoped key matching filtered out ALL
+ * featured projects and hid the homepage section entirely (observed live on
+ * thefalcon.dev, 2026-12-02). Scoped matching removes only the overlap the
+ * visitor can actually see.
  */
 export function differentiateProjects(
   projects: ProjectEntry[],
