@@ -147,8 +147,13 @@ describe('ProjectsGrid carousel variant', () => {
     expect(screen.queryByRole('button', { name: 'Previous projects' })).toBeNull()
   })
 
-  it('falls back to the static grid when fewer than three projects are featured', () => {
+  it('renders the swiper even with fewer than three projects', () => {
     render(<ProjectsGrid projects={[base, kanban]} carousel />)
-    expect(screen.queryByTestId('swiper')).toBeNull()
+    expect(screen.getAllByTestId('swiper-slide')).toHaveLength(2)
+  })
+
+  it('renders the swiper with a single project instead of a grid fallback', () => {
+    render(<ProjectsGrid projects={[base]} carousel />)
+    expect(screen.getAllByTestId('swiper-slide')).toHaveLength(1)
   })
 })
