@@ -65,7 +65,7 @@ export function Hero({
           <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
             {eyebrow}
           </p>
-          {/* Always shown: muted when unavailable — one treatment for one datum */}
+          {/* Hidden when unavailable — one treatment for one datum */}
           <AvailabilityPill available={status.available} label={status.label} />
         </div>
 

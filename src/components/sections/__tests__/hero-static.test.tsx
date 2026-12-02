@@ -58,11 +58,11 @@ describe('Hero static markup (no JS)', () => {
     expect(text).not.toContain('0 Users')
   })
 
-  it('shows the availability pill even when the flag is false (muted)', () => {
+  it('hides the availability pill when the flag is false', () => {
     const { container } = render(
       <Hero {...baseProps} status={{ available: false, label: 'OPEN TO ROLES' }} />
     )
-    expect(within(container).getByText('OPEN TO ROLES')).toBeTruthy()
+    expect(within(container).queryByText('OPEN TO ROLES')).toBeNull()
   })
 
   it('does not render an availability claim without a label', () => {

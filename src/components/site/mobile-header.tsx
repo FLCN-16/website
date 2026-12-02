@@ -45,7 +45,7 @@ export function MobileHeader() {
             </span>
           </div>
 
-          {/* Status pill — always shown: muted when unavailable */}
+          {/* Status pill — hidden when the CMS availability flag is off */}
           <AvailabilityPill available={status.available} label={status.label} />
 
           <NavLinks mobile onNavigate={() => setOpen(false)} />
