@@ -17,7 +17,7 @@ export function CountUp({ value, className, duration = 1.5 }: CountUpProps) {
   const spanRef = useRef<HTMLSpanElement>(null)
 
   const match = value.match(/^(\d+)(.*)$/)
-  const num = match ? parseInt(match[1], 10) : 0
+  const num = match ? parseInt(match[1], 10) : null
   const suffix = match ? match[2] : value
 
   const setRef = useCallback(
@@ -30,8 +30,13 @@ export function CountUp({ value, className, duration = 1.5 }: CountUpProps) {
 
   useGSAP(
     () => {
+      // Nothing to count up for non-numeric values — leave the real text in place
+      if (num === null) return
       if (reduced || !inView || !spanRef.current) return
       const obj = { val: 0 }
+      // Zero-out only at animation start: without JS (or before it runs) the
+      // real value stays in the markup, so static renders never show zeros
+      spanRef.current.textContent = '0' + suffix
       gsap.to(obj, {
         val: num,
         duration,
@@ -43,7 +48,7 @@ export function CountUp({ value, className, duration = 1.5 }: CountUpProps) {
         },
       })
     },
-    { dependencies: [inView, reduced] }
+    { dependencies: [inView, reduced, value] }
   )
 
   return (
@@ -51,7 +56,7 @@ export function CountUp({ value, className, duration = 1.5 }: CountUpProps) {
       ref={setRef}
       className={className}
     >
-      {reduced ? value : "0" + suffix}
+      {value}
     </span>
   )
 }

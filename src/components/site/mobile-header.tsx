@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/site/theme-toggle"
 import { NavLinks } from "@/components/site/nav-links"
+import { AvailabilityPill } from "@/components/site/availability-pill"
 import Link from "next/link"
 import { useSiteIdentity } from "@/components/providers/site-identity-provider"
 import { trackEvent } from "@/lib/analytics"
@@ -44,13 +45,8 @@ export function MobileHeader() {
             </span>
           </div>
 
-          {/* Status pill */}
-          {status.available && (
-            <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border px-2.5 py-1">
-              <span className="text-primary text-xs leading-none motion-safe:animate-pulse">●</span>
-              <span className="font-mono text-xs text-muted-foreground">{status.label}</span>
-            </div>
-          )}
+          {/* Status pill — always shown: muted when unavailable */}
+          <AvailabilityPill available={status.available} label={status.label} />
 
           <NavLinks mobile onNavigate={() => setOpen(false)} />
 
@@ -75,6 +71,14 @@ export function MobileHeader() {
                 </a>
               )}
             </div>
+            {/* Rail parity: location and copyright live on desktop rail, so they
+                appear here too — no fact is desktop-only below lg */}
+            <span className="font-mono text-xs text-muted-foreground">
+              {identity.location.split(',')[0].toUpperCase()} · {identity.timezone}
+            </span>
+            <span className="font-mono text-xs text-muted-foreground">
+              © {new Date().getFullYear()} {identity.url.replace('https://', '').toUpperCase()}
+            </span>
           </div>
         </SheetContent>
       </Sheet>

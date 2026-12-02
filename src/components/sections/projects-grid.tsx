@@ -135,7 +135,7 @@ export function ProjectsGrid({
               Projects
             </p>
             <h2 className="text-3xl font-semibold tracking-tight">
-              Things I&apos;ve shipped
+              Featured projects
             </h2>
           </div>
         )}
