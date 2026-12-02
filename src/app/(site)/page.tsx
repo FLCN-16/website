@@ -70,10 +70,13 @@ export default async function Home() {
   const identity = buildIdentity(cmsSettings)
 
   // Selected Work owns in-depth case studies; the Projects section shows only
-  // standalone shipped things — a case-study title never appears in both.
+  // standalone shipped things — an engagement never appears in both sections.
+  // Differentiation is scoped to the case studies Selected Work renders
+  // (slice(0, 3)): production models every project as a case study too, so
+  // comparing against the full work list would empty this section.
   const featuredProjects = differentiateProjects(
     allProjects.filter((p) => p.featured),
-    workEntries
+    workEntries.slice(0, 3)
   ).slice(0, 6)
 
   return (

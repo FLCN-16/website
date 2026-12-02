@@ -126,8 +126,11 @@ describe('differentiateProjects', () => {
     expect(result).toEqual([])
   })
 
-  it('matches a project title against a work title with a dash-separated subtitle (production shape)', () => {
-    const work = [workEntry('Study.IQ — EdTech Platform'), workEntry('Kanban Tab — Chrome Extension')]
+  it('removes a project whose rendered case study adds a subtitle (production shape)', () => {
+    const work = [
+      workEntry('Study.IQ — EdTech Platform'),
+      workEntry('Kanban Tab — Chrome Extension'),
+    ]
     const result = differentiateProjects(
       [projectEntry('Study.IQ'), projectEntry('Kanban Tab'), projectEntry('GitHub PR Reviewer')],
       work
@@ -135,7 +138,20 @@ describe('differentiateProjects', () => {
     expect(result.map((p) => p.title)).toEqual(['GitHub PR Reviewer'])
   })
 
-  it('matches a project title against a work title with a colon-separated subtitle', () => {
+  it('removes only against the work entries it is given — the caller scopes the window', () => {
+    // The homepage passes workEntries.slice(0, 3): a case study Selected Work
+    // does not render must not remove the project. Unscoped matching (passing
+    // the full work list) emptied the homepage section in production
+    // (thefalcon.dev, 2026-12-02), so scoping lives at the call site.
+    const work = [workEntry('Money Hive & Swallow Organics — Flutter Apps')]
+    const result = differentiateProjects(
+      [projectEntry('Money Hive & Swallow Organics')],
+      work
+    )
+    expect(result).toEqual([])
+  })
+
+  it('removes a project when the work case study uses a colon-separated subtitle', () => {
     const work = [workEntry('Kanban Tab: New Tab Board')]
     const result = differentiateProjects([projectEntry('Kanban Tab')], work)
     expect(result).toEqual([])
