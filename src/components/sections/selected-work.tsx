@@ -26,10 +26,10 @@ export function SelectedWork({
         {showSectionHeader && (
           <div className="mb-10 md:mb-14">
             <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">
-              Selected Work
+              Case Studies
             </p>
             <h2 className="text-3xl font-semibold tracking-tight">
-              Things I&apos;ve built
+              Selected work
             </h2>
           </div>
         )}

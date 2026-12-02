@@ -10,8 +10,7 @@ export async function generateMetadata() {
   const identity = buildIdentity(settings)
   return createMetadata({
     title: "Contact",
-    description:
-      "Get in touch with Rishabh Kumar — Frontend Technical Lead open to new roles, project enquiries, and collaboration.",
+    description: `Get in touch with ${identity.name} — ${identity.role} — for project enquiries, collaborations, and opportunities.`,
     path: '/contact',
     identity,
   })

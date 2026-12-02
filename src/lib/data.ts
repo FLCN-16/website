@@ -314,6 +314,7 @@ interface RawProjectDoc {
   endDate?: string | null
   tags?: Array<{ tag?: string | null }> | null
   highlights?: Array<{ point?: string | null }> | null
+  cover?: { url: string; width?: number | null; height?: number | null; alt?: string | null } | null
 }
 
 const _getCachedProjects = unstable_cache(
@@ -323,7 +324,22 @@ const _getCachedProjects = unstable_cache(
       collection: 'projects',
       where: { status: { equals: 'published' } },
       limit: 50,
-      depth: 0,
+      depth: 1,
+      select: {
+        id: true,
+        title: true,
+        subtitle: true,
+        description: true,
+        category: true,
+        featured: true,
+        liveUrl: true,
+        repoUrl: true,
+        startDate: true,
+        endDate: true,
+        tags: true,
+        highlights: true,
+        cover: true,
+      },
     })
     return (result.docs as unknown as RawProjectDoc[]).map((d) => ({
       id: String(d.id),
@@ -338,6 +354,7 @@ const _getCachedProjects = unstable_cache(
       endDate: d.endDate ?? undefined,
       highlights: d.highlights?.map((h) => h.point ?? '') ?? [],
       featured: d.featured ?? false,
+      cover: typeof d.cover === 'object' && d.cover?.url ? d.cover : null,
     }))
   },
   ['projects'],

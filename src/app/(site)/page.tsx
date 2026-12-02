@@ -16,11 +16,13 @@ import { ProjectsGrid } from '@/components/sections/projects-grid'
 import { Education } from '@/components/sections/education'
 import { Certifications } from '@/components/sections/certifications'
 import { CtaBanner } from '@/components/sections/cta-banner'
+import { ctaBannerCopy } from '@/lib/availability'
 import { JsonLd } from '@/components/structured-data/json-ld'
 import { SectionTracker } from '@/components/site/section-tracker'
 import { graph, personNode, profilePageNode, webPageNode } from '@/lib/structured-data'
 import { buildIdentity } from '@/lib/site-identity'
 import { createMetadata } from '@/lib/metadata'
+import { differentiateProjects } from '@/lib/projects'
 import { PostRow } from '@/components/writing/post-row'
 import type { WorkEntry, ProjectEntry, TimelineEntry, EducationEntry, CertificationEntry, Post } from '@/lib/types'
 
@@ -67,7 +69,12 @@ export default async function Home() {
   const cmsSettings = settingsResult.status === 'fulfilled' ? settingsResult.value : null
   const identity = buildIdentity(cmsSettings)
 
-  const featuredProjects = allProjects.filter((p) => p.featured).slice(0, 6)
+  // Selected Work owns in-depth case studies; the Projects section shows only
+  // standalone shipped things — a case-study title never appears in both.
+  const featuredProjects = differentiateProjects(
+    allProjects.filter((p) => p.featured),
+    workEntries
+  ).slice(0, 6)
 
   return (
     <>
@@ -109,7 +116,7 @@ export default async function Home() {
       )}
       <SelectedWork projects={workEntries.slice(0, 3)} showViewAll />
       {featuredProjects.length > 0 && (
-        <ProjectsGrid projects={featuredProjects} showViewAll />
+        <ProjectsGrid projects={featuredProjects} showViewAll carousel />
       )}
       {recentPosts.length > 0 && (
         <section id="latest-writing" className="py-16 border-t border-border">
@@ -139,8 +146,7 @@ export default async function Home() {
       <Education items={educationItems} />
       <Certifications items={certificationItems} />
       <CtaBanner
-        eyebrow="Let's work together"
-        heading="Open to new opportunities"
+        {...ctaBannerCopy(cmsSettings?.availability?.available ?? false)}
         body="I'm selectively exploring senior full-stack and tech-lead roles at product companies. If you're building something ambitious and care about craft, let's talk."
         primaryCta={{ label: 'Get In Touch', href: '/contact' }}
         secondaryCta={{ label: 'View My Stack', href: '/stack' }}

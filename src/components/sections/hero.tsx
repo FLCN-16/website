@@ -5,7 +5,8 @@ import { TrackedLink } from "@/components/site/tracked-link"
 import { FadeRise } from "@/components/anim/fade-rise"
 import { MaskReveal } from "@/components/anim/mask-reveal"
 import { CountUp } from "@/components/anim/count-up"
-import { cn } from "@/lib/utils"
+import { AvailabilityPill } from "@/components/site/availability-pill"
+import { statCellClasses, statGridClasses } from "@/lib/stat-cell"
 import { parseAccentLine } from "@/lib/parse-accent-line"
 
 interface StatCellProps {
@@ -13,23 +14,10 @@ interface StatCellProps {
   index: number
 }
 
-// Each of the 4 stats has distinct border needs across 2-col (base/md) and 4-col (lg+)
+// Borders derive from the cell index so any CMS stat count renders correct dividers
 function StatCell({ stat, index: i }: StatCellProps) {
   return (
-    <div
-      className={cn(
-        "py-5 px-5",
-        // First item in each column has no left padding
-        i === 0 && "pl-0",
-        i === 2 && "pl-0 lg:pl-5",
-        // Left borders
-        i === 1 && "border-l border-border",
-        i === 2 && "lg:border-l lg:border-border",
-        i === 3 && "border-l border-border",
-        // Second row top border on 2-col (base + md); removed at 4-col (lg)
-        i >= 2 && "border-t border-border lg:border-t-0",
-      )}
-    >
+    <div className={statCellClasses(i)}>
       <div className="text-3xl md:text-4xl font-mono font-bold text-foreground tabular-nums">
         <CountUp value={stat.value} />
       </div>
@@ -77,12 +65,8 @@ export function Hero({
           <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
             {eyebrow}
           </p>
-          {status.available && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/8 px-3 py-1 font-mono text-xs text-emerald-600 dark:text-emerald-400">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              {status.label}
-            </span>
-          )}
+          {/* Always shown: muted when unavailable — one treatment for one datum */}
+          <AvailabilityPill available={status.available} label={status.label} />
         </div>
 
         {/* Headline — each \n becomes its own animated line */}
@@ -132,8 +116,8 @@ export function Hero({
           </div>
         </div>
 
-        {/* Stats strip */}
-        <div className="mt-12 md:mt-14 lg:mt-16 grid grid-cols-2 lg:grid-cols-4 border-t border-b border-border">
+        {/* Stats strip — column count and borders derive from the stat count */}
+        <div className={`mt-12 md:mt-14 lg:mt-16 ${statGridClasses(stats.length)}`}>
           {stats.map((stat, i) => (
             <StatCell key={stat.label} stat={stat} index={i} />
           ))}

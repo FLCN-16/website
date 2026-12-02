@@ -2,6 +2,7 @@ import { getCachedWorkEntries, getCachedSiteSettings } from '@/lib/data'
 import { SelectedWork } from '@/components/sections/selected-work'
 import { createMetadata } from '@/lib/metadata'
 import { buildIdentity } from '@/lib/site-identity'
+import { workIntroCopy } from '@/lib/work-intro'
 import { JsonLd } from '@/components/structured-data/json-ld'
 import { graph, collectionPageNode, breadcrumbNode } from '@/lib/structured-data'
 import type { WorkEntry } from '@/lib/types'
@@ -55,8 +56,7 @@ export default async function WorkIndex() {
           Things I&apos;ve built.
         </h1>
         <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
-          Three in-depth case studies spanning platform architecture, design systems,
-          and data visualisation: each one a lesson in trade-offs, leadership, and craft.
+          {workIntroCopy(projects.length)}
         </p>
       </div>
 

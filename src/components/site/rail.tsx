@@ -5,6 +5,7 @@ import { Download01Icon } from "@hugeicons/core-free-icons"
 import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/site/theme-toggle"
 import { NavLinks } from "@/components/site/nav-links"
+import { AvailabilityPill } from "@/components/site/availability-pill"
 import { useSiteIdentity } from "@/components/providers/site-identity-provider"
 import { trackEvent } from "@/lib/analytics"
 
@@ -27,13 +28,8 @@ export function Rail() {
 
       <Separator />
 
-      {/* Status pill */}
-      {status.available && (
-        <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border px-2.5 py-1">
-          <span className="text-primary text-xs leading-none motion-safe:animate-pulse">●</span>
-          <span className="font-mono text-xs text-muted-foreground">{status.label}</span>
-        </div>
-      )}
+      {/* Status pill — always shown: muted when unavailable */}
+      <AvailabilityPill available={status.available} label={status.label} />
 
       <NavLinks />
 

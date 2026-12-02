@@ -33,6 +33,7 @@ describe("RECOVERY_LINKS", () => {
   it("keeps the non-home nav links in order", () => {
     expect(RECOVERY_LINKS.map((link) => link.href)).toEqual([
       "/work",
+      "/projects",
       "/stack",
       "/writing",
       "/contact",

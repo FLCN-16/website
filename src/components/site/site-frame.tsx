@@ -8,7 +8,9 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       <Rail />
       <div className="flex flex-col flex-1 min-w-0 lg:ml-[240px]">
         <MobileHeader />
-        <main className="flex-1 px-6 py-12 md:px-12 md:py-16">
+        {/* Capped, centered content column — gutters grow on very wide screens,
+            the measure and grids hold */}
+        <main className="flex-1 w-full max-w-6xl mx-auto px-6 py-12 md:px-12 md:py-16">
           {children}
         </main>
         <Footer />
