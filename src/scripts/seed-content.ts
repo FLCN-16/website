@@ -59,9 +59,43 @@ const TIMELINE = [
 
 const WORK = [
   {
+    slug: "study-iq",
+    category: "EdTech Platform",
+    ord: "01",
+    title: "Study.IQ",
+    tags: ["Next.js", "React", "Razorpay", "SEO", "TypeScript"],
+    description:
+      "Led the React.js to Next.js migration and end-to-end rebuild of the checkout and payment flows — engineering backbone of a 9x web conversion lift on a 1M+ user platform.",
+    briefing: {
+      problem:
+        "A 1M+ user EdTech platform was still on a legacy React.js architecture — checkout and payment flows converted poorly (1.16% web conversion) and page performance sat at a Lighthouse score of ~40.",
+      approach: [
+        "Ported 30–40 routes to the Next.js App Router, refactoring to server components and rebuilding the data-fetching layer for SSR — lifting Lighthouse Performance from ~40 to 75+.",
+        "Integrated Razorpay as the primary payment gateway with Paytm and CCAvenue fallbacks — building webhook handling, retry logic, and failover on the backend.",
+        "Rebuilt PDP, PLP, and Checkout flows end-to-end, including Continue Purchase Logic, as part of the conversion initiative.",
+        "Implemented the frontend SEO architecture behind 71% organic traffic growth and built the Test Series module.",
+      ],
+      impact:
+        "The conversion initiative drove a 9x web conversion lift (1.16% → 11.3%) measured by the product team, with payment drop-off reduced from 9% to 4% and 71% organic traffic growth.",
+      quote:
+        "The checkout rebuild became the engineering backbone of a 9x web conversion lift.",
+    },
+    stack: [
+      { name: "Next.js", role: "App Router migration and SSR" },
+      { name: "React", role: "UI framework" },
+      { name: "Razorpay", role: "Payment gateway with failover" },
+      { name: "TypeScript", role: "Type safety across flows" },
+    ],
+    meta: {
+      title: "Study.IQ EdTech Platform — Rishabh Kumar",
+      description:
+        "Next.js migration and checkout rebuild that drove a 9x conversion lift (1.16% → 11.3%) and 71% organic traffic growth for a 1M+ user EdTech platform.",
+    },
+  },
+  {
     slug: "design-system-foundation",
     category: "Design Systems",
-    ord: "01",
+    ord: "02",
     title: "Design System Foundation",
     tags: ["React", "TypeScript", "Storybook", "Tokens"],
     description:
@@ -96,7 +130,7 @@ const WORK = [
   {
     slug: "micro-frontend-platform",
     category: "Platform Engineering",
-    ord: "02",
+    ord: "03",
     title: "Micro-Frontend Platform",
     tags: ["Module Federation", "Webpack 5", "React", "CI/CD"],
     description:
@@ -131,7 +165,7 @@ const WORK = [
   {
     slug: "analytics-dashboard",
     category: "Data Visualisation",
-    ord: "03",
+    ord: "04",
     title: "Real-Time Analytics Dashboard",
     tags: ["React", "D3.js", "WebSockets", "Performance"],
     description:
@@ -179,10 +213,8 @@ const PROJECTS = [
     liveUrl: "",
     repoUrl: "",
     highlights: [
-      "Led the React.js to Next.js migration — porting 30–40 routes, adopting App Router, refactoring to server components, and rebuilding the data-fetching layer for SSR; lifted Lighthouse Performance from ~40 to 75+.",
-      "Integrated Razorpay as the primary payment gateway with Paytm and CCAvenue fallbacks — building webhook handling, retry logic, and failover on the backend — supporting a payment drop-off reduction from 9% to 4%.",
-      "Built Continue Purchase Logic and rebuilt PDP, PLP, and Checkout flows end-to-end — the engineering backbone of a conversion initiative that drove a 9x web conversion lift (1.16% → 11.3%) measured by the product team.",
-      "Implemented frontend SEO architecture supporting 71% organic traffic growth led by the product and SEO teams; redesigned the Homepage and built the Test Series module.",
+      "Led the React.js to Next.js migration — 30–40 routes ported to the App Router, Lighthouse Performance lifted from ~40 to 75+.",
+      "Rebuilt checkout and payment flows on Razorpay with Paytm/CCAvenue failover — payment drop-off reduced from 9% to 4%.",
     ],
     meta: {
       title: "Study.IQ EdTech Platform — Rishabh Kumar",
@@ -204,8 +236,8 @@ const PROJECTS = [
       "https://chromewebstore.google.com/detail/kanban-tab/hgigmmphphfldiiijfggneighbaiefcm",
     repoUrl: "",
     highlights: [
-      "Replaces the new-tab page with a unified Kanban board syncing Jira, GitHub, Asana, and Linear in real time.",
-      "Built end-to-end: Manifest V3 architecture, OAuth 2.0 flows for four integrations, and the real-time sync layer.",
+      "Real-time sync layer keeps boards aligned across Jira, GitHub, Asana, and Linear.",
+      "Built end-to-end with a Manifest V3 architecture and OAuth 2.0 flows for four integrations.",
     ],
     meta: {
       title: "Kanban Tab Chrome Extension — Rishabh Kumar",
@@ -226,8 +258,7 @@ const PROJECTS = [
     liveUrl: "",
     repoUrl: "",
     highlights: [
-      "LangChain and Mastra AI agent that ingests a GitHub PR URL, performs structured code review, and posts inline comments via the GitHub API.",
-      "Designed the prompt orchestration, tool-calling pipeline, and API integration end-to-end.",
+      "Prompt orchestration, tool-calling pipeline, and GitHub API integration designed end-to-end.",
     ],
     meta: {
       title: "GitHub PR Reviewer — Agentic AI — Rishabh Kumar",

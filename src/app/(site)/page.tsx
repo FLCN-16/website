@@ -22,6 +22,7 @@ import { SectionTracker } from '@/components/site/section-tracker'
 import { graph, personNode, profilePageNode, webPageNode } from '@/lib/structured-data'
 import { buildIdentity } from '@/lib/site-identity'
 import { createMetadata } from '@/lib/metadata'
+import { differentiateProjects } from '@/lib/projects'
 import { PostRow } from '@/components/writing/post-row'
 import type { WorkEntry, ProjectEntry, TimelineEntry, EducationEntry, CertificationEntry, Post } from '@/lib/types'
 
@@ -68,7 +69,12 @@ export default async function Home() {
   const cmsSettings = settingsResult.status === 'fulfilled' ? settingsResult.value : null
   const identity = buildIdentity(cmsSettings)
 
-  const featuredProjects = allProjects.filter((p) => p.featured).slice(0, 6)
+  // Selected Work owns in-depth case studies; the Projects section shows only
+  // standalone shipped things — a case-study title never appears in both.
+  const featuredProjects = differentiateProjects(
+    allProjects.filter((p) => p.featured),
+    workEntries
+  ).slice(0, 6)
 
   return (
     <>
