@@ -11,10 +11,19 @@ const nextConfig: NextConfig = {
         destination: "/writing/chatgpt-dreaming-v3-agent-memory-lessons",
         permanent: true,
       },
+      {
+        source: "/writing/chatgpt-dreaming-v3-agent-memory.md",
+        destination: "/writing/chatgpt-dreaming-v3-agent-memory-lessons.md",
+        permanent: true,
+      },
     ]
   },
   async rewrites() {
-    return [{ source: "/sitemap.xml", destination: "/sitemap-index.xml" }]
+    return {
+      beforeFiles: [{ source: "/writing/:slug.md", destination: "/writing-md/:slug" }],
+      afterFiles: [{ source: "/sitemap.xml", destination: "/sitemap-index.xml" }],
+      fallback: [],
+    }
   },
   async headers() {
     return [

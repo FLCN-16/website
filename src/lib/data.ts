@@ -6,6 +6,7 @@ import { CACHE_TAGS } from "./cache-tags"
 import { getPayloadClient } from "./payload"
 import { mapPayloadPost } from "./posts"
 import type { CertificationEntry, EducationEntry, Post, ProjectEntry, TimelineEntry, WorkEntry } from "./types"
+import { archiveQuery, ARTICLES_PER_PAGE, defaultFilters, type WritingFilters } from "./writing-archive"
 
 // ─── Posts ────────────────────────────────────────────────────────────────────
 
@@ -34,6 +35,19 @@ export interface RawPostDoc {
   } | null
 }
 
+const postCardFields = {
+  id: true,
+  title: true,
+  slug: true,
+  excerpt: true,
+  cover: true,
+  publishedAt: true,
+  readingTime: true,
+  tags: true,
+  featured: true,
+  status: true,
+} as const
+
 const _getCachedPosts = unstable_cache(
   async (): Promise<Post[]> => {
     const payload = await getPayloadClient()
@@ -43,18 +57,7 @@ const _getCachedPosts = unstable_cache(
       sort: "-publishedAt",
       limit: 50,
       depth: 1,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        excerpt: true,
-        cover: true,
-        publishedAt: true,
-        readingTime: true,
-        tags: true,
-        featured: true,
-        status: true,
-      },
+      select: postCardFields,
     })
     return result.docs.map((d) => mapPayloadPost(d as unknown as RawPostDoc))
   },
@@ -65,6 +68,26 @@ const _getCachedPosts = unstable_cache(
 export async function getCachedPosts(): Promise<Post[]> {
   return _getCachedPosts()
 }
+
+export async function findWritingPage(page: number, filters: WritingFilters, excluded: string[] = []) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: "posts",
+    ...archiveQuery(filters, excluded),
+    page,
+    limit: ARTICLES_PER_PAGE,
+    depth: 1,
+    select: postCardFields,
+  })
+  return { posts: result.docs.map(mapPayloadPost), totalPages: result.totalPages }
+}
+
+// Cache chronological archive pages. Free-text searches are request-specific.
+export const getCachedWritingPage = unstable_cache(
+  (page: number, featuredIds: string[]) => findWritingPage(page, defaultFilters, featuredIds),
+  ["writing-archive"],
+  { tags: [CACHE_TAGS.posts], revalidate: false },
+)
 
 const _getCachedPost = unstable_cache(
   async (slug: string): Promise<RawPostDoc | null> => {
@@ -98,18 +121,7 @@ const _getCachedRelatedPosts = unstable_cache(
         sort: "-publishedAt",
         limit: 6,
         depth: 1,
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          excerpt: true,
-          cover: true,
-          publishedAt: true,
-          readingTime: true,
-          tags: true,
-          featured: true,
-          status: true,
-        },
+        select: postCardFields,
       })
       const docs = result.docs.map((d) => mapPayloadPost(d as unknown as RawPostDoc))
       if (docs.length >= 6) return docs
@@ -152,18 +164,7 @@ async function _fetchRecentPosts(excludeSlug: string, excludeSlugs?: Set<string>
     sort: "-publishedAt",
     limit: 6,
     depth: 1,
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      excerpt: true,
-      cover: true,
-      publishedAt: true,
-      readingTime: true,
-      tags: true,
-      featured: true,
-      status: true,
-    },
+    select: postCardFields,
   })
   const all = result.docs.map((d) => mapPayloadPost(d as unknown as RawPostDoc))
   if (!excludeSlugs) return all.slice(0, 6)
@@ -177,7 +178,9 @@ const _getSitemapPosts = unstable_cache(
       collection: "posts",
       where: { status: { equals: "published" } },
       sort: "-publishedAt",
-      limit: 1000,
+      limit: 0,
+      pagination: false,
+      select: { slug: true, publishedAt: true, updatedAt: true },
       depth: 0,
     })
     return (result.docs as unknown as RawPostDoc[]).map((d) => ({
@@ -290,7 +293,9 @@ const _getSitemapWork = unstable_cache(
       collection: "work",
       where: { status: { equals: "published" } },
       sort: "ord",
-      limit: 1000,
+      limit: 0,
+      pagination: false,
+      select: { slug: true, updatedAt: true },
       depth: 0,
     })
     return (result.docs as unknown as RawWorkDoc[]).map((d) => ({
@@ -520,7 +525,9 @@ const _getSitemapPages = unstable_cache(
     const payload = await getPayloadClient()
     const result = await payload.find({
       collection: "pages",
-      limit: 1000,
+      limit: 0,
+      pagination: false,
+      select: { slug: true, template: true, lastUpdated: true, updatedAt: true },
       depth: 0,
     })
     return (result.docs as unknown as RawPageDoc[]).map((d) => ({

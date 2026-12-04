@@ -18,7 +18,7 @@ export interface SiteIdentity {
   status: { available: boolean; label: string }
 }
 
-const FALLBACK_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com"
+const FALLBACK_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://example.com"
 
 export function buildIdentity(settings: RawSiteSettings | null): SiteIdentity {
   return {
@@ -28,7 +28,7 @@ export function buildIdentity(settings: RawSiteSettings | null): SiteIdentity {
     location: settings?.identity?.location ?? "Worldwide",
     timezone: settings?.identity?.timezone ?? "UTC",
     email: settings?.identity?.email ?? "hello@example.com",
-    url: settings?.identity?.siteUrl ?? FALLBACK_URL,
+    url: (settings?.identity?.siteUrl?.trim() || FALLBACK_URL).replace(/\/+$/, ""),
     description: settings?.identity?.description ?? "A personal portfolio and blog.",
     alternateName: settings?.identity?.alternateName ?? "",
     addressCity: settings?.identity?.addressCity ?? "",

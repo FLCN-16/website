@@ -63,6 +63,7 @@ export function createMetadata({
   description,
   image,
   path,
+  markdownPath,
   absolute = false,
   kind,
   type,
@@ -73,6 +74,7 @@ export function createMetadata({
   description?: string
   image?: string | MetaImage
   path?: string
+  markdownPath?: string
   absolute?: boolean
   kind?: string
   type?: "article" | "website"
@@ -83,7 +85,7 @@ export function createMetadata({
   }
   identity: SiteIdentity
 }): Metadata {
-  const fullTitle = title.endsWith(` — ${identity.name}`) ? title : `${title} — ${identity.name}`
+  const fullTitle = absolute || title.endsWith(` — ${identity.name}`) ? title : `${title} — ${identity.name}`
   const resolvedTitle = absolute ? ({ absolute: title } as Metadata["title"]) : title
   const metaImage = typeof image === "string" ? { url: image } : image
   const ogImage = metaImage?.url ?? buildOgUrl(title, identity, kind, description)
@@ -105,7 +107,10 @@ export function createMetadata({
     ...(article?.tags?.length ? { keywords: article.tags } : {}),
     alternates: {
       ...(path ? { canonical: `${identity.url}${path}` } : {}),
-      types: { "application/rss+xml": `${identity.url}/feed.xml` },
+      types: {
+        "application/rss+xml": `${identity.url}/feed.xml`,
+        ...(markdownPath ? { "text/markdown": `${identity.url.replace(/\/+$/, "")}${markdownPath}` } : {}),
+      },
     },
     openGraph: {
       ...(article
@@ -132,6 +137,6 @@ export function createMetadata({
       description,
       images: [ogImage],
     },
-    robots: { index: true, follow: true },
+    robots: { index: true, follow: true, "max-image-preview": "large" },
   }
 }

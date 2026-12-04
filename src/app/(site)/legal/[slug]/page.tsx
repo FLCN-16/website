@@ -90,11 +90,7 @@ export default async function LegalPage({ params }: LegalPageProps) {
             description: page.meta?.description ?? undefined,
             breadcrumbId: `${identity.url}/legal/${slug}#breadcrumb`,
           }),
-          breadcrumbNode(
-            identity,
-            [{ name: "Home", path: "/" }, { name: "Legal", path: "/legal" }, { name: page.title ?? slug }],
-            `/legal/${slug}`,
-          ),
+          breadcrumbNode(identity, [{ name: "Home", path: "/" }, { name: page.title ?? slug }], `/legal/${slug}`),
         ])}
       />
       {draft && <RefreshRouteOnSaveClient serverURL={process.env.NEXT_PUBLIC_SITE_URL ?? ""} />}

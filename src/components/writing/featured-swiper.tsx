@@ -20,7 +20,7 @@ export function FeaturedSwiper({ posts }: FeaturedSwiperProps) {
   const swiperRef = useRef<SwiperType | null>(null)
 
   if (posts.length === 0) return null
-  if (posts.length === 1) return <FeaturedCard post={posts[0]} wide />
+  if (posts.length === 1) return <FeaturedCard post={posts[0]} wide preload />
 
   return (
     <div className="space-y-3 w-full min-w-0">
@@ -41,9 +41,9 @@ export function FeaturedSwiper({ posts }: FeaturedSwiperProps) {
         onSlideChange={(s) => setCurrent(s.realIndex)}
         className="w-full min-w-0"
       >
-        {posts.map((post) => (
+        {posts.map((post, index) => (
           <SwiperSlide key={post.id}>
-            <FeaturedCard post={post} wide />
+            <FeaturedCard post={post} wide preload={index === 0} />
           </SwiperSlide>
         ))}
       </Swiper>

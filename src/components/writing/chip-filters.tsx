@@ -8,19 +8,19 @@ import { useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
-import type { Post } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import type { ReadingTime, SortOption } from "@/lib/writing-archive"
 
-export type SortOption = "newest" | "oldest" | "longest" | "shortest"
-export type ReadingTime = "short" | "medium" | "long"
+type SearchHit = { id: string; slug: string; title: string; excerpt?: string | null }
+const EMPTY_RESULTS: SearchHit[] = []
 
 const READING_TIME_OPTIONS: Array<{
   value: ReadingTime
   label: string
   sub: string
 }> = [
-  { value: "short", label: "Quick read", sub: "<5 min" },
-  { value: "medium", label: "Medium read", sub: "5–15 min" },
+  { value: "short", label: "Quick read", sub: "≤5 min" },
+  { value: "medium", label: "Medium read", sub: "6–15 min" },
   { value: "long", label: "Long read", sub: ">15 min" },
 ]
 
@@ -45,10 +45,8 @@ export interface ChipFiltersProps {
   onClearAll: () => void
 }
 
-const isMac = typeof navigator !== "undefined" && navigator.platform.toUpperCase().includes("MAC")
-
 type DropdownState = {
-  results: Post[]
+  results: SearchHit[]
   open: boolean
   loading: boolean
   activeIndex: number
@@ -57,7 +55,7 @@ type DropdownState = {
 type DropdownAction =
   | { type: "SEARCH_START" }
   | { type: "SEARCH_CLEAR" }
-  | { type: "SEARCH_DONE"; results: Post[] }
+  | { type: "SEARCH_DONE"; results: SearchHit[] }
   | { type: "CLOSE" }
   | { type: "OPEN_IF_HAS_RESULTS" }
   | { type: "MOVE_DOWN" }
@@ -97,18 +95,19 @@ function dropdownReducer(state: DropdownState, action: DropdownAction): Dropdown
   }
 }
 
-async function fetchDropdownResults(query: string): Promise<Post[]> {
+async function fetchDropdownResults(query: string): Promise<SearchHit[]> {
   const qs = new URLSearchParams()
   qs.set("where[status][equals]", "published")
   qs.set("limit", "6")
   qs.set("sort", "-publishedAt")
-  qs.set("depth", "1")
+  qs.set("depth", "0")
+  for (const field of ["slug", "title", "excerpt"]) qs.set(`select[${field}]`, "true")
   qs.set("where[or][0][title][contains]", query)
   qs.set("where[or][1][excerpt][contains]", query)
   const res = await fetch(`/api/posts?${qs.toString()}`)
   if (!res.ok) return []
   const data = await res.json()
-  return data.docs as Post[]
+  return data.docs as SearchHit[]
 }
 
 export function ChipFilters({
@@ -149,7 +148,7 @@ export function ChipFilters({
     return () => clearTimeout(timer)
   }, [search])
 
-  const { data: searchResults = [], isFetching: isSearchFetching } = useQuery({
+  const { data: searchResults = EMPTY_RESULTS, isFetching: isSearchFetching } = useQuery({
     queryKey: ["writing-search", debouncedSearch],
     queryFn: () => fetchDropdownResults(debouncedSearch),
     enabled: Boolean(debouncedSearch),
@@ -211,7 +210,7 @@ export function ChipFilters({
           />
           {!search && (
             <KbdGroup className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
-              <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+              <Kbd>Ctrl / ⌘</Kbd>
               <Kbd>S</Kbd>
             </KbdGroup>
           )}
@@ -230,7 +229,6 @@ export function ChipFilters({
                     href={`/writing/${post.slug}`}
                     onClick={() => {
                       dispatch({ type: "CLOSE" })
-                      onSearchChange("")
                     }}
                     className={cn(
                       "flex flex-col gap-0.5 px-3 py-2 transition-colors",

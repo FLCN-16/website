@@ -43,32 +43,38 @@ function formatDate(iso?: string) {
   })
 }
 
-/** Date + reading time, title, and tags — shared by the desktop overlay and the mobile stacked layout.
- * Both copies are always in the DOM (toggled via CSS), so only one may render the title as an <h1>
- * to keep a single h1 in the document. */
 function CoverMeta({
   publishedAt,
   readingTime,
   author,
   title,
   tags,
-  titleAs: TitleTag = "h1",
 }: {
   publishedAt?: string
   readingTime?: number
   author?: string
   title: string
   tags?: string[]
-  titleAs?: "h1" | "p"
 }) {
   return (
     <>
       <div className="mb-2 flex items-center gap-4 flex-wrap">
-        {publishedAt && <span className="font-mono text-xs text-muted-foreground">{formatDate(publishedAt)}</span>}
+        {publishedAt && (
+          <time dateTime={publishedAt} className="font-mono text-xs text-muted-foreground">
+            {formatDate(publishedAt)}
+          </time>
+        )}
         {readingTime && <span className="font-mono text-xs text-muted-foreground">{readingTime} min read</span>}
-        {author && <span className="font-mono text-xs text-muted-foreground">by {author}</span>}
+        {author && (
+          <span className="font-mono text-xs text-muted-foreground">
+            by{" "}
+            <Link href="/" rel="author" className="underline-offset-2 hover:underline">
+              {author}
+            </Link>
+          </span>
+        )}
       </div>
-      <TitleTag className="font-sans text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-tight mb-3">{title}</TitleTag>
+      <h1 className="font-sans text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-tight mb-3">{title}</h1>
       {tags && tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
@@ -89,7 +95,7 @@ type PostHeaderProps = Pick<WritingPostProps, "publishedAt" | "readingTime" | "a
 function PostHeader({ publishedAt, readingTime, author, title, tags, cover }: PostHeaderProps) {
   if (cover) {
     return (
-      <div className="mb-10">
+      <div className="relative mb-10">
         <div className="relative h-64 md:h-96 rounded-xl overflow-hidden">
           <Image
             src={cover.url}
@@ -100,11 +106,8 @@ function PostHeader({ publishedAt, readingTime, author, title, tags, cover }: Po
             priority
           />
           <div className="absolute inset-0 hidden md:block bg-gradient-to-t from-background via-background/85 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 p-8 hidden md:block">
-            <CoverMeta publishedAt={publishedAt} readingTime={readingTime} author={author} title={title} tags={tags} titleAs="p" />
-          </div>
         </div>
-        <div className="mt-5 md:hidden">
+        <div className="mt-5 md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:p-8">
           <CoverMeta publishedAt={publishedAt} readingTime={readingTime} author={author} title={title} tags={tags} />
         </div>
       </div>
@@ -114,9 +117,20 @@ function PostHeader({ publishedAt, readingTime, author, title, tags, cover }: Po
   return (
     <>
       <div className="mb-4 flex items-center gap-4 flex-wrap">
-        {publishedAt && <span className="font-mono text-xs text-muted-foreground">{formatDate(publishedAt)}</span>}
+        {publishedAt && (
+          <time dateTime={publishedAt} className="font-mono text-xs text-muted-foreground">
+            {formatDate(publishedAt)}
+          </time>
+        )}
         {readingTime && <span className="font-mono text-xs text-muted-foreground">{readingTime} min read</span>}
-        {author && <span className="font-mono text-xs text-muted-foreground">by {author}</span>}
+        {author && (
+          <span className="font-mono text-xs text-muted-foreground">
+            by{" "}
+            <Link href="/" rel="author" className="underline-offset-2 hover:underline">
+              {author}
+            </Link>
+          </span>
+        )}
       </div>
       <h1 className="font-sans text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight mb-4 leading-tight">{title}</h1>
       {tags && tags.length > 0 && (
