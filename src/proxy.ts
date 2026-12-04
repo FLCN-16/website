@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-import { isConsentRequiredCountry } from "./src/lib/consent-regions"
-import { getLlmPostSlug } from "./src/lib/llm-request"
+import { isConsentRequiredCountry } from "./lib/consent-regions"
+import { getLlmPostSlug } from "./lib/llm-request"
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -11,6 +11,7 @@ export async function proxy(request: NextRequest) {
   // for environments fronted by Cloudflare). Unknown country defaults to required.
   const country = request.headers.get("x-vercel-ip-country") ?? request.headers.get("cf-ipcountry")
   const required = isConsentRequiredCountry(country)
+  const isPostPath = /^\/writing\/[^/]+$/.test(pathname)
 
   /**
    * Stamp a JS-readable cookie that tells the client banner whether to auto-show.
@@ -18,7 +19,10 @@ export async function proxy(request: NextRequest) {
    * Set only in middleware — never in a Server Component / route handler — so the
    * shared Full Route Cache entry stays region-agnostic.
    */
-  function setConsentCookie(response: NextResponse): NextResponse {
+  function finalizeBrowserResponse(response: NextResponse): NextResponse {
+    if (isPostPath) {
+      response.headers.set("Vary", "Accept, User-Agent")
+    }
     response.cookies.set("flcn-consent-required", required ? "1" : "0", {
       path: "/",
       sameSite: "lax",
@@ -44,13 +48,15 @@ export async function proxy(request: NextRequest) {
   if (llmPostSlug) {
     const url = request.nextUrl.clone()
     url.pathname = `/writing-md/${llmPostSlug}`
-    return NextResponse.rewrite(url)
+    const response = NextResponse.rewrite(url)
+    response.headers.set("Vary", "Accept, User-Agent")
+    return response
   }
 
   // Logged-in users always bypass maintenance mode; still set the consent cookie
   // since the site layout (including the banner) renders for them too.
   if (request.cookies.get("payload-token")) {
-    return setConsentCookie(NextResponse.next())
+    return finalizeBrowserResponse(NextResponse.next())
   }
 
   try {
@@ -79,7 +85,7 @@ export async function proxy(request: NextRequest) {
     // CMS unreachable or timed out — fail open
   }
 
-  return setConsentCookie(NextResponse.next())
+  return finalizeBrowserResponse(NextResponse.next())
 }
 
 export const config = {

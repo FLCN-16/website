@@ -165,4 +165,36 @@ describe("/writing ISR page and WritingList", () => {
     expect(screen.getByText("Featured Architecture Essay")).toBeTruthy()
     expect(screen.queryByText("Next.js Caching Patterns")).toBeNull()
   })
+
+  it("resets local client pagination override when searchParams change (e.g. back navigation)", () => {
+    const initial = filterArchivePosts(samplePosts, 1, defaultFilters)
+    const { rerender } = renderWithQuery(
+      <WritingList
+        allPosts={samplePosts}
+        initialFeatured={initial.featured}
+        initialRows={initial.rows}
+        initialTotalPages={initial.totalPages}
+        allTags={initial.allTags}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole("link", { name: /Next page/ }))
+    expect(screen.getByText("Page 2 of 2")).toBeTruthy()
+
+    mockSearchParams = new URLSearchParams("tag=Architecture")
+    rerender(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <WritingList
+          allPosts={samplePosts}
+          initialFeatured={initial.featured}
+          initialRows={initial.rows}
+          initialTotalPages={initial.totalPages}
+          allTags={initial.allTags}
+        />
+      </QueryClientProvider>,
+    )
+
+    expect(screen.getByText("Featured Architecture Essay")).toBeTruthy()
+    expect(screen.queryByText("Next.js Caching Patterns")).toBeNull()
+  })
 })
