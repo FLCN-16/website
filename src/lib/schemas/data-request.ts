@@ -25,7 +25,7 @@ export const dataRequestSchema = z.object({
   consent: z.literal(true, {
     error: "You must confirm you are the data subject (or authorised to act on their behalf)",
   }),
-  _honeypot: z.string().max(0, "").optional(),
+  _honeypot: z.string().max(255).optional(),
 })
 
 export type DataRequestFormData = z.infer<typeof dataRequestSchema>
