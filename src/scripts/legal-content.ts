@@ -9,12 +9,34 @@
  */
 
 type LexicalTextNode = {
-  detail: number; format: number; mode: string; style: string; text: string; type: "text"; version: number;
+  detail: number
+  format: number
+  mode: string
+  style: string
+  text: string
+  type: "text"
+  version: number
 }
 
 type LexicalNode =
-  | { type: "heading"; tag: string; children: LexicalTextNode[]; direction: string; format: string; indent: number; version: number }
-  | { type: "paragraph"; children: LexicalTextNode[]; direction: string; format: string; indent: number; version: number; textFormat: number }
+  | {
+      type: "heading"
+      tag: string
+      children: LexicalTextNode[]
+      direction: string
+      format: string
+      indent: number
+      version: number
+    }
+  | {
+      type: "paragraph"
+      children: LexicalTextNode[]
+      direction: string
+      format: string
+      indent: number
+      version: number
+      textFormat: number
+    }
 
 function parseInline(text: string): LexicalTextNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*)/g)
@@ -39,7 +61,17 @@ export function textToLexical(text: string) {
     const headingMatch = trimmed.match(/^\*\*([^*]+)\*\*$/)
     if (headingMatch) {
       return {
-        children: [{ detail: 0, format: 0, mode: "normal", style: "", text: headingMatch[1], type: "text" as const, version: 1 }],
+        children: [
+          {
+            detail: 0,
+            format: 0,
+            mode: "normal",
+            style: "",
+            text: headingMatch[1],
+            type: "text" as const,
+            version: 1,
+          },
+        ],
         direction: "ltr",
         format: "",
         indent: 0,

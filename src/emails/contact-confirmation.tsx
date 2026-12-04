@@ -1,13 +1,4 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from "react-email"
+import { Body, Container, Head, Heading, Html, Preview, Section, Text } from "react-email"
 
 interface ContactConfirmationProps {
   name: string
@@ -78,8 +69,7 @@ export function ContactConfirmation({ name }: ContactConfirmationProps) {
                 margin: "0 0 16px",
               }}
             >
-              Thanks for reaching out. I read every message and will get back to
-              you within a day or two (usually sooner).
+              Thanks for reaching out. I read every message and will get back to you within a day or two (usually sooner).
             </Text>
             <Text
               style={{
@@ -91,10 +81,7 @@ export function ContactConfirmation({ name }: ContactConfirmationProps) {
               }}
             >
               If it&apos;s urgent you can reach me directly at{" "}
-              <a
-                href="mailto:hello@thefalcon.dev"
-                style={{ color: "#111111", fontWeight: "600" }}
-              >
+              <a href="mailto:hello@thefalcon.dev" style={{ color: "#111111", fontWeight: "600" }}>
                 hello@thefalcon.dev
               </a>
               .

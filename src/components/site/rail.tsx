@@ -1,18 +1,19 @@
 "use client"
 
-import { HugeiconsIcon } from "@hugeicons/react"
 import { Download01Icon } from "@hugeicons/core-free-icons"
-import { Separator } from "@/components/ui/separator"
-import { ThemeToggle } from "@/components/site/theme-toggle"
-import { NavLinks } from "@/components/site/nav-links"
-import { AvailabilityPill } from "@/components/site/availability-pill"
+import { HugeiconsIcon } from "@hugeicons/react"
+
 import { useSiteIdentity } from "@/components/providers/site-identity-provider"
+import { AvailabilityPill } from "@/components/site/availability-pill"
+import { NavLinks } from "@/components/site/nav-links"
+import { ThemeToggle } from "@/components/site/theme-toggle"
+import { Separator } from "@/components/ui/separator"
 import { trackEvent } from "@/lib/analytics"
 
 export function Rail() {
   const identity = useSiteIdentity()
-  const locationLine = `${identity.location.split(',')[0].toUpperCase()} · ${identity.timezone}`
-  const copyrightDomain = identity.url.replace('https://', '').toUpperCase()
+  const locationLine = `${identity.location.split(",")[0].toUpperCase()} · ${identity.timezone}`
+  const copyrightDomain = identity.url.replace("https://", "").toUpperCase()
   const { resumeUrl, status } = identity
   const year = new Date().getFullYear()
 
@@ -21,9 +22,7 @@ export function Rail() {
       {/* Identity block */}
       <div className="flex flex-col gap-2">
         <span className="font-mono text-sm font-medium text-foreground">{identity.name}</span>
-        <span className="font-mono text-xs text-muted-foreground">
-          {identity.role}
-        </span>
+        <span className="font-mono text-xs text-muted-foreground">{identity.role}</span>
       </div>
 
       <Separator />
@@ -41,7 +40,13 @@ export function Rail() {
             <a
               href={resumeUrl}
               download
-              onClick={() => trackEvent({ event: 'file_download', file_name: resumeUrl.split('/').pop() ?? 'resume', location: 'rail' })}
+              onClick={() =>
+                trackEvent({
+                  event: "file_download",
+                  file_name: resumeUrl.split("/").pop() ?? "resume",
+                  location: "rail",
+                })
+              }
               className="group inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
             >
               <HugeiconsIcon
@@ -54,9 +59,7 @@ export function Rail() {
             </a>
           )}
         </div>
-        <span className="font-mono text-xs text-muted-foreground">
-          {locationLine}
-        </span>
+        <span className="font-mono text-xs text-muted-foreground">{locationLine}</span>
         <span className="font-mono text-xs text-muted-foreground">
           © {year} {copyrightDomain}
         </span>

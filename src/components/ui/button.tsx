@@ -1,21 +1,21 @@
 "use client"
 
 import * as React from "react"
+
 import { Slot } from "radix-ui"
+
 import { cn } from "@/lib/utils"
 
 // ── SVG path generators ────────────────────────────────────────────────────────
 // The Twenty.com button shape: rounded left edge, flat top/bottom, diagonal cut at bottom-right.
 
 function leftPath(h: number, outline: boolean) {
-  return outline
-    ? `M4 0.5 A3.5 3.5 0 0 0 0.5 4 V${h - 4} A3.5 3.5 0 0 0 4 ${h - 0.5}`
-    : `M4 0 A4 4 0 0 0 0 4 V${h - 4} A4 4 0 0 0 4 ${h} Z`
+  return outline ? `M4 0.5 A3.5 3.5 0 0 0 0.5 4 V${h - 4} A3.5 3.5 0 0 0 4 ${h - 0.5}` : `M4 0 A4 4 0 0 0 0 4 V${h - 4} A4 4 0 0 0 4 ${h} Z`
 }
 
 function rightPath(h: number, outline: boolean) {
   // All values scale proportionally from the original h=40 design
-  const n = (v: number) => +(v * h / 40).toFixed(3)
+  const n = (v: number) => +((v * h) / 40).toFixed(3)
   return outline
     ? [
         `M0 0.5 h11 a3.5 3.5 0 0 1 3.5 3.5`,
@@ -38,15 +38,35 @@ function rightPath(h: number, outline: boolean) {
 // ── Variant colour config ──────────────────────────────────────────────────────
 
 const COLORS = {
-  default:     { svgFill: "var(--primary)",     svgStroke: "var(--primary)",     textClass: "text-primary-foreground" },
-  outline:     { svgFill: "transparent",         svgStroke: "var(--foreground)",  textClass: "text-foreground" },
-  secondary:   { svgFill: "var(--secondary)",    svgStroke: "var(--secondary)",   textClass: "text-secondary-foreground" },
-  destructive: { svgFill: "var(--destructive)",  svgStroke: "var(--destructive)", textClass: "text-white" },
+  default: {
+    svgFill: "var(--primary)",
+    svgStroke: "var(--primary)",
+    textClass: "text-primary-foreground",
+  },
+  outline: {
+    svgFill: "transparent",
+    svgStroke: "var(--foreground)",
+    textClass: "text-foreground",
+  },
+  secondary: {
+    svgFill: "var(--secondary)",
+    svgStroke: "var(--secondary)",
+    textClass: "text-secondary-foreground",
+  },
+  destructive: {
+    svgFill: "var(--destructive)",
+    svgStroke: "var(--destructive)",
+    textClass: "text-white",
+  },
 } as const
 
 // Height per size token
 const HEIGHTS: Record<string, number> = {
-  xs: 24, sm: 28, default: 32, lg: 40, xl: 52,
+  xs: 24,
+  sm: 28,
+  default: 32,
+  lg: 40,
+  xl: 52,
 }
 
 // ── Shape renderers ────────────────────────────────────────────────────────────
@@ -56,9 +76,11 @@ function ShapeLayer({ h, outline, color }: { h: number; outline: boolean; color:
     <div className="absolute inset-0 flex" aria-hidden="true">
       {/* Left rounded cap — 4px wide */}
       <svg width={4} height={h} viewBox={`0 0 4 ${h}`} fill="none" className="shrink-0">
-        {outline
-          ? <path d={leftPath(h, true)} stroke={color} strokeWidth={1} strokeLinecap="round" strokeLinejoin="round" />
-          : <path d={leftPath(h, false)} fill={color} />}
+        {outline ? (
+          <path d={leftPath(h, true)} stroke={color} strokeWidth={1} strokeLinecap="round" strokeLinejoin="round" />
+        ) : (
+          <path d={leftPath(h, false)} fill={color} />
+        )}
       </svg>
 
       {/* Middle — stretches to fill button width */}
@@ -75,9 +97,11 @@ function ShapeLayer({ h, outline, color }: { h: number; outline: boolean; color:
 
       {/* Right diagonal-cut cap — 15px wide */}
       <svg width={15} height={h} viewBox={`0 0 15 ${h}`} fill="none" className="shrink-0">
-        {outline
-          ? <path d={rightPath(h, true)} stroke={color} strokeWidth={1} strokeLinecap="round" strokeLinejoin="round" />
-          : <path d={rightPath(h, false)} fill={color} />}
+        {outline ? (
+          <path d={rightPath(h, true)} stroke={color} strokeWidth={1} strokeLinecap="round" strokeLinejoin="round" />
+        ) : (
+          <path d={rightPath(h, false)} fill={color} />
+        )}
       </svg>
     </div>
   )
@@ -94,72 +118,61 @@ interface ButtonProps extends React.ComponentProps<"button"> {
   asChild?: boolean
 }
 
-function Button({
-  variant = "default",
-  size = "default",
-  asChild = false,
-  className,
-  children,
-  disabled,
-  ...props
-}: ButtonProps) {
+function TextButton({ variant = "default", size = "default", asChild = false, className, children, disabled, ...props }: ButtonProps) {
+  const Comp = asChild ? Slot.Root : "button"
+  return (
+    <Comp
+      data-slot="button"
+      disabled={disabled}
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 whitespace-nowrap",
+        "font-mono text-xs uppercase tracking-widest cursor-pointer select-none",
+        "transition-colors disabled:pointer-events-none disabled:opacity-50",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        variant === "ghost" && "hover:bg-muted hover:text-foreground px-3 rounded-sm",
+        variant === "link" && "text-primary underline-offset-4 hover:underline",
+        size === "default" && "h-8",
+        size === "sm" && "h-7",
+        size === "lg" && "h-10",
+        size === "xl" && "h-[52px] text-sm",
+        size === "xs" && "h-6 text-[10px]",
+        className,
+      )}
+      {...(props as Record<string, unknown>)}
+    >
+      {children}
+    </Comp>
+  )
+}
 
-  // ── Ghost / link — simple CSS, no SVG ─────────────────────────────────────
-  if (variant === "ghost" || variant === "link") {
-    const Comp = asChild ? Slot.Root : "button"
-    return (
-      <Comp
-        data-slot="button"
-        disabled={disabled}
-        className={cn(
-          "inline-flex items-center justify-center gap-1.5 whitespace-nowrap",
-          "font-mono text-xs uppercase tracking-widest cursor-pointer select-none",
-          "transition-colors disabled:pointer-events-none disabled:opacity-50",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          variant === "ghost" && "hover:bg-muted hover:text-foreground px-3 rounded-sm",
-          variant === "link" && "text-primary underline-offset-4 hover:underline",
-          size === "default" && "h-8",
-          size === "sm" && "h-7",
-          size === "lg" && "h-10",
-          size === "xl" && "h-[52px] text-sm",
-          size === "xs" && "h-6 text-[10px]",
-          className,
-        )}
-        {...(props as Record<string, unknown>)}
-      >
-        {children}
-      </Comp>
-    )
-  }
+function IconButton({ variant = "default", size = "icon", asChild = false, className, children, disabled, ...props }: ButtonProps) {
+  const sizeClass = size === "icon-xs" ? "size-6" : size === "icon-sm" ? "size-7" : size === "icon-lg" ? "size-9" : "size-8"
+  const Comp = asChild ? Slot.Root : "button"
 
-  // ── Icon sizes — square with rounded corners, no diagonal cut ─────────────
-  if (size === "icon" || size === "icon-xs" || size === "icon-sm" || size === "icon-lg") {
-    const sizeClass = { icon: "size-8", "icon-xs": "size-6", "icon-sm": "size-7", "icon-lg": "size-9" }[size]
-    const Comp = asChild ? Slot.Root : "button"
-    return (
-      <Comp
-        data-slot="button"
-        disabled={disabled}
-        className={cn(
-          "inline-flex items-center justify-center rounded-sm cursor-pointer select-none",
-          "transition-colors disabled:pointer-events-none disabled:opacity-50",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-          variant === "default" && "bg-primary text-primary-foreground hover:bg-primary/90",
-          variant === "outline" && "border border-border bg-background hover:bg-muted",
-          variant === "secondary" && "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-          variant === "destructive" && "bg-destructive text-white hover:bg-destructive/90",
-          sizeClass,
-          className,
-        )}
-        {...(props as Record<string, unknown>)}
-      >
-        {children}
-      </Comp>
-    )
-  }
+  return (
+    <Comp
+      data-slot="button"
+      disabled={disabled}
+      className={cn(
+        "inline-flex items-center justify-center rounded-sm cursor-pointer select-none",
+        "transition-colors disabled:pointer-events-none disabled:opacity-50",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+        variant === "default" && "bg-primary text-primary-foreground hover:bg-primary/90",
+        variant === "outline" && "border border-border bg-background hover:bg-muted",
+        variant === "secondary" && "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        variant === "destructive" && "bg-destructive text-white hover:bg-destructive/90",
+        sizeClass,
+        className,
+      )}
+      {...(props as Record<string, unknown>)}
+    >
+      {children}
+    </Comp>
+  )
+}
 
-  // ── SVG-shaped button ──────────────────────────────────────────────────────
+function ShapedButton({ variant = "default", size = "default", asChild = false, className, children, disabled, ...props }: ButtonProps) {
   const h = HEIGHTS[size] ?? 32
   const isOutline = variant === "outline"
   const colors = COLORS[variant as keyof typeof COLORS] ?? COLORS.default
@@ -182,7 +195,10 @@ function Button({
     <Comp
       data-slot="button"
       {...outerProps}
-      style={{ height: h, ...(((outerProps as { style?: React.CSSProperties }).style) ?? {}) }}
+      style={{
+        height: h,
+        ...((outerProps as { style?: React.CSSProperties }).style ?? {}),
+      }}
       className={cn(
         "relative inline-flex items-stretch cursor-pointer select-none",
         "transition-all hover:brightness-90 active:brightness-75",
@@ -195,16 +211,28 @@ function Button({
       <ShapeLayer h={h} outline={isOutline} color={shapeColor} />
 
       {/* Text layer — sits above the SVG shape */}
-      <span className={cn(
-        "relative z-10 flex items-center justify-center gap-1.5 px-5",
-        "font-mono text-xs uppercase tracking-widest whitespace-nowrap font-medium",
-        "[&_svg]:shrink-0",
-        colors.textClass,
-      )}>
+      <span
+        className={cn(
+          "relative z-10 flex items-center justify-center gap-1.5 px-5",
+          "font-mono text-xs uppercase tracking-widest whitespace-nowrap font-medium",
+          "[&_svg]:shrink-0",
+          colors.textClass,
+        )}
+      >
         {innerContent}
       </span>
     </Comp>
   )
+}
+
+function Button(props: ButtonProps) {
+  if (props.variant === "ghost" || props.variant === "link") {
+    return <TextButton {...props} />
+  }
+  if (props.size === "icon" || props.size === "icon-xs" || props.size === "icon-sm" || props.size === "icon-lg") {
+    return <IconButton {...props} />
+  }
+  return <ShapedButton {...props} />
 }
 
 export { Button }

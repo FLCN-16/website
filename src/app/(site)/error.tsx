@@ -1,19 +1,21 @@
-"use client";
+"use client"
 
-import { useEffect } from "react";
-import Link from "next/link";
-import { ErrorState } from "@/components/site/error-state";
-import { Button } from "@/components/ui/button";
+import { useEffect } from "react"
+
+import Link from "next/link"
+
+import { ErrorState } from "@/components/site/error-state"
+import { Button } from "@/components/ui/button"
 
 interface ErrorProps {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: Error & { digest?: string }
+  reset: () => void
 }
 
 export default function SiteError({ error, reset }: ErrorProps) {
   useEffect(() => {
-    console.error("[SiteError]", error.digest ?? error.message);
-  }, [error]);
+    console.error("[SiteError]", error.digest ?? error.message)
+  }, [error])
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center">
@@ -32,11 +34,7 @@ export default function SiteError({ error, reset }: ErrorProps) {
           </>
         }
       />
-      {error.digest && (
-        <span className="mt-6 font-mono text-xs text-muted-foreground">
-          REF: {error.digest}
-        </span>
-      )}
+      {error.digest && <span className="mt-6 font-mono text-xs text-muted-foreground">REF: {error.digest}</span>}
     </div>
-  );
+  )
 }

@@ -1,17 +1,24 @@
 "use client"
 
 import { useEffect, useMemo, useReducer, useRef, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
+
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { cn } from "@/lib/utils"
+
+import { useQuery } from "@tanstack/react-query"
+
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import type { Post } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 export type SortOption = "newest" | "oldest" | "longest" | "shortest"
 export type ReadingTime = "short" | "medium" | "long"
 
-const READING_TIME_OPTIONS: Array<{ value: ReadingTime; label: string; sub: string }> = [
+const READING_TIME_OPTIONS: Array<{
+  value: ReadingTime
+  label: string
+  sub: string
+}> = [
   { value: "short", label: "Quick read", sub: "<5 min" },
   { value: "medium", label: "Medium read", sub: "5–15 min" },
   { value: "long", label: "Long read", sub: ">15 min" },
@@ -56,17 +63,37 @@ type DropdownAction =
   | { type: "MOVE_DOWN" }
   | { type: "MOVE_UP" }
 
-const initialDropdown: DropdownState = { results: [], open: false, loading: false, activeIndex: -1 }
+const initialDropdown: DropdownState = {
+  results: [],
+  open: false,
+  loading: false,
+  activeIndex: -1,
+}
 
 function dropdownReducer(state: DropdownState, action: DropdownAction): DropdownState {
   switch (action.type) {
-    case "SEARCH_START":      return { ...state, loading: true }
-    case "SEARCH_CLEAR":      return initialDropdown
-    case "SEARCH_DONE":       return { results: action.results, open: true, loading: false, activeIndex: -1 }
-    case "CLOSE":             return { ...state, open: false, activeIndex: -1 }
-    case "OPEN_IF_HAS_RESULTS": return state.results.length > 0 ? { ...state, open: true } : state
-    case "MOVE_DOWN":         return { ...state, activeIndex: Math.min(state.activeIndex + 1, state.results.length - 1) }
-    case "MOVE_UP":           return { ...state, activeIndex: Math.max(state.activeIndex - 1, -1) }
+    case "SEARCH_START":
+      return { ...state, loading: true }
+    case "SEARCH_CLEAR":
+      return initialDropdown
+    case "SEARCH_DONE":
+      return {
+        results: action.results,
+        open: true,
+        loading: false,
+        activeIndex: -1,
+      }
+    case "CLOSE":
+      return { ...state, open: false, activeIndex: -1 }
+    case "OPEN_IF_HAS_RESULTS":
+      return state.results.length > 0 ? { ...state, open: true } : state
+    case "MOVE_DOWN":
+      return {
+        ...state,
+        activeIndex: Math.min(state.activeIndex + 1, state.results.length - 1),
+      }
+    case "MOVE_UP":
+      return { ...state, activeIndex: Math.max(state.activeIndex - 1, -1) }
   }
 }
 
@@ -122,10 +149,7 @@ export function ChipFilters({
     return () => clearTimeout(timer)
   }, [search])
 
-  const {
-    data: searchResults = [],
-    isFetching: isSearchFetching,
-  } = useQuery({
+  const { data: searchResults = [], isFetching: isSearchFetching } = useQuery({
     queryKey: ["writing-search", debouncedSearch],
     queryFn: () => fetchDropdownResults(debouncedSearch),
     enabled: Boolean(debouncedSearch),
@@ -196,13 +220,9 @@ export function ChipFilters({
           {dropdown.open && (
             <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-background border border-border rounded-md shadow-lg overflow-hidden">
               {dropdown.loading ? (
-                <div className="px-3 py-2 font-mono text-xs text-muted-foreground">
-                  Searching…
-                </div>
+                <div className="px-3 py-2 font-mono text-xs text-muted-foreground">Searching…</div>
               ) : dropdown.results.length === 0 ? (
-                <div className="px-3 py-2 font-mono text-xs text-muted-foreground">
-                  No results for &ldquo;{search}&rdquo;
-                </div>
+                <div className="px-3 py-2 font-mono text-xs text-muted-foreground">No results for &ldquo;{search}&rdquo;</div>
               ) : (
                 dropdown.results.map((post, i) => (
                   <Link
@@ -214,17 +234,11 @@ export function ChipFilters({
                     }}
                     className={cn(
                       "flex flex-col gap-0.5 px-3 py-2 transition-colors",
-                      i === dropdown.activeIndex
-                        ? "bg-muted text-foreground"
-                        : "hover:bg-muted/60 text-foreground",
+                      i === dropdown.activeIndex ? "bg-muted text-foreground" : "hover:bg-muted/60 text-foreground",
                     )}
                   >
                     <span className="font-mono text-xs font-medium truncate">{post.title}</span>
-                    {post.excerpt && (
-                      <span className="font-mono text-xs text-muted-foreground truncate">
-                        {post.excerpt}
-                      </span>
-                    )}
+                    {post.excerpt && <span className="font-mono text-xs text-muted-foreground truncate">{post.excerpt}</span>}
                   </Link>
                 ))
               )}
@@ -260,29 +274,30 @@ export function ChipFilters({
       {/* Chips row — always rendered so reading-time chips are always visible */}
       <div className="flex flex-wrap gap-2 items-center">
         {/* Tag chips — selected first, then top tags up to 8 total */}
-        {allTags.length > 0 && (() => {
-          const selected = allTags.filter((t) => selectedTagSet.has(t))
-          const unselected = allTags.filter((t) => !selectedTagSet.has(t))
-          const visible = [...selected, ...unselected].slice(0, Math.max(8, selected.length))
-          return visible.map((tag) => {
-            const active = selectedTagSet.has(tag)
-            return (
-              <button
-                type="button"
-                key={tag}
-                onClick={() => onTagToggle(tag)}
-                className={cn(
-                  "rounded-full border px-2.5 py-1 font-mono text-xs transition-colors",
-                  active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {tag}
-              </button>
-            )
-          })
-        })()}
+        {allTags.length > 0 &&
+          (() => {
+            const selected = allTags.filter((t) => selectedTagSet.has(t))
+            const unselected = allTags.filter((t) => !selectedTagSet.has(t))
+            const visible = [...selected, ...unselected].slice(0, Math.max(8, selected.length))
+            return visible.map((tag) => {
+              const active = selectedTagSet.has(tag)
+              return (
+                <button
+                  type="button"
+                  key={tag}
+                  onClick={() => onTagToggle(tag)}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 font-mono text-xs transition-colors",
+                    active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {tag}
+                </button>
+              )
+            })
+          })()}
 
         {/* Reading time chips */}
         {READING_TIME_OPTIONS.map(({ value, label, sub }) => {
@@ -295,9 +310,7 @@ export function ChipFilters({
               onClick={() => onReadingTimeSelect(active ? null : value)}
               className={cn(
                 "rounded-full border px-2.5 py-1 font-mono text-xs transition-colors",
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-muted-foreground hover:text-foreground",
+                active ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground",
               )}
             >
               {label}

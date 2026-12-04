@@ -1,7 +1,11 @@
 "use server"
 
+import { after } from "next/server"
+
 import { Resend } from "resend"
 import { z } from "zod"
+
+import { verifyTurnstileToken } from "@/lib/turnstile"
 
 const schema = z.object({
   email: z.string().email(),
@@ -9,14 +13,19 @@ const schema = z.object({
 
 export type SubscribeResult = { ok: boolean; error?: string }
 
-export async function subscribe(data: unknown): Promise<SubscribeResult> {
+// react-doctor-disable-next-line server-auth-actions -- Public newsletter signup; validates the email before calling Resend.
+export async function subscribe(data: unknown, turnstileToken: unknown): Promise<SubscribeResult> {
   const parsed = schema.safeParse(data)
   if (!parsed.success) return { ok: false, error: "Enter a valid email address." }
+
+  if (!(await verifyTurnstileToken(turnstileToken, "newsletter"))) {
+    return { ok: false, error: "Security verification failed. Please complete the challenge and try again." }
+  }
 
   const { email } = parsed.data
 
   if (!process.env.RESEND_API_KEY || !process.env.RESEND_SEGMENT_ID) {
-    console.warn("[subscribe] RESEND_API_KEY or RESEND_SEGMENT_ID not configured")
+    after(() => console.warn("[subscribe] RESEND_API_KEY or RESEND_SEGMENT_ID not configured"))
     return { ok: false, error: "Subscription unavailable right now." }
   }
 

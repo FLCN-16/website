@@ -1,6 +1,6 @@
-import { Rail } from "@/components/site/rail";
-import { MobileHeader } from "@/components/site/mobile-header";
-import { Footer } from "@/components/site/footer";
+import { Footer } from "@/components/site/footer"
+import { MobileHeader } from "@/components/site/mobile-header"
+import { Rail } from "@/components/site/rail"
 
 export function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
@@ -10,9 +10,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
         <MobileHeader />
         {/* Capped, centered content column — gutters grow on very wide screens,
             the measure and grids hold */}
-        <main className="flex-1 w-full max-w-6xl mx-auto px-6 py-12 md:px-12 md:py-16">
-          {children}
-        </main>
+        <main className="flex-1 w-full max-w-6xl mx-auto px-6 py-12 md:px-12 md:py-16">{children}</main>
         <Footer />
       </div>
     </div>

@@ -1,21 +1,30 @@
 "use server"
 
-import { Resend } from "resend"
-import { getPayload } from "payload"
+import { after } from "next/server"
+
 import config from "@payload-config"
-import { contactSchema } from "@/lib/schemas/contact"
-import { ContactNotification } from "@/emails/contact-notification"
+import { getPayload } from "payload"
+import { Resend } from "resend"
+
 import { ContactConfirmation } from "@/emails/contact-confirmation"
+import { ContactNotification } from "@/emails/contact-notification"
 import { getCachedSiteSettings } from "@/lib/data"
+import { contactSchema } from "@/lib/schemas/contact"
 import { buildIdentity } from "@/lib/site-identity"
+import { verifyTurnstileToken } from "@/lib/turnstile"
 
 export type ContactResult = { ok: boolean; error?: string }
 
-export async function submitContact(data: unknown): Promise<ContactResult> {
+// react-doctor-disable-next-line server-auth-actions -- Public contact form; validated input and honeypot are intentional.
+export async function submitContact(data: unknown, turnstileToken: unknown): Promise<ContactResult> {
   const parsed = contactSchema.safeParse(data)
 
   if (!parsed.success) {
     return { ok: false, error: "Invalid form data. Please check your inputs." }
+  }
+
+  if (!(await verifyTurnstileToken(turnstileToken, "contact"))) {
+    return { ok: false, error: "Security verification failed. Please complete the challenge and try again." }
   }
 
   const { name, email, inquiry, message, _honeypot } = parsed.data
@@ -28,17 +37,21 @@ export async function submitContact(data: unknown): Promise<ContactResult> {
 
   try {
     const payload = await getPayload({ config })
-    const { docs } = await payload.find({ collection: 'forms', where: { slug: { equals: 'contact' } }, limit: 1 })
+    const { docs } = await payload.find({
+      collection: "forms",
+      where: { slug: { equals: "contact" } },
+      limit: 1,
+    })
     if (docs[0]) {
       await payload.create({
-        collection: 'form-submissions',
+        collection: "form-submissions",
         data: {
           form: docs[0].id,
           submissionData: [
-            { field: 'name', value: name },
-            { field: 'email', value: email },
-            { field: 'inquiry', value: inquiry },
-            { field: 'message', value: message },
+            { field: "name", value: name },
+            { field: "email", value: email },
+            { field: "inquiry", value: inquiry },
+            { field: "message", value: message },
           ],
         },
       })
@@ -48,7 +61,7 @@ export async function submitContact(data: unknown): Promise<ContactResult> {
   }
 
   if (!process.env.RESEND_API_KEY) {
-    console.warn("[contact] RESEND_API_KEY not configured — skipping email send")
+    after(() => console.warn("[contact] RESEND_API_KEY not configured — skipping email send"))
     return { ok: true }
   }
 
@@ -63,7 +76,12 @@ export async function submitContact(data: unknown): Promise<ContactResult> {
         from,
         to: ownerEmail,
         subject: `[thefalcon.dev] New ${inquiryLabel} inquiry from ${name}`,
-        react: ContactNotification({ name, email, inquiry: inquiryLabel, message }),
+        react: ContactNotification({
+          name,
+          email,
+          inquiry: inquiryLabel,
+          message,
+        }),
       }),
       resend.emails.send({
         from,
@@ -76,6 +94,9 @@ export async function submitContact(data: unknown): Promise<ContactResult> {
     return { ok: true }
   } catch (err) {
     console.error("[contact] Resend error:", err)
-    return { ok: false, error: "Failed to send message. Please try again or email me directly." }
+    return {
+      ok: false,
+      error: "Failed to send message. Please try again or email me directly.",
+    }
   }
 }

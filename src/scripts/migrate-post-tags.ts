@@ -7,10 +7,9 @@
  * Talks to Mongo directly (mongoose) because Payload validation on either
  * side of the schema change would reject the opposite shape.
  */
-
 import { readFileSync } from "fs"
-import { resolve } from "path"
 import mongoose from "mongoose"
+import { resolve } from "path"
 
 function loadEnvLocal() {
   try {
@@ -38,22 +37,21 @@ async function main() {
   await mongoose.connect(uri)
   const posts = mongoose.connection.db!.collection("posts")
 
-  const result = await posts.updateMany(
-    { "tags.0.tag": { $exists: true } },
-    [
-      {
-        $set: {
-          tags: {
-            $map: { input: "$tags", as: "t", in: "$$t.tag" },
-          },
+  const result = await posts.updateMany({ "tags.0.tag": { $exists: true } }, [
+    {
+      $set: {
+        tags: {
+          $map: { input: "$tags", as: "t", in: "$$t.tag" },
         },
       },
-    ],
-  )
+    },
+  ])
 
   console.log(`Matched ${result.matchedCount}, migrated ${result.modifiedCount} posts`)
 
-  const remaining = await posts.countDocuments({ "tags.0.tag": { $exists: true } })
+  const remaining = await posts.countDocuments({
+    "tags.0.tag": { $exists: true },
+  })
   console.log(`Posts still in old shape: ${remaining}`)
 
   await mongoose.disconnect()

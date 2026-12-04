@@ -1,12 +1,14 @@
 "use client"
 
 import { useRef, useState, useSyncExternalStore } from "react"
-import { Swiper, SwiperSlide } from "swiper/react"
-import { A11y, Keyboard } from "swiper/modules"
+
 import type { Swiper as SwiperType } from "swiper"
 import "swiper/css"
+import { A11y, Keyboard } from "swiper/modules"
+import { Swiper, SwiperSlide } from "swiper/react"
 
 import type { ProjectEntry } from "@/lib/types"
+
 import { ProjectCard } from "./projects-grid"
 
 /**
@@ -30,12 +32,7 @@ export function ProjectsCarousel({ projects }: { projects: ProjectEntry[] }) {
   }
 
   return (
-    <div
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Featured projects"
-      className="w-full min-w-0"
-    >
+    <div role="region" aria-roledescription="carousel" aria-label="Featured projects" className="w-full min-w-0">
       <Swiper
         modules={[A11y, Keyboard]}
         keyboard={{ enabled: true, onlyInViewport: true }}
@@ -67,18 +64,10 @@ export function ProjectsCarousel({ projects }: { projects: ProjectEntry[] }) {
           {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
         </p>
         <div className="flex items-center gap-2">
-          <NavButton
-            label="Previous projects"
-            onClick={() => swiperRef.current?.slidePrev()}
-            disabled={atStart}
-          >
+          <NavButton label="Previous projects" onClick={() => swiperRef.current?.slidePrev()} disabled={atStart}>
             ←
           </NavButton>
-          <NavButton
-            label="Next projects"
-            onClick={() => swiperRef.current?.slideNext()}
-            disabled={atEnd}
-          >
+          <NavButton label="Next projects" onClick={() => swiperRef.current?.slideNext()} disabled={atEnd}>
             →
           </NavButton>
         </div>
@@ -123,9 +112,7 @@ function subscribeReducedMotion(onChange: () => void): () => void {
 function useReducedMotion(): boolean {
   return useSyncExternalStore(
     subscribeReducedMotion,
-    () =>
-      typeof window.matchMedia === "function" &&
-      window.matchMedia(reducedMotionQuery).matches,
-    () => false
+    () => typeof window.matchMedia === "function" && window.matchMedia(reducedMotionQuery).matches,
+    () => false,
   )
 }

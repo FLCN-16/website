@@ -1,7 +1,8 @@
-import Link from "next/link"
 import Image from "next/image"
-import { cn } from "@/lib/utils"
+import Link from "next/link"
+
 import type { Post } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 function formatDate(iso?: string | null) {
   if (!iso) return "—"
@@ -26,12 +27,7 @@ export function PostCard({ post, className }: PostCardProps) {
       )}
     >
       {/* Invisible full-card link (z-0) — aria-hidden; h3 heading provides the accessible name */}
-      <Link
-        href={`/writing/${post.slug}`}
-        aria-hidden="true"
-        tabIndex={-1}
-        className="absolute inset-0 z-0"
-      />
+      <Link href={`/writing/${post.slug}`} aria-hidden="true" tabIndex={-1} className="absolute inset-0 z-0" />
 
       {/* Cover image */}
       <div className="relative aspect-[16/9] bg-muted overflow-hidden">
@@ -56,7 +52,7 @@ export function PostCard({ post, className }: PostCardProps) {
               <Link
                 key={tag}
                 href={`/writing?tag=${encodeURIComponent(tag)}`}
-                className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground/70 hover:text-muted-foreground transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {tag}
               </Link>
@@ -74,15 +70,11 @@ export function PostCard({ post, className }: PostCardProps) {
         </h3>
 
         <div className="flex items-center gap-1.5 pt-2 border-t border-border/60 mt-auto">
-          <span className="font-mono text-xs text-muted-foreground">
-            {formatDate(post.publishedAt)}
-          </span>
+          <span className="font-mono text-xs text-muted-foreground">{formatDate(post.publishedAt)}</span>
           {post.readingTime && (
             <>
               <span className="text-muted-foreground/30 text-xs">·</span>
-              <span className="font-mono text-xs text-muted-foreground">
-                {post.readingTime} min read
-              </span>
+              <span className="font-mono text-xs text-muted-foreground">{post.readingTime} min read</span>
             </>
           )}
         </div>

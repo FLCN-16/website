@@ -1,24 +1,11 @@
-import React from 'react'
-import type { PayloadRequest } from 'payload'
-import { TagFrequencyChart } from './TagFrequencyChart'
-import './widgets.css'
+import React from "react"
 
-export type TagData = { tag: string; count: number }
+import type { PayloadRequest } from "payload"
 
-export function countTagFrequency(docs: Array<{ tags?: string[] | null }>): TagData[] {
-  const counts: Record<string, number> = {}
+import "./widgets.css"
 
-  for (const doc of docs) {
-    for (const tag of doc.tags ?? []) {
-      if (tag) counts[tag] = (counts[tag] ?? 0) + 1
-    }
-  }
-
-  return Object.entries(counts)
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 10)
-}
+import { TagFrequencyChart } from "./TagFrequencyChart"
+import { countTagFrequency } from "./widget-data"
 
 type Props = { req: PayloadRequest }
 
@@ -26,8 +13,8 @@ export default async function TagFrequency({ req }: Props) {
   const { payload } = req
 
   const { docs } = await payload.find({
-    collection: 'posts',
-    where: { status: { equals: 'published' } },
+    collection: "posts",
+    where: { status: { equals: "published" } },
     limit: 1000,
     depth: 0,
     select: { tags: true },
@@ -41,11 +28,7 @@ export default async function TagFrequency({ req }: Props) {
         <h3 className="flcn-widget__title">Tag Frequency</h3>
         <span className="flcn-widget__action">Top 10</span>
       </div>
-      {data.length === 0 ? (
-        <p className="flcn-widget__empty">No tags yet.</p>
-      ) : (
-        <TagFrequencyChart data={data} />
-      )}
+      {data.length === 0 ? <p className="flcn-widget__empty">No tags yet.</p> : <TagFrequencyChart data={data} />}
     </div>
   )
 }

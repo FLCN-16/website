@@ -1,13 +1,15 @@
-'use client'
+"use client"
 
 import Link from "next/link"
+
+import { GithubIcon, InstagramIcon, Linkedin02Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { GithubIcon, Linkedin02Icon, InstagramIcon } from "@hugeicons/core-free-icons"
+
 import { useSiteIdentity } from "@/components/providers/site-identity-provider"
-import { NAV_LINKS } from "@/lib/navigation"
 import { BackToTop } from "@/components/site/back-to-top"
-import { OutboundLink } from "@/components/site/tracked-link"
 import { CookieSettingsButton } from "@/components/site/cookie-consent"
+import { OutboundLink } from "@/components/site/tracked-link"
+import { NAV_LINKS } from "@/lib/navigation"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const SOCIAL_ICONS: Record<string, any> = {
@@ -16,12 +18,13 @@ const SOCIAL_ICONS: Record<string, any> = {
   instagram: InstagramIcon,
 }
 
-const LINK_CLASS = "font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
+const LINK_CLASS =
+  "font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
 
 export function Footer() {
   const identity = useSiteIdentity()
-  const locationLine = `${identity.location.split(',')[0].toUpperCase()} · ${identity.timezone}`
-  const copyrightDomain = identity.url.replace('https://', '').toUpperCase()
+  const locationLine = `${identity.location.split(",")[0].toUpperCase()} · ${identity.timezone}`
+  const copyrightDomain = identity.url.replace("https://", "").toUpperCase()
   const year = new Date().getFullYear()
 
   return (
@@ -32,9 +35,7 @@ export function Footer() {
           <span className="font-mono text-xs uppercase text-muted-foreground">
             © {year} {copyrightDomain}
           </span>
-          <span className="font-mono text-xs text-muted-foreground">
-            {locationLine}
-          </span>
+          <span className="font-mono text-xs text-muted-foreground">{locationLine}</span>
         </div>
 
         {/* Row 2: nav + legal */}
@@ -47,10 +48,18 @@ export function Footer() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/legal/privacy" className={LINK_CLASS}>Privacy</Link>
-            <Link href="/legal/terms" className={LINK_CLASS}>Terms</Link>
-            <Link href="/legal/cookies" className={LINK_CLASS}>Cookies</Link>
-            <Link href="/legal/data-request" className={LINK_CLASS}>Data Request</Link>
+            <Link href="/legal/privacy" className={LINK_CLASS}>
+              Privacy
+            </Link>
+            <Link href="/legal/terms" className={LINK_CLASS}>
+              Terms
+            </Link>
+            <Link href="/legal/cookies" className={LINK_CLASS}>
+              Cookies
+            </Link>
+            <Link href="/legal/data-request" className={LINK_CLASS}>
+              Data Request
+            </Link>
             <CookieSettingsButton className={LINK_CLASS} />
           </div>
         </div>

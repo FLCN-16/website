@@ -1,16 +1,11 @@
-import { unstable_cache } from 'next/cache'
-import { getPayloadClient } from './payload'
-import type { Where } from 'payload'
-import { mapPayloadPost } from './posts'
-import { CACHE_TAGS } from './cache-tags'
-import type {
-  Post,
-  WorkEntry,
-  ProjectEntry,
-  TimelineEntry,
-  EducationEntry,
-  CertificationEntry,
-} from './types'
+import { unstable_cache } from "next/cache"
+
+import type { Where } from "payload"
+
+import { CACHE_TAGS } from "./cache-tags"
+import { getPayloadClient } from "./payload"
+import { mapPayloadPost } from "./posts"
+import type { CertificationEntry, EducationEntry, Post, ProjectEntry, TimelineEntry, WorkEntry } from "./types"
 
 // ─── Posts ────────────────────────────────────────────────────────────────────
 
@@ -22,7 +17,12 @@ export interface RawPostDoc {
   featured?: boolean | null
   publishedAt?: string | null
   readingTime?: number | null
-  cover?: { url: string; width?: number | null; height?: number | null; alt?: string | null } | null
+  cover?: {
+    url: string
+    width?: number | null
+    height?: number | null
+    alt?: string | null
+  } | null
   // string[] after the tags migration; Array<{ tag }> for docs not yet migrated
   tags?: Array<string | { tag?: string | null }> | null
   body?: unknown
@@ -38,9 +38,9 @@ const _getCachedPosts = unstable_cache(
   async (): Promise<Post[]> => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'posts',
-      where: { status: { equals: 'published' } },
-      sort: '-publishedAt',
+      collection: "posts",
+      where: { status: { equals: "published" } },
+      sort: "-publishedAt",
       limit: 50,
       depth: 1,
       select: {
@@ -58,8 +58,8 @@ const _getCachedPosts = unstable_cache(
     })
     return result.docs.map((d) => mapPayloadPost(d as unknown as RawPostDoc))
   },
-  ['posts'],
-  { tags: [CACHE_TAGS.posts], revalidate: false }
+  ["posts"],
+  { tags: [CACHE_TAGS.posts], revalidate: false },
 )
 
 export async function getCachedPosts(): Promise<Post[]> {
@@ -70,15 +70,17 @@ const _getCachedPost = unstable_cache(
   async (slug: string): Promise<RawPostDoc | null> => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'posts',
-      where: { and: [{ slug: { equals: slug } }, { status: { equals: 'published' } }] } as Where,
+      collection: "posts",
+      where: {
+        and: [{ slug: { equals: slug } }, { status: { equals: "published" } }],
+      } as Where,
       limit: 1,
       depth: 1,
     })
     return (result.docs[0] as unknown as RawPostDoc) ?? null
   },
-  ['post'],
-  { tags: [CACHE_TAGS.posts], revalidate: false }
+  ["post"],
+  { tags: [CACHE_TAGS.posts], revalidate: false },
 )
 
 export const getCachedPost = (slug: string) => _getCachedPost(slug)
@@ -89,15 +91,11 @@ const _getCachedRelatedPosts = unstable_cache(
 
     if (tags.length) {
       const result = await payload.find({
-        collection: 'posts',
+        collection: "posts",
         where: {
-          and: [
-            { status: { equals: 'published' } },
-            { slug: { not_equals: postSlug } },
-            { tags: { in: tags } },
-          ],
+          and: [{ status: { equals: "published" } }, { slug: { not_equals: postSlug } }, { tags: { in: tags } }],
         } as Where,
-        sort: '-publishedAt',
+        sort: "-publishedAt",
         limit: 6,
         depth: 1,
         select: {
@@ -124,21 +122,16 @@ const _getCachedRelatedPosts = unstable_cache(
 
     return _fetchRecentPosts(postSlug)
   },
-  ['related-posts'],
-  { tags: [CACHE_TAGS.posts], revalidate: false }
+  ["related-posts"],
+  { tags: [CACHE_TAGS.posts], revalidate: false },
 )
 
-export async function getCachedRelatedPosts(
-  postSlug: string,
-  tags: string[]
-): Promise<Post[]> {
+export async function getCachedRelatedPosts(postSlug: string, tags: string[]): Promise<Post[]> {
   const sortedTags = [...tags].sort()
   return _getCachedRelatedPosts(postSlug, sortedTags)
 }
 
-export async function getCachedAdjacentPosts(
-  slug: string
-): Promise<{ prev: Post | null; next: Post | null }> {
+export async function getCachedAdjacentPosts(slug: string): Promise<{ prev: Post | null; next: Post | null }> {
   const posts = await getCachedPosts()
   const idx = posts.findIndex((p) => p.slug === slug)
   if (idx === -1) return { prev: null, next: null }
@@ -152,11 +145,11 @@ export async function getCachedAdjacentPosts(
 async function _fetchRecentPosts(excludeSlug: string, excludeSlugs?: Set<string>): Promise<Post[]> {
   const payload = await getPayloadClient()
   const result = await payload.find({
-    collection: 'posts',
+    collection: "posts",
     where: {
-      and: [{ status: { equals: 'published' } }, { slug: { not_equals: excludeSlug } }],
+      and: [{ status: { equals: "published" } }, { slug: { not_equals: excludeSlug } }],
     } as Where,
-    sort: '-publishedAt',
+    sort: "-publishedAt",
     limit: 6,
     depth: 1,
     select: {
@@ -181,9 +174,9 @@ const _getSitemapPosts = unstable_cache(
   async () => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'posts',
-      where: { status: { equals: 'published' } },
-      sort: '-publishedAt',
+      collection: "posts",
+      where: { status: { equals: "published" } },
+      sort: "-publishedAt",
       limit: 1000,
       depth: 0,
     })
@@ -193,13 +186,11 @@ const _getSitemapPosts = unstable_cache(
       updatedAt: d.updatedAt,
     }))
   },
-  ['sitemap-posts'],
-  { tags: [CACHE_TAGS.posts], revalidate: false }
+  ["sitemap-posts"],
+  { tags: [CACHE_TAGS.posts], revalidate: false },
 )
 
-export async function getSitemapPosts(): Promise<
-  { slug: string; publishedAt: string | null; updatedAt: string }[]
-> {
+export async function getSitemapPosts(): Promise<{ slug: string; publishedAt: string | null; updatedAt: string }[]> {
   return _getSitemapPosts()
 }
 
@@ -220,12 +211,25 @@ interface RawWorkDoc {
     quote?: string | null
   } | null
   stack?: Array<{ name?: string | null; role?: string | null }> | null
-  cover?: { url?: string | null; width?: number | null; height?: number | null; alt?: string | null } | null
+  cover?: {
+    url?: string | null
+    width?: number | null
+    height?: number | null
+    alt?: string | null
+  } | null
   updatedAt?: string
   meta?: {
     title?: string | null
     description?: string | null
-    image?: { url?: string | null; width?: number | null; height?: number | null; alt?: string | null } | string | null
+    image?:
+      | {
+          url?: string | null
+          width?: number | null
+          height?: number | null
+          alt?: string | null
+        }
+      | string
+      | null
   } | null
 }
 
@@ -234,23 +238,26 @@ function mapWorkDoc(d: RawWorkDoc): WorkEntry {
     id: String(d.id),
     slug: d.slug,
     title: d.title,
-    category: d.category ?? '',
-    ord: d.ord ?? '',
-    tags: d.tags?.map((t) => t.tag ?? '') ?? [],
-    description: d.description ?? '',
+    category: d.category ?? "",
+    ord: d.ord ?? "",
+    tags: d.tags?.map((t) => t.tag ?? "") ?? [],
+    description: d.description ?? "",
     briefing: {
-      problem: d.briefing?.problem ?? '',
-      approach: d.briefing?.approach?.map((a) => a.step ?? '') ?? [],
-      impact: d.briefing?.impact ?? '',
-      quote: d.briefing?.quote ?? '',
+      problem: d.briefing?.problem ?? "",
+      approach: d.briefing?.approach?.map((a) => a.step ?? "") ?? [],
+      impact: d.briefing?.impact ?? "",
+      quote: d.briefing?.quote ?? "",
     },
-    stack: (d.stack ?? []).map((s) => ({ name: s.name ?? '', role: s.role ?? '' })),
-    cover: typeof d.cover === 'object' ? d.cover : null,
+    stack: (d.stack ?? []).map((s) => ({
+      name: s.name ?? "",
+      role: s.role ?? "",
+    })),
+    cover: typeof d.cover === "object" ? d.cover : null,
     meta: d.meta
       ? {
           title: d.meta.title,
           description: d.meta.description,
-          image: typeof d.meta.image === 'object' ? d.meta.image : null,
+          image: typeof d.meta.image === "object" ? d.meta.image : null,
         }
       : d.meta,
   }
@@ -260,16 +267,16 @@ const _getCachedWorkEntries = unstable_cache(
   async (): Promise<WorkEntry[]> => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'work',
-      where: { status: { equals: 'published' } },
-      sort: 'ord',
+      collection: "work",
+      where: { status: { equals: "published" } },
+      sort: "ord",
       limit: 50,
       depth: 1,
     })
     return (result.docs as unknown as RawWorkDoc[]).map(mapWorkDoc)
   },
-  ['work-entries'],
-  { tags: [CACHE_TAGS.work], revalidate: false }
+  ["work-entries"],
+  { tags: [CACHE_TAGS.work], revalidate: false },
 )
 
 export async function getCachedWorkEntries(): Promise<WorkEntry[]> {
@@ -280,19 +287,19 @@ const _getSitemapWork = unstable_cache(
   async () => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'work',
-      where: { status: { equals: 'published' } },
-      sort: 'ord',
+      collection: "work",
+      where: { status: { equals: "published" } },
+      sort: "ord",
       limit: 1000,
       depth: 0,
     })
     return (result.docs as unknown as RawWorkDoc[]).map((d) => ({
       slug: d.slug,
-      updatedAt: d.updatedAt ?? '',
+      updatedAt: d.updatedAt ?? "",
     }))
   },
-  ['sitemap-work'],
-  { tags: [CACHE_TAGS.work], revalidate: false }
+  ["sitemap-work"],
+  { tags: [CACHE_TAGS.work], revalidate: false },
 )
 
 export async function getSitemapWork(): Promise<{ slug: string; updatedAt: string }[]> {
@@ -314,15 +321,20 @@ interface RawProjectDoc {
   endDate?: string | null
   tags?: Array<{ tag?: string | null }> | null
   highlights?: Array<{ point?: string | null }> | null
-  cover?: { url: string; width?: number | null; height?: number | null; alt?: string | null } | null
+  cover?: {
+    url: string
+    width?: number | null
+    height?: number | null
+    alt?: string | null
+  } | null
 }
 
 const _getCachedProjects = unstable_cache(
   async (): Promise<ProjectEntry[]> => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'projects',
-      where: { status: { equals: 'published' } },
+      collection: "projects",
+      where: { status: { equals: "published" } },
       limit: 50,
       depth: 1,
       select: {
@@ -347,18 +359,18 @@ const _getCachedProjects = unstable_cache(
       subtitle: d.subtitle ?? undefined,
       description: d.description ?? undefined,
       category: d.category ?? undefined,
-      tags: d.tags?.map((t) => t.tag ?? '') ?? [],
+      tags: d.tags?.map((t) => t.tag ?? "") ?? [],
       liveUrl: d.liveUrl ?? undefined,
       repoUrl: d.repoUrl ?? undefined,
       startDate: d.startDate ?? undefined,
       endDate: d.endDate ?? undefined,
-      highlights: d.highlights?.map((h) => h.point ?? '') ?? [],
+      highlights: d.highlights?.map((h) => h.point ?? "") ?? [],
       featured: d.featured ?? false,
-      cover: typeof d.cover === 'object' && d.cover?.url ? d.cover : null,
+      cover: typeof d.cover === "object" && d.cover?.url ? d.cover : null,
     }))
   },
-  ['projects'],
-  { tags: [CACHE_TAGS.projects], revalidate: false }
+  ["projects"],
+  { tags: [CACHE_TAGS.projects], revalidate: false },
 )
 
 export async function getCachedProjects(): Promise<ProjectEntry[]> {
@@ -382,8 +394,8 @@ const _getCachedTimeline = unstable_cache(
   async (): Promise<TimelineEntry[]> => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'timeline',
-      sort: 'order',
+      collection: "timeline",
+      sort: "order",
       limit: 20,
       depth: 0,
     })
@@ -394,12 +406,12 @@ const _getCachedTimeline = unstable_cache(
       start: d.start,
       end: d.end ?? null,
       summary: d.summary ?? undefined,
-      tags: d.tags?.map((t) => t.tag ?? '') ?? [],
+      tags: d.tags?.map((t) => t.tag ?? "") ?? [],
       order: d.order ?? undefined,
     }))
   },
-  ['timeline'],
-  { tags: [CACHE_TAGS.timeline], revalidate: false }
+  ["timeline"],
+  { tags: [CACHE_TAGS.timeline], revalidate: false },
 )
 
 export async function getCachedTimeline(): Promise<TimelineEntry[]> {
@@ -424,8 +436,8 @@ const _getCachedEducation = unstable_cache(
   async (): Promise<EducationEntry[]> => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'education',
-      sort: 'order',
+      collection: "education",
+      sort: "order",
       limit: 20,
       depth: 0,
     })
@@ -437,12 +449,12 @@ const _getCachedEducation = unstable_cache(
       start: d.start ?? undefined,
       end: d.end ?? undefined,
       gpa: d.gpa ?? undefined,
-      status: (d.status as EducationEntry['status']) ?? undefined,
+      status: (d.status as EducationEntry["status"]) ?? undefined,
       order: d.order ?? undefined,
     }))
   },
-  ['education'],
-  { tags: [CACHE_TAGS.education], revalidate: false }
+  ["education"],
+  { tags: [CACHE_TAGS.education], revalidate: false },
 )
 
 export async function getCachedEducation(): Promise<EducationEntry[]> {
@@ -464,8 +476,8 @@ const _getCachedCertifications = unstable_cache(
   async (): Promise<CertificationEntry[]> => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'certifications',
-      sort: 'order',
+      collection: "certifications",
+      sort: "order",
       limit: 20,
       depth: 0,
     })
@@ -478,8 +490,8 @@ const _getCachedCertifications = unstable_cache(
       order: d.order ?? undefined,
     }))
   },
-  ['certifications'],
-  { tags: [CACHE_TAGS.certifications], revalidate: false }
+  ["certifications"],
+  { tags: [CACHE_TAGS.certifications], revalidate: false },
 )
 
 export async function getCachedCertifications(): Promise<CertificationEntry[]> {
@@ -507,23 +519,28 @@ const _getSitemapPages = unstable_cache(
   async () => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'pages',
+      collection: "pages",
       limit: 1000,
       depth: 0,
     })
     return (result.docs as unknown as RawPageDoc[]).map((d) => ({
       slug: d.slug,
-      template: d.template as 'legal' | 'basic',
+      template: d.template as "legal" | "basic",
       lastUpdated: d.lastUpdated ?? null,
       updatedAt: d.updatedAt,
     }))
   },
-  ['sitemap-pages'],
-  { tags: [CACHE_TAGS.pages], revalidate: false }
+  ["sitemap-pages"],
+  { tags: [CACHE_TAGS.pages], revalidate: false },
 )
 
 export async function getSitemapPages(): Promise<
-  { slug: string; template: 'legal' | 'basic'; lastUpdated: string | null; updatedAt: string }[]
+  {
+    slug: string
+    template: "legal" | "basic"
+    lastUpdated: string | null
+    updatedAt: string
+  }[]
 > {
   return _getSitemapPages()
 }
@@ -532,15 +549,17 @@ const _getCachedBasicPage = unstable_cache(
   async (slug: string): Promise<RawPageDoc | null> => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'pages',
-      where: { and: [{ slug: { equals: slug } }, { template: { equals: 'basic' } }] } as Where,
+      collection: "pages",
+      where: {
+        and: [{ slug: { equals: slug } }, { template: { equals: "basic" } }],
+      } as Where,
       limit: 1,
       depth: 1,
     })
     return (result.docs[0] as unknown as RawPageDoc) ?? null
   },
-  ['basic-page'],
-  { tags: [CACHE_TAGS.pages], revalidate: false }
+  ["basic-page"],
+  { tags: [CACHE_TAGS.pages], revalidate: false },
 )
 
 export const getCachedBasicPage = (slug: string) => _getCachedBasicPage(slug)
@@ -549,15 +568,17 @@ const _getCachedLegalPage = unstable_cache(
   async (slug: string): Promise<RawPageDoc | null> => {
     const payload = await getPayloadClient()
     const result = await payload.find({
-      collection: 'pages',
-      where: { and: [{ slug: { equals: slug } }, { template: { equals: 'legal' } }] } as Where,
+      collection: "pages",
+      where: {
+        and: [{ slug: { equals: slug } }, { template: { equals: "legal" } }],
+      } as Where,
       limit: 1,
       depth: 1,
     })
     return (result.docs[0] as unknown as RawPageDoc) ?? null
   },
-  ['legal-page'],
-  { tags: [CACHE_TAGS.pages], revalidate: false }
+  ["legal-page"],
+  { tags: [CACHE_TAGS.pages], revalidate: false },
 )
 
 export const getCachedLegalPage = (slug: string) => _getCachedLegalPage(slug)
@@ -584,7 +605,11 @@ export interface RawSiteSettings {
     addressRegion?: string | null
     addressCountry?: string | null
   } | null
-  socials?: Array<{ platform: string; url: string; label?: string | null }> | null
+  socials?: Array<{
+    platform: string
+    url: string
+    label?: string | null
+  }> | null
   philosophy?: Array<{ title: string; body: string }> | null
   resume?: { url?: string | null; filename?: string | null } | null
 }
@@ -592,11 +617,11 @@ export interface RawSiteSettings {
 const _getCachedSiteSettings = unstable_cache(
   async (): Promise<RawSiteSettings | null> => {
     const payload = await getPayloadClient()
-    const result = await payload.findGlobal({ slug: 'site-settings', depth: 1 })
+    const result = await payload.findGlobal({ slug: "site-settings", depth: 1 })
     return result as unknown as RawSiteSettings
   },
-  ['site-settings'],
-  { tags: [CACHE_TAGS.home], revalidate: false }
+  ["site-settings"],
+  { tags: [CACHE_TAGS.home], revalidate: false },
 )
 
 export async function getCachedSiteSettings(): Promise<RawSiteSettings | null> {
@@ -612,7 +637,7 @@ export async function getCachedSiteSettings(): Promise<RawSiteSettings | null> {
 export async function getPreviewPost(slug: string): Promise<RawPostDoc | null> {
   const payload = await getPayloadClient()
   const result = await payload.find({
-    collection: 'posts',
+    collection: "posts",
     where: { slug: { equals: slug } },
     limit: 1,
     depth: 1,
@@ -626,7 +651,7 @@ export async function getPreviewPage(slug: string, template?: string): Promise<R
   const where: Where = { slug: { equals: slug } }
   if (template) where.template = { equals: template }
   const result = await payload.find({
-    collection: 'pages',
+    collection: "pages",
     where,
     limit: 1,
     depth: 1,

@@ -13,7 +13,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
           "file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-xs file:font-medium file:text-foreground",
           "placeholder:text-muted-foreground",
           "dark:bg-card",
-          className
+          className,
         )}
         {...props}
       />

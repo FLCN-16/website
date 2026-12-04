@@ -1,17 +1,15 @@
 import Image from "next/image"
 import Link from "next/link"
-import { type ProjectEntry } from "@/lib/types"
-import { Badge } from "@/components/ui/badge"
+
 import { FadeRise } from "@/components/anim/fade-rise"
 import { OutboundLink } from "@/components/site/tracked-link"
+import { Badge } from "@/components/ui/badge"
 import cloudflareLoader from "@/lib/cloudflare-image-loader"
-import {
-  projectCardPoints,
-  projectCardTags,
-  extraTagCount,
-} from "@/lib/projects"
+import { extraTagCount, projectCardPoints, projectCardTags } from "@/lib/projects"
+import { type ProjectEntry } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { ProjectsCarousel } from "./projects-carousel"
+
+import { DeferredProjectsCarousel } from "./deferred-projects-carousel"
 
 interface ProjectsGridProps {
   projects: ProjectEntry[]
@@ -43,14 +41,116 @@ function PreviewFallback({ project }: { project: ProjectEntry }) {
       aria-hidden="true"
       className="relative flex aspect-[16/9] items-center justify-center overflow-hidden border-b border-border bg-gradient-to-br from-primary/[0.06] via-muted/40 to-background"
     >
-      <span className="font-mono text-4xl md:text-5xl font-bold tracking-tight text-primary/25 select-none">
-        {initials(project.title)}
-      </span>
+      <span className="font-mono text-4xl md:text-5xl font-bold tracking-tight text-primary/25 select-none">{initials(project.title)}</span>
       {project.category && (
         <span className="absolute bottom-3 right-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/50">
           {project.category}
         </span>
       )}
+    </div>
+  )
+}
+
+function ProjectCardMeta({ project }: { project: ProjectEntry }) {
+  return (
+    <div className="flex items-center justify-between gap-2 mb-3">
+      <div className="flex items-center gap-2.5 min-w-0">
+        {project.featured && (
+          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-primary/80 shrink-0">
+            <span className="relative flex size-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
+            </span>
+            Featured
+          </span>
+        )}
+        {project.category && (
+          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground truncate">{project.category}</span>
+        )}
+      </div>
+      {(project.startDate || project.endDate) && (
+        <span className="font-mono text-[10px] text-muted-foreground/55 shrink-0">
+          {project.startDate}
+          {project.endDate ? `–${project.endDate}` : ""}
+        </span>
+      )}
+    </div>
+  )
+}
+
+function ProjectCardSummary({ project, points }: { project: ProjectEntry; points: string[] }) {
+  return (
+    <>
+      {project.description && <p className="text-sm text-muted-foreground mt-2 leading-relaxed line-clamp-2">{project.description}</p>}
+      {points.length > 0 && (
+        <ul className="mt-3 space-y-1.5">
+          {points.map((point) => (
+            <li key={point} className="text-[13px] text-muted-foreground/85 leading-relaxed flex gap-2 line-clamp-2">
+              <span aria-hidden="true" className="mt-[7px] size-1 rounded-full bg-primary/50 shrink-0" />
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+function ProjectCardLinks({ project, titleHref }: { project: ProjectEntry; titleHref: string | null | undefined }) {
+  if (!titleHref) return null
+
+  return (
+    <div className="flex gap-4 shrink-0">
+      {project.liveUrl && (
+        <OutboundLink
+          url={project.liveUrl}
+          context="project_card"
+          className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          Live <span className="text-[10px] opacity-70">↗</span>
+        </OutboundLink>
+      )}
+      {project.repoUrl && (
+        <OutboundLink
+          url={project.repoUrl}
+          context="project_card"
+          className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          Code <span className="text-[10px] opacity-70">↗</span>
+        </OutboundLink>
+      )}
+    </div>
+  )
+}
+
+function ProjectCardFooter({
+  project,
+  tags,
+  extraTags,
+  titleHref,
+}: {
+  project: ProjectEntry
+  tags: string[]
+  extraTags: number
+  titleHref: string | null | undefined
+}) {
+  if (tags.length === 0 && !titleHref) return null
+
+  return (
+    <div className="mt-5 pt-4 border-t border-border/60 flex items-center justify-between gap-3 flex-wrap">
+      {tags.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5 min-w-0 items-center">
+          {tags.map((tag) => (
+            <Badge key={tag} variant="secondary" className="font-mono text-[10px] py-0 h-5">
+              {tag}
+            </Badge>
+          ))}
+          {extraTags > 0 && <span className="font-mono text-[10px] text-muted-foreground/55">+{extraTags}</span>}
+        </div>
+      ) : (
+        <div />
+      )}
+      <ProjectCardLinks project={project} titleHref={titleHref} />
     </div>
   )
 }
@@ -66,7 +166,7 @@ export function ProjectCard({ project }: { project: ProjectEntry }) {
       className={cn(
         "group relative flex flex-col h-full border border-border transition-all duration-300",
         "hover:border-foreground/25 hover:-translate-y-0.5 hover:shadow-lg dark:hover:shadow-black/40",
-        project.featured && "border-primary/20 hover:border-primary/35"
+        project.featured && "border-primary/20 hover:border-primary/35",
       )}
     >
       {project.featured && (
@@ -90,31 +190,7 @@ export function ProjectCard({ project }: { project: ProjectEntry }) {
       )}
 
       <div className="flex flex-col flex-1 p-5 md:p-6">
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {project.featured && (
-              <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-primary/80 shrink-0">
-                <span className="relative flex size-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-                </span>
-                Featured
-              </span>
-            )}
-            {project.category && (
-              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground truncate">
-                {project.category}
-              </span>
-            )}
-          </div>
-          {(project.startDate || project.endDate) && (
-            <span className="font-mono text-[10px] text-muted-foreground/55 shrink-0">
-              {project.startDate}
-              {project.endDate ? `–${project.endDate}` : ""}
-            </span>
-          )}
-        </div>
-
+        <ProjectCardMeta project={project} />
         <h3 className="text-base font-semibold leading-snug">
           {titleHref ? (
             <OutboundLink
@@ -122,106 +198,29 @@ export function ProjectCard({ project }: { project: ProjectEntry }) {
               context="project_card_title"
               className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <span className="group-hover:text-primary motion-safe:transition-colors">
-                {project.title}
-              </span>
+              <span className="group-hover:text-primary motion-safe:transition-colors">{project.title}</span>
               <span className="text-[10px] opacity-60 ml-1">↗</span>
             </OutboundLink>
           ) : (
             project.title
           )}
         </h3>
-
-        {project.description && (
-          <p className="text-sm text-muted-foreground mt-2 leading-relaxed line-clamp-2">
-            {project.description}
-          </p>
-        )}
-
-        {points.length > 0 && (
-          <ul className="mt-3 space-y-1.5">
-            {points.map((point) => (
-              <li
-                key={point}
-                className="text-[13px] text-muted-foreground/85 leading-relaxed flex gap-2 line-clamp-2"
-              >
-                <span
-                  aria-hidden="true"
-                  className="mt-[7px] size-1 rounded-full bg-primary/50 shrink-0"
-                />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
+        <ProjectCardSummary project={project} points={points} />
         <div className="flex-1" />
-
-        {(tags.length > 0 || titleHref) && (
-          <div className="mt-5 pt-4 border-t border-border/60 flex items-center justify-between gap-3 flex-wrap">
-            {tags.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5 min-w-0 items-center">
-                {tags.map((tag) => (
-                  <Badge key={tag} variant="secondary" className="font-mono text-[10px] py-0 h-5">
-                    {tag}
-                  </Badge>
-                ))}
-                {extraTags > 0 && (
-                  <span className="font-mono text-[10px] text-muted-foreground/55">
-                    +{extraTags}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <div />
-            )}
-
-            {titleHref && (
-              <div className="flex gap-4 shrink-0">
-                {project.liveUrl && (
-                  <OutboundLink
-                    url={project.liveUrl}
-                    context="project_card"
-                    className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  >
-                    Live <span className="text-[10px] opacity-70">↗</span>
-                  </OutboundLink>
-                )}
-                {project.repoUrl && (
-                  <OutboundLink
-                    url={project.repoUrl}
-                    context="project_card"
-                    className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  >
-                    Code <span className="text-[10px] opacity-70">↗</span>
-                  </OutboundLink>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+        <ProjectCardFooter project={project} tags={tags} extraTags={extraTags} titleHref={titleHref} />
       </div>
     </div>
   )
 }
 
-export function ProjectsGrid({
-  projects,
-  showSectionHeader = true,
-  showViewAll = false,
-  carousel = false,
-}: ProjectsGridProps) {
+export function ProjectsGrid({ projects, showSectionHeader = true, showViewAll = false, carousel = false }: ProjectsGridProps) {
   return (
     <section id="projects" className="py-16 md:py-20 lg:py-24">
       <FadeRise>
         {showSectionHeader && (
           <div className="mb-10 md:mb-14">
-            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">
-              Projects
-            </p>
-            <h2 className="text-3xl font-semibold tracking-tight">
-              Featured projects
-            </h2>
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">Projects</p>
+            <h2 className="text-3xl font-semibold tracking-tight">Featured projects</h2>
           </div>
         )}
 
@@ -229,7 +228,7 @@ export function ProjectsGrid({
             projects themselves in the slider, not a grid fallback. The static
             grid remains for the /projects index and the empty case. */}
         {carousel && projects.length > 0 ? (
-          <ProjectsCarousel projects={projects} />
+          <DeferredProjectsCarousel projects={projects} fallback={<ProjectsCarouselFallback projects={projects} />} />
         ) : (
           <div className="grid sm:grid-cols-2 gap-5">
             {projects.map((project) => (
@@ -251,5 +250,21 @@ export function ProjectsGrid({
         )}
       </FadeRise>
     </section>
+  )
+}
+
+function ProjectsCarouselFallback({ projects }: { projects: ProjectEntry[] }) {
+  return (
+    <div role="region" aria-roledescription="carousel" aria-label="Featured projects" tabIndex={0} className="w-full min-w-0">
+      <div className="flex w-full min-w-0 snap-x snap-mandatory gap-5 overflow-x-auto">
+        {projects.map((project) => (
+          <div key={project.id} className="w-[86.7%] shrink-0 snap-start sm:w-[61.75%] lg:w-[44.5%]">
+            <ProjectCard project={project} />
+          </div>
+        ))}
+      </div>
+      <p className="sr-only">Scroll horizontally to browse featured projects.</p>
+      <div className="mt-8 h-9" aria-hidden="true" />
+    </div>
   )
 }

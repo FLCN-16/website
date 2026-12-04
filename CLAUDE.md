@@ -26,3 +26,7 @@ graphify query "your question here" --dfs    # DFS — trace a specific chain
 - `Next.js App Routes` — admin panel, API routes, page routes
 - `SEO & Server Actions` — sitemaps, robots, talent inquiry flow
 - `Cloudflare R2 Media Storage` — S3 plugin + image loader
+
+## Git commits
+
+- Do not add a co-author trailer to commits in this repository.

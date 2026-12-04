@@ -1,7 +1,8 @@
-'use client'
+"use client"
 
-import { useRouter } from 'next/navigation'
-import { RefreshRouteOnSave } from '@payloadcms/live-preview-react'
+import { useRouter } from "next/navigation"
+
+import { RefreshRouteOnSave } from "@payloadcms/live-preview-react"
 
 interface Props {
   serverURL: string
@@ -9,10 +10,5 @@ interface Props {
 
 export function RefreshRouteOnSaveClient({ serverURL }: Props) {
   const router = useRouter()
-  return (
-    <RefreshRouteOnSave
-      serverURL={serverURL}
-      refresh={router.refresh}
-    />
-  )
+  return <RefreshRouteOnSave serverURL={serverURL} refresh={router.refresh} />
 }

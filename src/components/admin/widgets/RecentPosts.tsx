@@ -1,12 +1,15 @@
-import React from 'react'
-import Link from 'next/link'
-import type { PayloadRequest } from 'payload'
-import './widgets.css'
+import React from "react"
+
+import Link from "next/link"
+
+import type { PayloadRequest } from "payload"
+
+import "./widgets.css"
 
 type PostRow = {
   id: string
   title: string
-  status: 'draft' | 'published'
+  status: "draft" | "published"
   updatedAt?: string | null
 }
 
@@ -14,18 +17,22 @@ type Props = {
   req: PayloadRequest
 }
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+})
 
 const formatDate = (value?: string | null) => {
-  if (!value) return ''
+  if (!value) return ""
   return dateFormatter.format(new Date(value))
 }
 
 export default async function RecentPosts({ req }: Props) {
   const { docs } = await req.payload.find({
-    collection: 'posts',
+    collection: "posts",
     limit: 5,
-    sort: '-updatedAt',
+    sort: "-updatedAt",
     depth: 0,
     select: { title: true, status: true, updatedAt: true },
   })
@@ -51,9 +58,7 @@ export default async function RecentPosts({ req }: Props) {
                   <span className="flcn-list__title">{post.title}</span>
                   <span className="flcn-list__meta">Updated {formatDate(post.updatedAt)}</span>
                 </span>
-                <span className={`flcn-pill flcn-pill--${post.status === 'published' ? 'published' : 'draft'}`}>
-                  {post.status}
-                </span>
+                <span className={`flcn-pill flcn-pill--${post.status === "published" ? "published" : "draft"}`}>{post.status}</span>
               </Link>
             </li>
           ))}

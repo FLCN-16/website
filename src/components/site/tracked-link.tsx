@@ -1,8 +1,10 @@
 "use client"
 
 import React, { useCallback } from "react"
+
 import Link from "next/link"
-import { trackEvent, outboundParams } from "@/lib/analytics"
+
+import { outboundParams, trackEvent } from "@/lib/analytics"
 import type { GTMEvent } from "@/lib/analytics"
 
 // ---------------------------------------------------------------------------
@@ -16,10 +18,13 @@ type TrackedLinkProps = React.ComponentProps<typeof Link> & {
 }
 
 export function TrackedLink({ event, onClick, ...props }: TrackedLinkProps) {
-  const trackAndNavigate = useCallback<React.MouseEventHandler<HTMLAnchorElement>>((e) => {
-    trackEvent(event)
-    onClick?.(e)
-  }, [event, onClick])
+  const trackAndNavigate = useCallback<React.MouseEventHandler<HTMLAnchorElement>>(
+    (e) => {
+      trackEvent(event)
+      onClick?.(e)
+    },
+    [event, onClick],
+  )
 
   return <Link {...props} onClick={trackAndNavigate} />
 }
@@ -37,19 +42,16 @@ type OutboundLinkProps = Omit<React.ComponentProps<"a">, "href" | "target" | "re
 }
 
 export function OutboundLink({ url, context, onClick, children, ...props }: OutboundLinkProps) {
-  const trackOutboundClick = useCallback<React.MouseEventHandler<HTMLAnchorElement>>((e) => {
-    trackEvent({ event: "outbound_click", ...outboundParams(url, context) })
-    onClick?.(e)
-  }, [url, context, onClick])
+  const trackOutboundClick = useCallback<React.MouseEventHandler<HTMLAnchorElement>>(
+    (e) => {
+      trackEvent({ event: "outbound_click", ...outboundParams(url, context) })
+      onClick?.(e)
+    },
+    [url, context, onClick],
+  )
 
   return (
-    <a
-      {...props}
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={trackOutboundClick}
-    >
+    <a {...props} href={url} target="_blank" rel="noopener noreferrer" onClick={trackOutboundClick}>
       {children}
     </a>
   )

@@ -26,10 +26,7 @@ function restates(a: string, b: string): boolean {
  * renders the same text twice with orphaned dash markers. Keep only distinct,
  * non-empty points and drop any that restate the card's description.
  */
-export function normalizeProjectHighlights(
-  highlights: string[],
-  description?: string
-): string[] {
+export function normalizeProjectHighlights(highlights: string[], description?: string): string[] {
   const desc = description ? normalizeText(description) : ""
   const seen = new Set<string>()
   const result: string[] = []
@@ -50,14 +47,8 @@ export function normalizeProjectHighlights(
 /** A card shows a lead line plus at most two short points. */
 export const MAX_CARD_POINTS = 2
 
-export function projectCardPoints(
-  highlights: string[],
-  description?: string
-): string[] {
-  return normalizeProjectHighlights(highlights, description).slice(
-    0,
-    MAX_CARD_POINTS
-  )
+export function projectCardPoints(highlights: string[], description?: string): string[] {
+  return normalizeProjectHighlights(highlights, description).slice(0, MAX_CARD_POINTS)
 }
 
 /** Tag chips stay restrained: at most three, with a count for the overflow. */

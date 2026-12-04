@@ -1,14 +1,4 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from "react-email"
+import { Body, Container, Head, Heading, Hr, Html, Preview, Section, Text } from "react-email"
 
 interface TalentInquiryNotificationProps {
   email: string
@@ -16,11 +6,7 @@ interface TalentInquiryNotificationProps {
   fileName: string | null
 }
 
-export function TalentInquiryNotification({
-  email,
-  pitchText,
-  fileName,
-}: TalentInquiryNotificationProps) {
+export function TalentInquiryNotification({ email, pitchText, fileName }: TalentInquiryNotificationProps) {
   return (
     <Html>
       <Head />

@@ -1,14 +1,17 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useRef, useState } from "react"
+
 import { useQuery } from "@tanstack/react-query"
-import { Swiper, SwiperSlide } from "swiper/react"
-import { A11y, Keyboard } from "swiper/modules"
 import type { Swiper as SwiperType } from "swiper"
-import { PostCard } from "./post-card"
-import type { Post } from "@/lib/types"
-import { normalizeTags } from "@/lib/posts"
 import "swiper/css"
+import { A11y, Keyboard } from "swiper/modules"
+import { Swiper, SwiperSlide } from "swiper/react"
+
+import { normalizeTags } from "@/lib/posts"
+import type { Post } from "@/lib/types"
+
+import { PostCard } from "./post-card"
 
 interface RelatedPostsSwiperProps {
   currentSlug: string
@@ -19,9 +22,9 @@ async function fetchRelatedPosts(slug: string, tags: string[]): Promise<Post[]> 
   const params = new URLSearchParams({
     "where[and][0][status][equals]": "published",
     "where[and][1][slug][not_equals]": slug,
-    "sort": "-publishedAt",
-    "limit": "9",
-    "depth": "1",
+    sort: "-publishedAt",
+    limit: "9",
+    depth: "1",
     // Field selection — exclude body (Lexical AST) and other heavy fields
     "select[id]": "true",
     "select[title]": "true",
@@ -38,7 +41,10 @@ async function fetchRelatedPosts(slug: string, tags: string[]): Promise<Post[]> 
   const res = await fetch(`/api/posts?${params}`)
   if (!res.ok) throw new Error("Failed to fetch related posts")
   const data = await res.json()
-  return (data.docs as Post[]).map((d) => ({ ...d, tags: normalizeTags(d.tags) }))
+  return (data.docs as Post[]).map((d) => ({
+    ...d,
+    tags: normalizeTags(d.tags),
+  }))
 }
 
 function SkeletonCard() {
@@ -120,9 +126,7 @@ export function RelatedPostsSwiper({ currentSlug, tags }: RelatedPostsSwiperProp
               onClick={() => swiperRef.current?.slideTo(i)}
               aria-label={`Go to slide ${i + 1}`}
               className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
-                i === current
-                  ? "w-6 bg-foreground"
-                  : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60"
+                i === current ? "w-6 bg-foreground" : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60"
               }`}
             />
           ))}

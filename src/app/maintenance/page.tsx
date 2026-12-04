@@ -1,27 +1,29 @@
-import { redirect } from "next/navigation";
-import { getPayload } from "payload";
-import config from "@payload-config";
-import { getCachedSiteSettings } from "@/lib/data";
-import { buildIdentity } from "@/lib/site-identity";
+import { redirect } from "next/navigation"
 
-export const dynamic = "force-dynamic";
+import config from "@payload-config"
+import { getPayload } from "payload"
+
+import { getCachedSiteSettings } from "@/lib/data"
+import { buildIdentity } from "@/lib/site-identity"
+
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata() {
-  const settings = await getCachedSiteSettings().catch(() => null);
-  const identity = buildIdentity(settings);
+  const settings = await getCachedSiteSettings().catch(() => null)
+  const identity = buildIdentity(settings)
   return {
     title: "Under Maintenance",
     description: `${identity.name}'s site is temporarily under maintenance. Check back soon.`,
     robots: { index: false, follow: false },
-  };
+  }
 }
 
 export default async function MaintenancePage() {
   let enabled = true
   let message = "We're doing some work on the site. We'll be back shortly."
 
-  const settings = await getCachedSiteSettings().catch(() => null);
-  const identity = buildIdentity(settings);
+  const settings = await getCachedSiteSettings().catch(() => null)
+  const identity = buildIdentity(settings)
 
   try {
     const payload = await getPayload({ config })
@@ -40,12 +42,8 @@ export default async function MaintenancePage() {
       <div className="w-full max-w-sm flex flex-col gap-6">
         {/* Identity */}
         <div className="flex flex-col gap-1">
-          <span className="font-sans font-semibold text-sm text-foreground">
-            {identity.name}
-          </span>
-          <span className="font-mono text-xs text-muted-foreground">
-            {identity.role}
-          </span>
+          <span className="font-sans font-semibold text-sm text-foreground">{identity.name}</span>
+          <span className="font-mono text-xs text-muted-foreground">{identity.role}</span>
         </div>
 
         {/* Status pill — same style as rail.tsx */}
@@ -55,14 +53,10 @@ export default async function MaintenancePage() {
         </div>
 
         {/* Message */}
-        <p className="font-sans text-sm text-muted-foreground leading-relaxed">
-          {message}
-        </p>
+        <p className="font-sans text-sm text-muted-foreground leading-relaxed">{message}</p>
 
         {/* Footer note */}
-        <span className="font-mono text-xs text-muted-foreground/60">
-          Check back soon.
-        </span>
+        <span className="font-mono text-xs text-muted-foreground/60">Check back soon.</span>
       </div>
     </main>
   )

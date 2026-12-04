@@ -11,7 +11,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
           "flex field-sizing-content min-h-16 w-full rounded-none bg-background px-2.5 py-2 text-xs outline-none transition-colors",
           "placeholder:text-muted-foreground",
           "dark:bg-card",
-          className
+          className,
         )}
         {...props}
       />

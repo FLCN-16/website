@@ -1,11 +1,14 @@
 "use client"
 
 import { useRef } from "react"
+
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+
 import { useGSAP } from "@gsap/react"
 import { gsap } from "gsap"
-import { NAV_LINKS, isNavLinkActive } from "@/lib/navigation"
+
+import { isNavLinkActive, NAV_LINKS } from "@/lib/navigation"
 import { useReducedMotion } from "@/lib/reduced-motion"
 
 interface NavLinksProps {
@@ -45,20 +48,22 @@ export function NavLinks({ onNavigate, mobile = false }: NavLinksProps) {
       } else if (reduced) {
         gsap.set(bar, { y, height: h, opacity: 1 })
       } else {
-        gsap.to(bar, { y, height: h, opacity: 1, duration: 0.35, ease: "power3.out" })
+        gsap.to(bar, {
+          y,
+          height: h,
+          opacity: 1,
+          duration: 0.35,
+          ease: "power3.out",
+        })
       }
     },
-    { dependencies: [activeIndex, reduced], scope: navRef }
+    { dependencies: [activeIndex, reduced], scope: navRef },
   )
 
   return (
     <nav ref={navRef} className={["relative flex flex-col flex-1", mobile ? "gap-1.5" : "gap-1"].join(" ")}>
       {/* Sliding active indicator */}
-      <div
-        ref={barRef}
-        aria-hidden
-        className="absolute left-0 w-0.5 bg-primary rounded-full opacity-0"
-      />
+      <div ref={barRef} aria-hidden className="absolute left-0 w-0.5 bg-primary rounded-full opacity-0" />
 
       {NAV_LINKS.map(({ num, label, href }, i) => {
         const isActive = activeIndex === i
@@ -67,10 +72,15 @@ export function NavLinks({ onNavigate, mobile = false }: NavLinksProps) {
           <Link
             key={href}
             href={href}
-            ref={(el) => { linkRefs.current[i] = el }}
+            ref={(el) => {
+              linkRefs.current[i] = el
+            }}
             onClick={onNavigate}
             aria-current={isActive ? "page" : undefined}
-            className={["group flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm", mobile ? "py-3 pl-4" : "py-1 pl-3"].join(" ")}
+            className={[
+              "group flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm",
+              mobile ? "py-3 pl-4" : "py-1 pl-3",
+            ].join(" ")}
           >
             <span
               className={[
@@ -88,9 +98,7 @@ export function NavLinks({ onNavigate, mobile = false }: NavLinksProps) {
                 isActive ? "text-foreground font-medium" : "text-muted-foreground group-hover:text-foreground",
               ].join(" ")}
             >
-              <span className="inline-block motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">
-                {label}
-              </span>
+              <span className="inline-block motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">{label}</span>
             </span>
           </Link>
         )

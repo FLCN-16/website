@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { cn } from "@/lib/utils"
+
 import type { Heading } from "@/lib/lexical-headings"
+import { cn } from "@/lib/utils"
 
 interface PostTocProps {
   headings: Heading[]
@@ -44,9 +45,7 @@ export function PostToc({ headings }: PostTocProps) {
 
   return (
     <nav aria-label="Table of contents" className="select-none">
-      <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-4">
-        On this page
-      </p>
+      <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-4">On this page</p>
 
       <div className="relative flex gap-3">
         {/* Track line */}
@@ -54,7 +53,7 @@ export function PostToc({ headings }: PostTocProps) {
 
         {/* Active highlight on track */}
         <div
-          className="absolute left-0 w-px bg-primary transition-all duration-300"
+          className="absolute left-0 w-px bg-primary transition-[top,height] duration-300"
           style={{
             top: `${headings.findIndex((h) => h.id === effectiveId) * 28}px`,
             height: "28px",
@@ -71,11 +70,9 @@ export function PostToc({ headings }: PostTocProps) {
                   ref={isActive ? activeRef : null}
                   href={`#${id}`}
                   className={cn(
-                    "block font-mono text-xs leading-none transition-all duration-200 truncate w-full",
+                    "block font-mono text-xs leading-none transition-colors duration-200 truncate w-full",
                     level === 3 && "pl-3 text-[11px]",
-                    isActive
-                      ? "text-primary font-semibold"
-                      : "text-muted-foreground hover:text-foreground",
+                    isActive ? "text-primary font-semibold" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {text}

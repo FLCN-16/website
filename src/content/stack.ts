@@ -1,26 +1,26 @@
-export type Maturity = "expert" | "proficient" | "learning";
+export type Maturity = "expert" | "proficient" | "learning"
 
 export interface Tool {
-  name: string;
-  maturity: Maturity;
+  name: string
+  maturity: Maturity
 }
 
 export interface Discipline {
-  name: string;
-  tools: Tool[];
+  name: string
+  tools: Tool[]
 }
 
 export interface BigStat {
-  value: string;
-  label: string;
+  value: string
+  label: string
 }
 
 export interface Stack {
-  eyebrow: string;
-  heading: string;
-  intro: string;
-  bigStat: BigStat;
-  disciplines: Discipline[];
+  eyebrow: string
+  heading: string
+  intro: string
+  bigStat: BigStat
+  disciplines: Discipline[]
 }
 
 export const stack: Stack = {
@@ -114,4 +114,4 @@ export const stack: Stack = {
       ],
     },
   ],
-};
+}

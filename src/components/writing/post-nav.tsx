@@ -9,10 +9,7 @@ export function PostNav({ prev, next }: PostNavProps) {
   if (!prev && !next) return null
 
   return (
-    <nav
-      aria-label="Post navigation"
-      className="mt-12 pt-8 border-t border-border grid grid-cols-2 gap-4"
-    >
+    <nav aria-label="Post navigation" className="mt-12 pt-8 border-t border-border grid grid-cols-2 gap-4">
       {/* Prev — older post, left-aligned */}
       {prev ? (
         <Link

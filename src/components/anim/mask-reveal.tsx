@@ -1,7 +1,9 @@
 "use client"
 import { useRef } from "react"
+
 import { useGSAP } from "@gsap/react"
 import { gsap } from "gsap"
+
 import { useReducedMotion } from "@/lib/reduced-motion"
 
 interface MaskRevealProps {
@@ -13,14 +15,7 @@ interface MaskRevealProps {
   stagger?: number
 }
 
-export function MaskReveal({
-  children,
-  as: Tag = "div",
-  className,
-  delay = 0,
-  duration = 0.7,
-  stagger = 0.08,
-}: MaskRevealProps) {
+export function MaskReveal({ children, as: Tag = "div", className, delay = 0, duration = 0.7, stagger = 0.08 }: MaskRevealProps) {
   const reduced = useReducedMotion()
   const containerRef = useRef<HTMLElement>(null)
 
@@ -29,13 +24,9 @@ export function MaskReveal({
       if (reduced || !containerRef.current) return
       const lines = containerRef.current.querySelectorAll(".mask-line")
       if (!lines.length) return
-      gsap.fromTo(
-        lines,
-        { yPercent: 110 },
-        { yPercent: 0, duration, delay, stagger, ease: "power3.out" }
-      )
+      gsap.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration, delay, stagger, ease: "power3.out" })
     },
-    { scope: containerRef }
+    { scope: containerRef },
   )
 
   const content =
@@ -50,10 +41,7 @@ export function MaskReveal({
   // Use a typed intermediate to avoid JSX dynamic tag issues
   const Component = Tag as React.ElementType
   return (
-    <Component
-      ref={containerRef}
-      className={className}
-    >
+    <Component ref={containerRef} className={className}>
       {content}
     </Component>
   )

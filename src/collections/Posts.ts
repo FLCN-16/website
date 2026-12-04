@@ -1,25 +1,28 @@
-import type { CollectionConfig } from 'payload'
-import { revalidateTag } from 'next/cache'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { CodeHighlightFeature } from '@/features/code-highlight-feature'
-import { CACHE_TAGS } from '@/lib/cache-tags'
-import { generatePreviewUrl } from '@/lib/preview'
+import { revalidateTag } from "next/cache"
+
+import { lexicalEditor } from "@payloadcms/richtext-lexical"
+import type { CollectionConfig } from "payload"
+
+import { CodeHighlightFeature } from "@/features/code-highlight-feature"
+import { CACHE_TAGS } from "@/lib/cache-tags"
+import { generatePreviewUrl } from "@/lib/preview"
 
 export const Posts: CollectionConfig = {
-  slug: 'posts',
+  slug: "posts",
   admin: {
-    group: 'Content',
-    useAsTitle: 'title',
-    defaultColumns: ['title', 'status', 'featured', 'publishedAt'],
-    preview: (data) => generatePreviewUrl({
-      collection: 'posts',
-      slug: String(data?.slug ?? ''),
-    }),
+    group: "Content",
+    useAsTitle: "title",
+    defaultColumns: ["title", "status", "featured", "publishedAt"],
+    preview: (data) =>
+      generatePreviewUrl({
+        collection: "posts",
+        slug: String(data?.slug ?? ""),
+      }),
   },
   access: {
     read: ({ req }) => {
       if (req.user) return true
-      return { status: { equals: 'published' } }
+      return { status: { equals: "published" } }
     },
   },
   fields: [
@@ -28,110 +31,112 @@ export const Posts: CollectionConfig = {
     // `position: 'sidebar'` keeps working. The tab is unnamed, so the data
     // shape is unchanged.
     {
-      type: 'tabs',
+      type: "tabs",
       tabs: [
         {
-          label: 'Content',
+          label: "Content",
           fields: [
             {
-              name: 'title',
-              type: 'text',
+              name: "title",
+              type: "text",
               required: true,
             },
             {
-              name: 'excerpt',
-              type: 'textarea',
+              name: "excerpt",
+              type: "textarea",
             },
             {
-              name: 'cover',
-              type: 'upload',
-              relationTo: 'media',
+              name: "cover",
+              type: "upload",
+              relationTo: "media",
             },
             {
-              name: 'body',
-              type: 'richText',
-              editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, CodeHighlightFeature()] }),
+              name: "body",
+              type: "richText",
+              editor: lexicalEditor({
+                features: ({ defaultFeatures }) => [...defaultFeatures, CodeHighlightFeature()],
+              }),
             },
           ],
         },
       ],
     },
     {
-      name: 'slug',
-      type: 'text',
+      name: "slug",
+      type: "text",
       required: true,
       unique: true,
       admin: {
-        position: 'sidebar',
-        description: 'URL-friendly identifier, e.g. my-post-title',
+        position: "sidebar",
+        description: "URL-friendly identifier, e.g. my-post-title",
       },
     },
     {
-      name: 'tags',
-      type: 'text',
+      name: "tags",
+      type: "text",
       hasMany: true,
       admin: {
-        position: 'sidebar',
-        description: 'Type a tag and press Enter to add it.',
+        position: "sidebar",
+        description: "Type a tag and press Enter to add it.",
       },
     },
     {
-      name: 'status',
-      type: 'select',
+      name: "status",
+      type: "select",
       required: true,
-      defaultValue: 'draft',
+      defaultValue: "draft",
       options: [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Published', value: 'published' },
+        { label: "Draft", value: "draft" },
+        { label: "Published", value: "published" },
       ],
       admin: {
-        position: 'sidebar',
+        position: "sidebar",
       },
     },
     {
-      name: 'featured',
-      type: 'checkbox',
+      name: "featured",
+      type: "checkbox",
       defaultValue: false,
       admin: {
-        position: 'sidebar',
-        description: 'Pin this post as the featured article on the Writing index.',
+        position: "sidebar",
+        description: "Pin this post as the featured article on the Writing index.",
       },
     },
     {
-      name: 'publishedAt',
-      type: 'date',
+      name: "publishedAt",
+      type: "date",
       admin: {
-        position: 'sidebar',
+        position: "sidebar",
         date: {
-          pickerAppearance: 'dayAndTime',
+          pickerAppearance: "dayAndTime",
         },
       },
     },
     {
-      name: 'newsletterSentAt',
-      type: 'date',
+      name: "newsletterSentAt",
+      type: "date",
       admin: {
-        position: 'sidebar',
+        position: "sidebar",
         readOnly: true,
-        date: { pickerAppearance: 'dayAndTime' },
-        description: 'Auto-set when the publish newsletter broadcast was sent. Clear to allow a re-send.',
+        date: { pickerAppearance: "dayAndTime" },
+        description: "Auto-set when the publish newsletter broadcast was sent. Clear to allow a re-send.",
       },
     },
     {
-      name: 'skipNewsletter',
-      type: 'checkbox',
+      name: "skipNewsletter",
+      type: "checkbox",
       defaultValue: false,
       admin: {
-        position: 'sidebar',
-        description: 'Publish this post without sending the newsletter broadcast.',
+        position: "sidebar",
+        description: "Publish this post without sending the newsletter broadcast.",
       },
     },
     {
-      name: 'readingTime',
-      type: 'number',
+      name: "readingTime",
+      type: "number",
       admin: {
-        position: 'sidebar',
-        description: 'Estimated reading time in minutes (auto-calculated on save)',
+        position: "sidebar",
+        description: "Estimated reading time in minutes (auto-calculated on save)",
         readOnly: false,
       },
     },
@@ -150,8 +155,8 @@ export const Posts: CollectionConfig = {
     afterChange: [
       ({ doc }) => {
         try {
-          revalidateTag(CACHE_TAGS.posts, 'max')
-          if (doc.slug) revalidateTag(CACHE_TAGS.post(String(doc.slug)), 'max')
+          revalidateTag(CACHE_TAGS.posts, "max")
+          if (doc.slug) revalidateTag(CACHE_TAGS.post(String(doc.slug)), "max")
         } catch {
           // not in Next.js request context
         }
@@ -161,28 +166,22 @@ export const Posts: CollectionConfig = {
         // Skip when this hook triggered our own newsletterSentAt stamp update.
         if (context?.skipNewsletter) return doc
 
-        const becamePublished =
-          doc.status === 'published' && previousDoc?.status !== 'published'
+        const becamePublished = doc.status === "published" && previousDoc?.status !== "published"
 
-        if (
-          !becamePublished ||
-          doc.skipNewsletter ||
-          doc.newsletterSentAt ||
-          (operation !== 'create' && operation !== 'update')
-        ) {
+        if (!becamePublished || doc.skipNewsletter || doc.newsletterSentAt || (operation !== "create" && operation !== "update")) {
           return doc
         }
 
         // Fire-and-forget so the admin save isn't blocked on Resend latency.
         void (async () => {
           try {
-            const { sendPostBroadcast } = await import('@/lib/email/post-broadcast')
+            const { sendPostBroadcast } = await import("@/lib/email/post-broadcast")
             await sendPostBroadcast({ doc, payload: req.payload })
 
             // Stamp the post so future re-publishes don't re-blast.
             // The context flag prevents this update from re-entering this branch.
             await req.payload.update({
-              collection: 'posts',
+              collection: "posts",
               id: doc.id as string,
               data: { newsletterSentAt: new Date().toISOString() },
               context: { skipNewsletter: true },
@@ -190,8 +189,13 @@ export const Posts: CollectionConfig = {
             })
           } catch (err) {
             try {
-              req.payload.logger.error({ msg: '[posts.afterChange] Newsletter broadcast failed', err })
-            } catch { /* noop */ }
+              req.payload.logger.error({
+                msg: "[posts.afterChange] Newsletter broadcast failed",
+                err,
+              })
+            } catch {
+              /* noop */
+            }
           }
         })()
 
@@ -201,8 +205,8 @@ export const Posts: CollectionConfig = {
     afterDelete: [
       ({ doc }) => {
         try {
-          revalidateTag(CACHE_TAGS.posts, 'max')
-          if (doc.slug) revalidateTag(CACHE_TAGS.post(String(doc.slug)), 'max')
+          revalidateTag(CACHE_TAGS.posts, "max")
+          if (doc.slug) revalidateTag(CACHE_TAGS.post(String(doc.slug)), "max")
         } catch {
           // not in Next.js request context
         }

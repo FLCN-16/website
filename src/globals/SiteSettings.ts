@@ -1,9 +1,11 @@
-import type { GlobalConfig } from "payload";
-import { revalidateTag } from "next/cache";
-import { S3Client, CopyObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
-import { CACHE_TAGS } from "@/lib/cache-tags";
+import { revalidateTag } from "next/cache"
 
-const RESUME_FILENAME = "resume.pdf";
+import { CopyObjectCommand, DeleteObjectCommand, S3Client } from "@aws-sdk/client-s3"
+import type { GlobalConfig } from "payload"
+
+import { CACHE_TAGS } from "@/lib/cache-tags"
+
+const RESUME_FILENAME = "resume.pdf"
 
 function buildS3Client() {
   return new S3Client({
@@ -14,7 +16,7 @@ function buildS3Client() {
     region: "auto",
     endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
     forcePathStyle: true,
-  });
+  })
 }
 
 export const SiteSettings: GlobalConfig = {
@@ -29,38 +31,35 @@ export const SiteSettings: GlobalConfig = {
   hooks: {
     beforeChange: [
       async ({ data, req }) => {
-        if (!data.resume) return data;
+        if (!data.resume) return data
 
-        const resumeId =
-          typeof data.resume === "string"
-            ? data.resume
-            : (data.resume as { id: string }).id;
+        const resumeId = typeof data.resume === "string" ? data.resume : (data.resume as { id: string }).id
 
         // Skip if the resume field didn't change
         const current = await req.payload.findGlobal({
           slug: "site-settings",
           overrideAccess: true,
-        });
+        })
         const currentResumeId =
           current.resume && typeof current.resume === "object"
             ? (current.resume as { id: string }).id
-            : (current.resume as string | null | undefined);
+            : (current.resume as string | null | undefined)
 
-        if (currentResumeId === resumeId) return data;
+        if (currentResumeId === resumeId) return data
 
         // Fetch the newly selected media document
         const media = await req.payload.findByID({
           collection: "media",
           id: resumeId,
           overrideAccess: true,
-        });
+        })
 
-        const oldFilename = (media as { filename?: string }).filename ?? "";
-        if (!oldFilename || oldFilename === RESUME_FILENAME) return data;
+        const oldFilename = (media as { filename?: string }).filename ?? ""
+        if (!oldFilename || oldFilename === RESUME_FILENAME) return data
 
         // Copy to fixed key, then delete old object and update media record in parallel
-        const client = buildS3Client();
-        const bucket = process.env.R2_BUCKET_NAME!;
+        const client = buildS3Client()
+        const bucket = process.env.R2_BUCKET_NAME!
 
         await client.send(
           new CopyObjectCommand({
@@ -68,15 +67,15 @@ export const SiteSettings: GlobalConfig = {
             CopySource: `${bucket}/${oldFilename}`,
             Key: RESUME_FILENAME,
             ContentType: "application/pdf",
-          })
-        );
+          }),
+        )
 
         await Promise.all([
           client.send(
             new DeleteObjectCommand({
               Bucket: bucket,
               Key: oldFilename,
-            })
+            }),
           ),
           req.payload.update({
             collection: "media",
@@ -87,15 +86,15 @@ export const SiteSettings: GlobalConfig = {
             },
             overrideAccess: true,
           }),
-        ]);
+        ])
 
-        return data;
+        return data
       },
     ],
     afterChange: [
       ({ doc }) => {
         try {
-          revalidateTag(CACHE_TAGS.home, 'max')
+          revalidateTag(CACHE_TAGS.home, "max")
         } catch {
           // not in Next.js request context
         }
@@ -106,151 +105,166 @@ export const SiteSettings: GlobalConfig = {
   fields: [
     // ── Identity ──────────────────────────────────────────────────────────────
     {
-      name: 'identity',
-      type: 'group',
-      label: 'Identity',
+      name: "identity",
+      type: "group",
+      label: "Identity",
       admin: {
-        description: 'Your personal details — shown in the nav, footer, metadata, and SEO.',
+        description: "Your personal details — shown in the nav, footer, metadata, and SEO.",
       },
       fields: [
         {
-          name: 'name',
-          type: 'text',
-          label: 'Full Name',
-          admin: { description: 'e.g. Jane Smith' },
+          name: "name",
+          type: "text",
+          label: "Full Name",
+          admin: { description: "e.g. Jane Smith" },
         },
         {
-          name: 'handle',
-          type: 'text',
-          label: 'Handle / Username',
-          admin: { description: 'e.g. janesmith — used in Twitter/X meta tags' },
-        },
-        {
-          name: 'role',
-          type: 'text',
-          label: 'Role / Title',
-          admin: { description: 'e.g. Senior Frontend Developer' },
-        },
-        {
-          name: 'location',
-          type: 'text',
-          label: 'Location',
-          admin: { description: 'e.g. San Francisco, CA' },
-        },
-        {
-          name: 'timezone',
-          type: 'text',
-          label: 'Timezone',
-          admin: { description: 'e.g. UTC-8 — shown in footer and contact page' },
-        },
-        {
-          name: 'email',
-          type: 'email',
-          label: 'Email Address',
-          admin: { description: 'Contact email shown on the site and in RSS feed' },
-        },
-        {
-          name: 'siteUrl',
-          type: 'text',
-          label: 'Site URL',
-          admin: { description: 'Full URL including https, e.g. https://janedoe.dev' },
-        },
-        {
-          name: 'description',
-          type: 'textarea',
-          label: 'Meta Description',
+          name: "handle",
+          type: "text",
+          label: "Handle / Username",
           admin: {
-            description: '≤160 chars — shown in Google search snippets',
+            description: "e.g. janesmith — used in Twitter/X meta tags",
+          },
+        },
+        {
+          name: "role",
+          type: "text",
+          label: "Role / Title",
+          admin: { description: "e.g. Senior Frontend Developer" },
+        },
+        {
+          name: "location",
+          type: "text",
+          label: "Location",
+          admin: { description: "e.g. San Francisco, CA" },
+        },
+        {
+          name: "timezone",
+          type: "text",
+          label: "Timezone",
+          admin: {
+            description: "e.g. UTC-8 — shown in footer and contact page",
+          },
+        },
+        {
+          name: "email",
+          type: "email",
+          label: "Email Address",
+          admin: {
+            description: "Contact email shown on the site and in RSS feed",
+          },
+        },
+        {
+          name: "siteUrl",
+          type: "text",
+          label: "Site URL",
+          admin: {
+            description: "Full URL including https, e.g. https://janedoe.dev",
+          },
+        },
+        {
+          name: "description",
+          type: "textarea",
+          label: "Meta Description",
+          admin: {
+            description: "≤160 chars — shown in Google search snippets",
             rows: 3,
           },
         },
         {
-          name: 'alternateName',
-          type: 'text',
-          label: 'Brand / Alias',
-          admin: { description: 'e.g. The Falcon — used in schema.org as alternateName. Leave blank to omit.' },
+          name: "alternateName",
+          type: "text",
+          label: "Brand / Alias",
+          admin: {
+            description: "e.g. The Falcon — used in schema.org as alternateName. Leave blank to omit.",
+          },
         },
         {
-          name: 'addressCity',
-          type: 'text',
-          label: 'City',
-          admin: { description: 'e.g. San Francisco — used in schema.org structured data' },
+          name: "addressCity",
+          type: "text",
+          label: "City",
+          admin: {
+            description: "e.g. San Francisco — used in schema.org structured data",
+          },
         },
         {
-          name: 'addressRegion',
-          type: 'text',
-          label: 'State / Region',
-          admin: { description: 'e.g. CA or Punjab — used in schema.org structured data' },
+          name: "addressRegion",
+          type: "text",
+          label: "State / Region",
+          admin: {
+            description: "e.g. CA or Punjab — used in schema.org structured data",
+          },
         },
         {
-          name: 'addressCountry',
-          type: 'text',
-          label: 'Country Code',
-          admin: { description: 'ISO 2-letter code, e.g. US or IN — used in schema.org structured data' },
+          name: "addressCountry",
+          type: "text",
+          label: "Country Code",
+          admin: {
+            description: "ISO 2-letter code, e.g. US or IN — used in schema.org structured data",
+          },
         },
       ],
     },
 
     // ── Socials ───────────────────────────────────────────────────────────────
     {
-      name: 'socials',
-      type: 'array',
-      label: 'Social Links',
+      name: "socials",
+      type: "array",
+      label: "Social Links",
       maxRows: 6,
       admin: {
-        description: 'Social profiles shown in the footer and writing CTA.',
+        description: "Social profiles shown in the footer and writing CTA.",
       },
       fields: [
         {
-          name: 'platform',
-          type: 'select',
-          label: 'Platform',
+          name: "platform",
+          type: "select",
+          label: "Platform",
           required: true,
           options: [
-            { label: 'GitHub', value: 'github' },
-            { label: 'LinkedIn', value: 'linkedin' },
-            { label: 'Instagram', value: 'instagram' },
-            { label: 'Twitter / X', value: 'twitter' },
-            { label: 'YouTube', value: 'youtube' },
+            { label: "GitHub", value: "github" },
+            { label: "LinkedIn", value: "linkedin" },
+            { label: "Instagram", value: "instagram" },
+            { label: "Twitter / X", value: "twitter" },
+            { label: "YouTube", value: "youtube" },
           ],
         },
         {
-          name: 'url',
-          type: 'text',
-          label: 'Profile URL',
+          name: "url",
+          type: "text",
+          label: "Profile URL",
           required: true,
         },
         {
-          name: 'label',
-          type: 'text',
-          label: 'Display Label',
-          admin: { description: 'e.g. GitHub, LinkedIn' },
+          name: "label",
+          type: "text",
+          label: "Display Label",
+          admin: { description: "e.g. GitHub, LinkedIn" },
         },
       ],
     },
 
     // ── Philosophy ────────────────────────────────────────────────────────────
     {
-      name: 'philosophy',
-      type: 'array',
-      label: 'Engineering Philosophy',
+      name: "philosophy",
+      type: "array",
+      label: "Engineering Philosophy",
       maxRows: 5,
       admin: {
-        description:
-          'The philosophy pillars shown on the homepage. Order is top-to-bottom display order.',
+        description: "The philosophy pillars shown on the homepage. Order is top-to-bottom display order.",
       },
       fields: [
         {
-          name: 'title',
-          type: 'text',
-          label: 'Pillar Title',
+          name: "title",
+          type: "text",
+          label: "Pillar Title",
           required: true,
-          admin: { description: 'e.g. Performance is a feature' },
+          admin: { description: "e.g. Performance is a feature" },
         },
         {
-          name: 'body',
-          type: 'textarea',
-          label: 'Pillar Body',
+          name: "body",
+          type: "textarea",
+          label: "Pillar Body",
           required: true,
           admin: { rows: 4 },
         },
@@ -264,8 +278,7 @@ export const SiteSettings: GlobalConfig = {
       relationTo: "media",
       label: "Résumé PDF",
       admin: {
-        description:
-          "Upload your résumé PDF here. It will be stored as resume.pdf in your R2 bucket.",
+        description: "Upload your résumé PDF here. It will be stored as resume.pdf in your R2 bucket.",
       },
     },
 
@@ -348,8 +361,7 @@ export const SiteSettings: GlobalConfig = {
       type: "text",
       label: "Eyebrow",
       admin: {
-        description:
-          "Small label above the headline, e.g. Technical Lead — Full Stack · Jalandhar, India.",
+        description: "Small label above the headline, e.g. Technical Lead — Full Stack · Jalandhar, India.",
       },
     },
 
@@ -380,4 +392,4 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
   ],
-};
+}

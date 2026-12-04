@@ -1,27 +1,45 @@
 "use server"
 
-import { Resend } from "resend"
-import { getPayload } from "payload"
+import { after } from "next/server"
+
 import config from "@payload-config"
+import { getPayload } from "payload"
+import { Resend } from "resend"
+import { z } from "zod"
+
+import { TalentInquiryNotification } from "@/emails/talent-inquiry-notification"
 import { getCachedSiteSettings } from "@/lib/data"
 import { buildIdentity } from "@/lib/site-identity"
-import { TalentInquiryNotification } from "@/emails/talent-inquiry-notification"
+import { verifyTurnstileToken } from "@/lib/turnstile"
 
 export type TalentInquiryResult = { ok: boolean; error?: string }
 
+const emailSchema = z.string().trim().email()
+const MAX_FILE_SIZE = 5 * 1024 * 1024
+
+// react-doctor-disable-next-line server-auth-actions -- Public talent inquiry form; inputs are validated and its Payload form is resolved server-side by fixed slug.
 export async function submitTalentInquiry(formData: FormData): Promise<TalentInquiryResult> {
-  const formId = formData.get("formId")
-  // Field names must match the Payload admin form exactly: "email" and "pitch"
-  const email = formData.get("email")
+  if (!(await verifyTurnstileToken(formData.get("cf-turnstile-response"), "talent_inquiry"))) {
+    return { ok: false, error: "Security verification failed. Please complete the challenge and try again." }
+  }
+
+  const emailInput = formData.get("email")
   const pitch = formData.get("pitch")
   const jdFile = formData.get("jdFile")
 
-  if (typeof formId !== "string" || typeof email !== "string" || !email) {
+  if (typeof emailInput !== "string") {
     return { ok: false, error: "Invalid submission data." }
   }
 
+  const parsedEmail = emailSchema.safeParse(emailInput)
+  if (!parsedEmail.success) return { ok: false, error: "Enter a valid email address." }
+  const email = parsedEmail.data
+
   const pitchText = typeof pitch === "string" ? pitch.trim() : ""
   const file = jdFile instanceof File && jdFile.size > 0 ? jdFile : null
+  if (file && file.size > MAX_FILE_SIZE) {
+    return { ok: false, error: "File must be under 5 MB." }
+  }
 
   const settings = await getCachedSiteSettings().catch(() => null)
   const identity = buildIdentity(settings)
@@ -29,29 +47,30 @@ export async function submitTalentInquiry(formData: FormData): Promise<TalentInq
   try {
     const payload = await getPayload({ config })
 
-    // Fetch form to read enabled flag
-    const form = await payload.findByID({
+    const formResult = await payload.find({
       collection: "forms",
-      id: formId,
-    }) as { id: string; enabled?: boolean | null }
-
-    // Conditionally write DB entry
-    if (form.enabled !== false) {
-      await payload.create({
-        collection: "form-submissions",
-        data: {
-          form: formId,
-          submissionData: [
-            { field: "email", value: email },
-            { field: "pitch", value: pitchText },
-          ],
-        },
-      })
+      where: { slug: { equals: "talent-inquiry" } },
+      limit: 1,
+      depth: 0,
+    })
+    const form = formResult.docs[0]
+    if (!form || form.enabled === false) {
+      return { ok: false, error: "This form is not accepting submissions." }
     }
 
-    // Always send email
+    await payload.create({
+      collection: "form-submissions",
+      data: {
+        form: form.id,
+        submissionData: [
+          { field: "email", value: email },
+          { field: "pitch", value: pitchText },
+        ],
+      },
+    })
+
     if (!process.env.RESEND_API_KEY) {
-      console.warn("[talent-inquiry] RESEND_API_KEY not set — skipping email")
+      after(() => console.warn("[talent-inquiry] RESEND_API_KEY not set — skipping email"))
       return { ok: true }
     }
 

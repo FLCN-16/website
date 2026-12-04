@@ -8,12 +8,9 @@ interface PayloadListResponse<T = unknown> {
 
 export type { PayloadListResponse }
 
-export async function restFetch<T>(
-  path: string,
-  tags: string[] = []
-): Promise<T> {
+export async function restFetch<T>(path: string, tags: string[] = []): Promise<T> {
   if (!process.env.NEXT_PUBLIC_SITE_URL) {
-    throw new Error('NEXT_PUBLIC_SITE_URL env var is not set')
+    throw new Error("NEXT_PUBLIC_SITE_URL env var is not set")
   }
 
   const url = `${process.env.NEXT_PUBLIC_SITE_URL}/api/${path}`
@@ -29,7 +26,7 @@ export async function restFetch<T>(
   const json: T = await res.json()
 
   if (json == null) {
-    throw new Error('Payload REST response returned no data')
+    throw new Error("Payload REST response returned no data")
   }
 
   return json

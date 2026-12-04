@@ -1,50 +1,46 @@
-"use client";
+"use client"
 
-import type { ReactNode } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
-import type { Heading } from "@/lib/lexical-headings";
-import { PostToc } from "@/components/writing/post-toc";
-import { PostGallery } from "@/components/writing/post-gallery";
-import { ReadingProgress } from "@/components/writing/reading-progress";
-import { RelatedPosts } from "@/components/writing/related-posts";
-import { WritingSocialCTA } from "@/components/writing/social-cta";
-import { PostShare } from "@/components/writing/post-share";
-import { PostNav } from "@/components/writing/post-nav";
-import {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import type { PostCover } from "@/lib/types";
+import type { ReactNode } from "react"
+
+import Image from "next/image"
+import Link from "next/link"
+
+import { Badge } from "@/components/ui/badge"
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
+import { PostGallery } from "@/components/writing/post-gallery"
+import { PostNav } from "@/components/writing/post-nav"
+import { PostShare } from "@/components/writing/post-share"
+import { PostToc } from "@/components/writing/post-toc"
+import { ReadingProgress } from "@/components/writing/reading-progress"
+import { RelatedPosts } from "@/components/writing/related-posts"
+import { WritingSocialCTA } from "@/components/writing/social-cta"
+import type { Heading } from "@/lib/lexical-headings"
+import type { PostCover } from "@/lib/types"
 
 interface WritingPostProps {
-  slug: string;
-  title: string;
-  publishedAt?: string;
-  readingTime?: number;
-  author?: string;
-  tags?: string[];
+  slug: string
+  title: string
+  publishedAt?: string
+  readingTime?: number
+  author?: string
+  tags?: string[]
   /** Section headings for the table of contents, extracted server-side. */
-  headings: Heading[];
+  headings: Heading[]
   /** The rich-text body, rendered on the server (keeps PrismJS off the client). */
-  children: ReactNode;
-  cover?: PostCover | null;
-  prev?: { slug: string; title: string } | null;
-  next?: { slug: string; title: string } | null;
+  children: ReactNode
+  cover?: PostCover | null
+  prev?: { slug: string; title: string } | null
+  next?: { slug: string; title: string } | null
 }
 
 function formatDate(iso?: string) {
-  if (!iso) return "—";
+  if (!iso) return "—"
   return new Date(iso).toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
     year: "numeric",
-  });
+    timeZone: "UTC",
+  })
 }
 
 /** Date + reading time, title, and tags — shared by the desktop overlay and the mobile stacked layout.
@@ -58,35 +54,21 @@ function CoverMeta({
   tags,
   titleAs: TitleTag = "h1",
 }: {
-  publishedAt?: string;
-  readingTime?: number;
-  author?: string;
-  title: string;
-  tags?: string[];
-  titleAs?: "h1" | "p";
+  publishedAt?: string
+  readingTime?: number
+  author?: string
+  title: string
+  tags?: string[]
+  titleAs?: "h1" | "p"
 }) {
   return (
     <>
       <div className="mb-2 flex items-center gap-4 flex-wrap">
-        {publishedAt && (
-          <span className="font-mono text-xs text-muted-foreground">
-            {formatDate(publishedAt)}
-          </span>
-        )}
-        {readingTime && (
-          <span className="font-mono text-xs text-muted-foreground">
-            {readingTime} min read
-          </span>
-        )}
-        {author && (
-          <span className="font-mono text-xs text-muted-foreground">
-            by {author}
-          </span>
-        )}
+        {publishedAt && <span className="font-mono text-xs text-muted-foreground">{formatDate(publishedAt)}</span>}
+        {readingTime && <span className="font-mono text-xs text-muted-foreground">{readingTime} min read</span>}
+        {author && <span className="font-mono text-xs text-muted-foreground">by {author}</span>}
       </div>
-      <TitleTag className="font-sans text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-tight mb-3">
-        {title}
-      </TitleTag>
+      <TitleTag className="font-sans text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight leading-tight mb-3">{title}</TitleTag>
       {tags && tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
@@ -99,7 +81,57 @@ function CoverMeta({
         </div>
       )}
     </>
-  );
+  )
+}
+
+type PostHeaderProps = Pick<WritingPostProps, "publishedAt" | "readingTime" | "author" | "title" | "tags" | "cover">
+
+function PostHeader({ publishedAt, readingTime, author, title, tags, cover }: PostHeaderProps) {
+  if (cover) {
+    return (
+      <div className="mb-10">
+        <div className="relative h-64 md:h-96 rounded-xl overflow-hidden">
+          <Image
+            src={cover.url}
+            alt={cover.alt ?? title}
+            fill
+            sizes="(max-width: 1024px) 100vw, 1152px"
+            className="object-cover"
+            priority
+          />
+          <div className="absolute inset-0 hidden md:block bg-gradient-to-t from-background via-background/85 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 p-8 hidden md:block">
+            <CoverMeta publishedAt={publishedAt} readingTime={readingTime} author={author} title={title} tags={tags} titleAs="p" />
+          </div>
+        </div>
+        <div className="mt-5 md:hidden">
+          <CoverMeta publishedAt={publishedAt} readingTime={readingTime} author={author} title={title} tags={tags} />
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="mb-4 flex items-center gap-4 flex-wrap">
+        {publishedAt && <span className="font-mono text-xs text-muted-foreground">{formatDate(publishedAt)}</span>}
+        {readingTime && <span className="font-mono text-xs text-muted-foreground">{readingTime} min read</span>}
+        {author && <span className="font-mono text-xs text-muted-foreground">by {author}</span>}
+      </div>
+      <h1 className="font-sans text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight mb-4 leading-tight">{title}</h1>
+      {tags && tags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mb-10">
+          {tags.map((tag) => (
+            <Link key={tag} href={`/writing?tag=${encodeURIComponent(tag)}`}>
+              <Badge variant="secondary" className="font-mono text-xs hover:opacity-80 transition-opacity cursor-pointer">
+                {tag}
+              </Badge>
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
+  )
 }
 
 export function WritingPost({
@@ -115,7 +147,7 @@ export function WritingPost({
   prev,
   next,
 }: WritingPostProps) {
-  const showToc = headings.length >= 3;
+  const showToc = headings.length >= 3
 
   return (
     <>
@@ -139,88 +171,10 @@ export function WritingPost({
           </BreadcrumbList>
         </Breadcrumb>
 
-        {/* Cover hero — text overlay on md+, stacked (image then content) on mobile */}
-        {cover ? (
-          <div className="mb-10">
-            <div className="relative h-64 md:h-96 rounded-xl overflow-hidden">
-              <Image
-                src={cover.url}
-                alt={cover.alt ?? title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 1152px"
-                className="object-cover"
-                priority
-              />
-              {/* Gradient fade + overlay text — md and up only */}
-              <div className="absolute inset-0 hidden md:block bg-gradient-to-t from-background via-background/85 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-8 hidden md:block">
-                <CoverMeta
-                  publishedAt={publishedAt}
-                  readingTime={readingTime}
-                  author={author}
-                  title={title}
-                  tags={tags}
-                  titleAs="p"
-                />
-              </div>
-            </div>
-            {/* Stacked content below the image — mobile only */}
-            <div className="mt-5 md:hidden">
-              <CoverMeta
-                publishedAt={publishedAt}
-                readingTime={readingTime}
-                author={author}
-                title={title}
-                tags={tags}
-              />
-            </div>
-          </div>
-        ) : (
-          <>
-            {/* Meta */}
-            <div className="mb-4 flex items-center gap-4 flex-wrap">
-              {publishedAt && (
-                <span className="font-mono text-xs text-muted-foreground">
-                  {formatDate(publishedAt)}
-                </span>
-              )}
-              {readingTime && (
-                <span className="font-mono text-xs text-muted-foreground">
-                  {readingTime} min read
-                </span>
-              )}
-              {author && (
-                <span className="font-mono text-xs text-muted-foreground">
-                  by {author}
-                </span>
-              )}
-            </div>
-            <h1 className="font-sans text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight mb-4 leading-tight">
-              {title}
-            </h1>
-            {tags && tags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mb-10">
-                {tags.map((tag) => (
-                  <Link key={tag} href={`/writing?tag=${encodeURIComponent(tag)}`}>
-                    <Badge variant="secondary" className="font-mono text-xs hover:opacity-80 transition-opacity cursor-pointer">
-                      {tag}
-                    </Badge>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </>
-        )}
+        <PostHeader publishedAt={publishedAt} readingTime={readingTime} author={author} title={title} tags={tags} cover={cover} />
 
         {/* Body + TOC: body left, TOC sticky right on lg+ */}
-        <div
-          id="post-body"
-          className={
-            showToc
-              ? "lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-12"
-              : undefined
-          }
-        >
+        <div id="post-body" className={showToc ? "lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-12" : undefined}>
           {/* Body — rendered on the server, passed in as children */}
           {children && <div>{children}</div>}
 
@@ -252,5 +206,5 @@ export function WritingPost({
       {/* PhotoSwipe lightbox for all post images */}
       <PostGallery galleryId="post-body" />
     </>
-  );
+  )
 }

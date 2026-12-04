@@ -14,6 +14,8 @@
     "seed:talent-form": "tsx src/scripts/seed-talent-form.ts",
     "seed:contact-form": "tsx src/scripts/seed-contact-form.ts",
     "seed:data-request-form": "tsx src/scripts/seed-data-request-form.ts",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}\"",
     "doctor": "npx react-doctor@latest"
   },
   "dependencies": {
@@ -70,6 +72,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/react": "^16.3.3",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
     "@types/d3": "^7.4.3",
     "@types/node": "^26.6.10",
     "@types/prismjs": "^1.26.6",
@@ -79,6 +82,7 @@
     "eslint": "^10.15.0",
     "eslint-config-next": "16.4.6",
     "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
     "react-doctor": "^0.9.23",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",

@@ -1,6 +1,8 @@
+import type React from "react"
+
 import { NodeFormat } from "@payloadcms/richtext-lexical"
 import type { JSXConvertersFunction } from "@payloadcms/richtext-lexical/react"
-import type React from "react"
+
 import { highlightCode, lexicalCodeText } from "@/lib/highlight-code"
 
 function slugify(text: string): string {
@@ -14,11 +16,8 @@ function slugify(text: string): string {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function headingText(node: any): string {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (node.children as any[])
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .map((c: any) => (typeof c?.text === "string" ? c.text : ""))
-    .join("")
+  const children = node.children as Array<{ text?: unknown }>
+  return children.map((child) => (typeof child.text === "string" ? child.text : "")).join("")
 }
 
 const HEADING_CLASSES: Record<string, string> = {
@@ -37,10 +36,7 @@ export const richTextConverters: JSXConvertersFunction = ({ defaultConverters })
   heading: ({ node, nodesToJSX }: any) => {
     const tag = node.tag as "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
     const children = nodesToJSX({ nodes: node.children })
-    const id =
-      tag === "h2" || tag === "h3"
-        ? slugify(headingText(node)) || undefined
-        : undefined
+    const id = tag === "h2" || tag === "h3" ? slugify(headingText(node)) || undefined : undefined
     const Tag = tag
     return (
       <Tag id={id} className={HEADING_CLASSES[tag]}>
@@ -52,7 +48,12 @@ export const richTextConverters: JSXConvertersFunction = ({ defaultConverters })
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   paragraph: ({ node, nodesToJSX }: any) => {
     const children = nodesToJSX({ nodes: node.children })
-    if (!children?.length) return <p><br /></p>
+    if (!children?.length)
+      return (
+        <p>
+          <br />
+        </p>
+      )
     return <p className="text-base leading-relaxed mb-5">{children}</p>
   },
 
@@ -74,11 +75,7 @@ export const richTextConverters: JSXConvertersFunction = ({ defaultConverters })
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   quote: ({ node, nodesToJSX }: any) => {
     const children = nodesToJSX({ nodes: node.children })
-    return (
-      <blockquote className="border-l-2 border-primary/30 pl-4 italic text-muted-foreground my-6">
-        {children}
-      </blockquote>
-    )
+    return <blockquote className="border-l-2 border-primary/30 pl-4 italic text-muted-foreground my-6">{children}</blockquote>
   },
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -130,14 +127,8 @@ export const richTextConverters: JSXConvertersFunction = ({ defaultConverters })
     const code = lexicalCodeText(node)
     const { html, language } = highlightCode(code, node.language)
     return (
-      <pre
-        className="my-6 overflow-x-auto rounded-lg bg-muted p-4 text-sm leading-relaxed"
-        data-language={language || undefined}
-      >
-        <code
-          className={language ? `language-${language}` : undefined}
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+      <pre className="my-6 overflow-x-auto rounded-lg bg-muted p-4 text-sm leading-relaxed" data-language={language || undefined}>
+        <code className={language ? `language-${language}` : undefined} dangerouslySetInnerHTML={{ __html: html }} />
       </pre>
     )
   },
@@ -147,16 +138,10 @@ export const richTextConverters: JSXConvertersFunction = ({ defaultConverters })
     let text: React.ReactNode = node.text as string
     if (node.format & NodeFormat.IS_BOLD) text = <strong>{text}</strong>
     if (node.format & NodeFormat.IS_ITALIC) text = <em>{text}</em>
-    if (node.format & NodeFormat.IS_STRIKETHROUGH)
-      text = <span style={{ textDecoration: "line-through" }}>{text}</span>
-    if (node.format & NodeFormat.IS_UNDERLINE)
-      text = <span style={{ textDecoration: "underline" }}>{text}</span>
+    if (node.format & NodeFormat.IS_STRIKETHROUGH) text = <span style={{ textDecoration: "line-through" }}>{text}</span>
+    if (node.format & NodeFormat.IS_UNDERLINE) text = <span style={{ textDecoration: "underline" }}>{text}</span>
     if (node.format & NodeFormat.IS_CODE)
-      text = (
-        <code className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded text-foreground">
-          {text}
-        </code>
-      )
+      text = <code className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded text-foreground">{text}</code>
     if (node.format & NodeFormat.IS_SUBSCRIPT) text = <sub>{text}</sub>
     if (node.format & NodeFormat.IS_SUPERSCRIPT) text = <sup>{text}</sup>
     return text
@@ -211,20 +196,26 @@ export const richTextConverters: JSXConvertersFunction = ({ defaultConverters })
           />
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-black/20 rounded-lg">
             <div className="bg-background/90 backdrop-blur-sm rounded-full p-2.5">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8"/>
-                <path d="m21 21-4.35-4.35"/>
-                <line x1="11" y1="8" x2="11" y2="14"/>
-                <line x1="8" y1="11" x2="14" y2="11"/>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+                <line x1="11" y1="8" x2="11" y2="14" />
+                <line x1="8" y1="11" x2="14" y2="11" />
               </svg>
             </div>
           </div>
         </a>
-        {alt && (
-          <figcaption className="mt-2 text-center text-sm text-muted-foreground font-mono">
-            {alt}
-          </figcaption>
-        )}
+        {alt && <figcaption className="mt-2 text-center text-sm text-muted-foreground font-mono">{alt}</figcaption>}
       </figure>
     )
   },

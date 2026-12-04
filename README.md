@@ -68,24 +68,26 @@ Out of the box the template is optimized for fast cold-start rendering and low C
 
 ## Environment Variables
 
-| Variable | Description |
-|---|---|
-| `PAYLOAD_SECRET` | Secret used by Payload to sign auth tokens — use any long random string |
-| `MONGODB_URI` | MongoDB connection string — get this from MongoDB Atlas under Database > Connect |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL of your site (e.g. `https://yourdomain.com`; use `http://localhost:3000` in dev) |
-| `NEXT_PUBLIC_GTM_ID` | Google Tag Manager container ID — optional, leave blank to disable analytics |
-| `R2_ACCOUNT_ID` | Cloudflare account ID — found in the Cloudflare dashboard right sidebar |
-| `R2_ACCESS_KEY_ID` | R2 API token Access Key ID — create a token under R2 > Manage API Tokens |
-| `R2_SECRET_ACCESS_KEY` | R2 API token Secret Access Key — shown once when you create the token |
-| `R2_BUCKET_NAME` | Name of your R2 bucket |
-| `R2_PUBLIC_URL` | Public CDN base URL for the bucket — used server-side by Payload and SiteSettings |
-| `NEXT_PUBLIC_MEDIA_URL` | Same value as `R2_PUBLIC_URL` — used client-side by the Next.js image loader |
-| `RESEND_API_KEY` | API key from your Resend dashboard under API Keys |
-| `RESEND_FROM_ADDRESS` | Sender address for outgoing emails (e.g. `noreply@yourdomain.com`) |
-| `RESEND_FROM_NAME` | Display name for outgoing emails (e.g. `Your Name`) |
-| `RESEND_TO` | Recipient address for contact form notification emails |
-| `RESEND_SEGMENT_ID` | Resend Audience Segment ID used by the subscribe action and post broadcast feature |
-| `PREVIEW_SECRET` | Random secret string that protects the `/next/preview` draft-mode route |
+| Variable                | Description                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PAYLOAD_SECRET`        | Secret used by Payload to sign auth tokens — use any long random string                                                                                                  |
+| `MONGODB_URI`           | MongoDB connection string — get this from MongoDB Atlas under Database > Connect                                                                                         |
+| `NEXT_PUBLIC_SITE_URL`  | Canonical URL of your site (e.g. `https://yourdomain.com`; use `http://localhost:3000` in dev)                                                                           |
+| `NEXT_PUBLIC_GTM_ID`    | Google Tag Manager container ID — optional, leave blank to disable analytics                                                                                             |
+| `TURNSTILE_SECRET`      | Server-only secret for the existing Cloudflare Turnstile widget; configure through your deployment secret manager                                                        |
+| `TURNSTILE_HOSTNAMES`   | Comma-separated hostnames accepted by Siteverify; use `localhost,127.0.0.1` locally and only production hostnames (e.g. `www.thefalcon.dev,thefalcon.dev`) in production |
+| `R2_ACCOUNT_ID`         | Cloudflare account ID — found in the Cloudflare dashboard right sidebar                                                                                                  |
+| `R2_ACCESS_KEY_ID`      | R2 API token Access Key ID — create a token under R2 > Manage API Tokens                                                                                                 |
+| `R2_SECRET_ACCESS_KEY`  | R2 API token Secret Access Key — shown once when you create the token                                                                                                    |
+| `R2_BUCKET_NAME`        | Name of your R2 bucket                                                                                                                                                   |
+| `R2_PUBLIC_URL`         | Public CDN base URL for the bucket — used server-side by Payload and SiteSettings                                                                                        |
+| `NEXT_PUBLIC_MEDIA_URL` | Same value as `R2_PUBLIC_URL` — used client-side by the Next.js image loader                                                                                             |
+| `RESEND_API_KEY`        | API key from your Resend dashboard under API Keys                                                                                                                        |
+| `RESEND_FROM_ADDRESS`   | Sender address for outgoing emails (e.g. `noreply@yourdomain.com`)                                                                                                       |
+| `RESEND_FROM_NAME`      | Display name for outgoing emails (e.g. `Your Name`)                                                                                                                      |
+| `RESEND_TO`             | Recipient address for contact form notification emails                                                                                                                   |
+| `RESEND_SEGMENT_ID`     | Resend Audience Segment ID used by the subscribe action and post broadcast feature                                                                                       |
+| `PREVIEW_SECRET`        | Random secret string that protects the `/next/preview` draft-mode route                                                                                                  |
 
 ## Deployment (Vercel)
 

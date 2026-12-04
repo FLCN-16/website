@@ -13,11 +13,21 @@ export interface WorkEntry {
     quote: string
   }
   stack: { name: string; role: string }[]
-  cover?: { url?: string | null; width?: number | null; height?: number | null; alt?: string | null } | null
+  cover?: {
+    url?: string | null
+    width?: number | null
+    height?: number | null
+    alt?: string | null
+  } | null
   meta?: {
     title?: string | null
     description?: string | null
-    image?: { url?: string | null; width?: number | null; height?: number | null; alt?: string | null } | null
+    image?: {
+      url?: string | null
+      width?: number | null
+      height?: number | null
+      alt?: string | null
+    } | null
   } | null
 }
 
@@ -34,7 +44,12 @@ export interface ProjectEntry {
   endDate?: string
   highlights: string[]
   featured?: boolean
-  cover?: { url: string; width?: number | null; height?: number | null; alt?: string | null } | null
+  cover?: {
+    url: string
+    width?: number | null
+    height?: number | null
+    alt?: string | null
+  } | null
 }
 
 export interface TimelineEntry {

@@ -1,39 +1,38 @@
 "use client"
 
-import { useState } from "react"
-import { useForm, Controller } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { toast } from "sonner"
+import { useCallback, useRef, useState } from "react"
+
 import Link from "next/link"
 
-import { dataRequestSchema, REQUEST_TYPE_OPTIONS, type DataRequestFormData } from "@/lib/schemas/data-request"
-import { submitDataRequest } from "@/actions/data-request"
-import { trackEvent } from "@/lib/analytics"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Controller, useForm } from "react-hook-form"
+import { toast } from "sonner"
 
+import { submitDataRequest } from "@/actions/data-request"
+import { TurnstileField } from "@/components/site/turnstile-field"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { trackEvent } from "@/lib/analytics"
+import { type DataRequestFormData, dataRequestSchema, REQUEST_TYPE_OPTIONS } from "@/lib/schemas/data-request"
 import { cn } from "@/lib/utils"
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
-  return (
-    <p className="mt-1 font-mono text-xs text-destructive">{message}</p>
-  )
+  return <p className="mt-1 font-mono text-xs text-destructive">{message}</p>
 }
 
 export function DataRequestFormSection() {
   const [isPending, setIsPending] = useState(false)
   const [formKey, setFormKey] = useState(0)
+  const [turnstileKey, setTurnstileKey] = useState(0)
+  const turnstileToken = useRef("")
+  const setTurnstileToken = useCallback((token: string) => {
+    turnstileToken.current = token
+  }, [])
 
   const {
     register,
@@ -45,53 +44,59 @@ export function DataRequestFormSection() {
     resolver: zodResolver(dataRequestSchema),
   })
 
-  async function onSubmit(data: DataRequestFormData) {
+  async function onSubmit(data: DataRequestFormData, token: string) {
     setIsPending(true)
     try {
-      const result = await submitDataRequest(data)
+      const result = await submitDataRequest(data, token)
       if (result.ok) {
-        trackEvent({ event: 'generate_lead', form_source: 'data_request', request_type: data.requestType })
+        trackEvent({
+          event: "generate_lead",
+          form_source: "data_request",
+          request_type: data.requestType,
+        })
         toast.success("Request submitted. You'll receive a confirmation email shortly.")
         reset()
         setFormKey((k) => k + 1)
       } else {
         toast.error(result.error ?? "Something went wrong. Please try again.")
-        trackEvent({ event: 'form_error', form_source: 'data_request', error_message: result.error ?? 'Unknown error' })
+        trackEvent({
+          event: "form_error",
+          form_source: "data_request",
+          error_message: result.error ?? "Unknown error",
+        })
       }
     } catch {
       toast.error("Network error. Please check your connection and try again.")
-      trackEvent({ event: 'form_error', form_source: 'data_request', error_message: 'Network error' })
+      trackEvent({
+        event: "form_error",
+        form_source: "data_request",
+        error_message: "Network error",
+      })
     } finally {
       setIsPending(false)
+      turnstileToken.current = ""
+      setTurnstileKey((key) => key + 1)
     }
+  }
+
+  function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
+    const token = turnstileToken.current
+    void handleSubmit((data) => onSubmit(data, token))(event)
   }
 
   return (
     <div className="mt-10 border-t border-border pt-10">
-      <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">
-        Submit a Request
-      </p>
-      <h2 className="text-2xl font-semibold tracking-tight mb-2">
-        Data Subject Request Form
-      </h2>
+      <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">Submit a Request</p>
+      <h2 className="text-2xl font-semibold tracking-tight mb-2">Data Subject Request Form</h2>
       <p className="text-muted-foreground text-sm max-w-prose mb-8">
-        Use this form to exercise any of your rights described above. All requests are acknowledged within 30 days as required by GDPR Art. 12.
+        Use this form to exercise any of your rights described above. All requests are acknowledged within 30 days as required by GDPR Art.
+        12.
       </p>
 
-      <form
-        key={formKey}
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
-        className="space-y-5 max-w-xl"
-      >
+      <form key={formKey} onSubmit={handleFormSubmit} noValidate className="space-y-5 max-w-xl">
         {/* Honeypot — hidden from real users, visible to bots */}
         <div className="absolute -left-[9999px] -top-[9999px] overflow-hidden" aria-hidden="true">
-          <input
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            {...register("_honeypot")}
-          />
+          <input type="text" tabIndex={-1} autoComplete="off" {...register("_honeypot")} />
         </div>
 
         {/* Name + Email — side-by-side on sm+ */}
@@ -193,12 +198,10 @@ export function DataRequestFormSection() {
             />
             <Label
               htmlFor="dr-consent"
-              className={cn(
-                "text-sm leading-relaxed cursor-pointer",
-                errors.consent ? "text-destructive" : "text-muted-foreground"
-              )}
+              className={cn("text-sm leading-relaxed cursor-pointer", errors.consent ? "text-destructive" : "text-muted-foreground")}
             >
-              I confirm I am the data subject (or am authorised to act on their behalf), and that the information provided above is accurate.
+              I confirm I am the data subject (or am authorised to act on their behalf), and that the information provided above is
+              accurate.
             </Label>
           </div>
           <FieldError message={errors.consent?.message} />
@@ -207,6 +210,8 @@ export function DataRequestFormSection() {
         <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
           Identity verification may be required before your request is fulfilled. We aim to respond within 30 days (GDPR Art. 12).
         </p>
+
+        <TurnstileField key={turnstileKey} action="data_request" onTokenChange={setTurnstileToken} />
 
         <div className="flex gap-3">
           <Button type="submit" disabled={isPending} size="lg" className="flex-1">
@@ -217,7 +222,11 @@ export function DataRequestFormSection() {
             variant="outline"
             size="lg"
             disabled={isPending}
-            onClick={() => { reset(); setFormKey((k) => k + 1) }}
+            onClick={() => {
+              reset()
+              turnstileToken.current = ""
+              setFormKey((k) => k + 1)
+            }}
           >
             Reset
           </Button>

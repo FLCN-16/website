@@ -1,19 +1,21 @@
 "use client"
 
 import { useState } from "react"
-import { HugeiconsIcon } from "@hugeicons/react"
+
 import {
-  CopyLinkIcon,
-  NewTwitterIcon,
-  LinkedinIcon,
-  CheckmarkCircle01Icon,
   BlueskyIcon,
+  CheckmarkCircle01Icon,
+  CopyLinkIcon,
+  LinkedinIcon,
+  MailIcon,
+  NewTwitterIcon,
   RedditIcon,
   WhatsappIcon,
-  MailIcon,
 } from "@hugeicons/core-free-icons"
-import { cn } from "@/lib/utils"
+import { HugeiconsIcon } from "@hugeicons/react"
+
 import { useSiteIdentity } from "@/components/providers/site-identity-provider"
+import { cn } from "@/lib/utils"
 
 interface PostShareProps {
   title: string
@@ -81,9 +83,7 @@ export function PostShare({ title, slug }: PostShareProps) {
 
   return (
     <div className="mt-12 pt-8 border-t border-border">
-      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-4">
-        Share this article
-      </p>
+      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-4">Share this article</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -92,27 +92,15 @@ export function PostShare({ title, slug }: PostShareProps) {
           className={cn(
             btnBase,
             "hover:bg-foreground hover:text-background hover:border-foreground",
-            copied && "bg-foreground text-background border-foreground"
+            copied && "bg-foreground text-background border-foreground",
           )}
         >
-          <HugeiconsIcon
-            icon={copied ? CheckmarkCircle01Icon : CopyLinkIcon}
-            size={13}
-            strokeWidth={1.5}
-            className="shrink-0"
-          />
+          <HugeiconsIcon icon={copied ? CheckmarkCircle01Icon : CopyLinkIcon} size={13} strokeWidth={1.5} className="shrink-0" />
           <span className="hidden md:inline">{copied ? "Copied!" : "Copy link"}</span>
         </button>
 
         {links(base, encodedTitle).map(({ label, icon, href, hover }) => (
-          <a
-            key={label}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={label}
-            className={cn(btnBase, hover)}
-          >
+          <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={cn(btnBase, hover)}>
             <HugeiconsIcon icon={icon} size={13} strokeWidth={1.5} className="shrink-0" />
             <span className="hidden md:inline">{label}</span>
           </a>

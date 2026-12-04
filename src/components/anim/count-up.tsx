@@ -1,9 +1,11 @@
 "use client"
 import { useCallback, useRef } from "react"
+
 import { useGSAP } from "@gsap/react"
 import { gsap } from "gsap"
-import { useReducedMotion } from "@/lib/reduced-motion"
+
 import { useSectionInView } from "@/hooks/use-section-in-view"
+import { useReducedMotion } from "@/lib/reduced-motion"
 
 interface CountUpProps {
   value: string
@@ -22,10 +24,10 @@ export function CountUp({ value, className, duration = 1.5 }: CountUpProps) {
 
   const setRef = useCallback(
     (node: HTMLSpanElement | null) => {
-      (spanRef as React.MutableRefObject<HTMLSpanElement | null>).current = node
+      ;(spanRef as React.MutableRefObject<HTMLSpanElement | null>).current = node
       inViewRef(node)
     },
-    [inViewRef]
+    [inViewRef],
   )
 
   useGSAP(
@@ -36,7 +38,7 @@ export function CountUp({ value, className, duration = 1.5 }: CountUpProps) {
       const obj = { val: 0 }
       // Zero-out only at animation start: without JS (or before it runs) the
       // real value stays in the markup, so static renders never show zeros
-      spanRef.current.textContent = '0' + suffix
+      spanRef.current.textContent = "0" + suffix
       gsap.to(obj, {
         val: num,
         duration,
@@ -48,14 +50,11 @@ export function CountUp({ value, className, duration = 1.5 }: CountUpProps) {
         },
       })
     },
-    { dependencies: [inView, reduced, value] }
+    { dependencies: [inView, reduced, value] },
   )
 
   return (
-    <span
-      ref={setRef}
-      className={className}
-    >
+    <span ref={setRef} className={className}>
       {value}
     </span>
   )
