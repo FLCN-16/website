@@ -1,3 +1,5 @@
+"use client"
+
 import { CountUp } from "@/components/anim/count-up"
 import { FadeRise } from "@/components/anim/fade-rise"
 import { MaskReveal } from "@/components/anim/mask-reveal"
@@ -35,6 +37,13 @@ interface HeroProps {
 }
 
 export function Hero({ eyebrow, headline, subheadline, status, stats, primaryCta, secondaryCta }: HeroProps) {
+  const lineOccurrences = new Map<string, number>()
+  const headlineLines = headline.split("\n").map((line) => {
+    const occurrence = lineOccurrences.get(line) ?? 0
+    lineOccurrences.set(line, occurrence + 1)
+    return { line, key: JSON.stringify([line, occurrence]) }
+  })
+
   return (
     <section id="hero" className="relative overflow-hidden pt-6 pb-16 md:pt-8 md:pb-20 lg:pb-24">
       {/* Dot grid background */}
@@ -50,7 +59,9 @@ export function Hero({ eyebrow, headline, subheadline, status, stats, primaryCta
       <FadeRise className="relative z-10">
         {/* Top bar — eyebrow + status */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-border">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{eyebrow}</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            {eyebrow}
+          </p>
           {/* Hidden when unavailable — one treatment for one datum */}
           <AvailabilityPill available={status.available} label={status.label} />
         </div>
@@ -58,8 +69,8 @@ export function Hero({ eyebrow, headline, subheadline, status, stats, primaryCta
         {/* Headline — each \n becomes its own animated line */}
         <div className="mt-8 md:mt-10">
           <MaskReveal as="h1" className="text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tighter leading-[1.1] text-balance">
-            {headline.split("\n").map((line) => (
-              <span key={line} className="block overflow-hidden">
+            {headlineLines.map(({ line, key }) => (
+              <span key={key} className="block overflow-hidden">
                 <span className="mask-line block">
                   {parseAccentLine(line).map((seg, segIdx) =>
                     seg.accent ? (
