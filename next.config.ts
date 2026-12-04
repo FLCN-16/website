@@ -11,19 +11,10 @@ const nextConfig: NextConfig = {
         destination: "/writing/chatgpt-dreaming-v3-agent-memory-lessons",
         permanent: true,
       },
-      {
-        source: "/writing/chatgpt-dreaming-v3-agent-memory.md",
-        destination: "/writing/chatgpt-dreaming-v3-agent-memory-lessons.md",
-        permanent: true,
-      },
     ]
   },
   async rewrites() {
-    return {
-      beforeFiles: [{ source: "/writing/:slug.md", destination: "/writing-md/:slug" }],
-      afterFiles: [{ source: "/sitemap.xml", destination: "/sitemap-index.xml" }],
-      fallback: [],
-    }
+    return [{ source: "/sitemap.xml", destination: "/sitemap-index.xml" }]
   },
   async headers() {
     return [
@@ -33,6 +24,15 @@ const nextConfig: NextConfig = {
           {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/writing/:slug",
+        headers: [
+          {
+            key: "Vary",
+            value: "Accept, User-Agent",
           },
         ],
       },

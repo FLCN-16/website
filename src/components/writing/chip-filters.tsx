@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import type { Post } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import type { ReadingTime, SortOption } from "@/lib/writing-archive"
 
@@ -32,6 +33,7 @@ const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
 ]
 
 export interface ChipFiltersProps {
+  posts?: Post[]
   search: string
   allTags: string[]
   selectedTags: string[]
@@ -111,6 +113,7 @@ async function fetchDropdownResults(query: string): Promise<SearchHit[]> {
 }
 
 export function ChipFilters({
+  posts,
   search,
   allTags,
   selectedTags,
@@ -148,12 +151,24 @@ export function ChipFilters({
     return () => clearTimeout(timer)
   }, [search])
 
-  const { data: searchResults = EMPTY_RESULTS, isFetching: isSearchFetching } = useQuery({
+  const localSearchResults = useMemo(() => {
+    if (!posts || !debouncedSearch) return EMPTY_RESULTS
+    const needle = debouncedSearch.toLowerCase()
+    return posts
+      .filter((post) => post.title.toLowerCase().includes(needle) || (post.excerpt ?? "").toLowerCase().includes(needle))
+      .slice(0, 6)
+      .map((post) => ({ id: post.id, slug: post.slug, title: post.title, excerpt: post.excerpt ?? null }))
+  }, [posts, debouncedSearch])
+
+  const { data: queryResults = EMPTY_RESULTS, isFetching: isQueryFetching } = useQuery({
     queryKey: ["writing-search", debouncedSearch],
     queryFn: () => fetchDropdownResults(debouncedSearch),
-    enabled: Boolean(debouncedSearch),
+    enabled: !posts && Boolean(debouncedSearch),
     staleTime: 30_000,
   })
+
+  const searchResults = posts ? localSearchResults : queryResults
+  const isSearchFetching = posts ? false : isQueryFetching
 
   useEffect(() => {
     if (!debouncedSearch) {

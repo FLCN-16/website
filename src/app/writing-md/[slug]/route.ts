@@ -45,6 +45,7 @@ export async function GET(_request: Request, { params }: PostMarkdownRouteContex
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600",
+      Vary: "Accept, User-Agent",
       Link: `<${baseUrl}/writing/${slug}>; rel="canonical"`,
     },
   })

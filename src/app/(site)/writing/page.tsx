@@ -1,77 +1,60 @@
-import { notFound } from "next/navigation"
-
 import { WritingList } from "@/components/sections/writing-list"
 import { JsonLd } from "@/components/structured-data/json-ld"
-import { findWritingPage, getCachedPosts, getCachedSiteSettings, getCachedWritingPage } from "@/lib/data"
+import { getCachedPosts, getCachedSiteSettings } from "@/lib/data"
 import { createMetadata } from "@/lib/metadata"
 import { buildIdentity } from "@/lib/site-identity"
 import { breadcrumbNode, collectionPageNode, graph } from "@/lib/structured-data"
-import { type ArchiveParams, archivePath, hasArchiveFilters, readArchiveParams } from "@/lib/writing-archive"
+import { defaultFilters, filterArchivePosts } from "@/lib/writing-archive"
+
+export const revalidate = false
 
 const description = "Articles and thoughts on frontend engineering, architecture, and building at scale."
-type Props = { searchParams: Promise<ArchiveParams> }
 
-export async function generateMetadata({ searchParams }: Props) {
-  const [params, settings] = await Promise.all([searchParams, getCachedSiteSettings()])
-  const { page, filters } = readArchiveParams(params)
-  if (!page) notFound()
-  const filtered = hasArchiveFilters(filters)
-  return {
-    ...createMetadata({
-      kind: "WRITING",
-      title: page === 1 ? "Writing" : `Writing — Page ${page}`,
-      description,
-      path: archivePath(page, filters),
-      identity: buildIdentity(settings),
-    }),
-    ...(filtered ? { robots: { index: false, follow: true } } : {}),
-  }
+export async function generateMetadata() {
+  const settings = await getCachedSiteSettings()
+  const identity = buildIdentity(settings)
+  return createMetadata({
+    kind: "WRITING",
+    title: "Writing",
+    description,
+    path: "/writing",
+    identity,
+  })
 }
 
-export default async function WritingIndex({ searchParams }: Props) {
-  const { page, filters } = readArchiveParams(await searchParams)
-  if (!page) notFound()
-  const [recent, settings] = await Promise.all([getCachedPosts(), getCachedSiteSettings()])
-  const filtered = hasArchiveFilters(filters)
-  const pinned = recent.filter((post) => post.featured && post.cover)
-  const highlights = pinned.length ? pinned.slice(0, 5) : recent.filter((post) => post.cover).slice(0, 1)
-  const archive = filtered
-    ? await findWritingPage(page, filters)
-    : await getCachedWritingPage(
-        page,
-        highlights.map((post) => post.id),
-      )
-  if (page > 1 && !archive.posts.length) notFound()
+export default async function WritingIndex() {
+  const [posts, settings] = await Promise.all([getCachedPosts(), getCachedSiteSettings()])
   const identity = buildIdentity(settings)
-  const path = archivePath(page, filters)
-  const name = page === 1 ? "Writing" : `Writing — Page ${page}`
-  const featured = !filtered && page === 1 ? highlights : []
-  const rows = archive.posts
-  const tags = [...new Set([...filters.tags, ...recent.flatMap((post) => post.tags ?? [])])].sort()
+  const { featured, rows, totalPages, allTags } = filterArchivePosts(posts, 1, defaultFilters)
 
   return (
     <>
       <JsonLd
         data={graph([
           collectionPageNode(identity, {
-            path,
-            name,
+            path: "/writing",
+            name: "Writing",
             description,
             type: "Blog",
             items: [...featured, ...rows].map((post, i) => ({
               name: post.title,
               url: `${identity.url}/writing/${post.slug}`,
+              description: post.excerpt ?? undefined,
+              imageUrl: post.cover?.url ?? undefined,
               position: i + 1,
             })),
           }),
           breadcrumbNode(
             identity,
-            [{ name: "Home", path: "/" }, { name: "Writing", path: "/writing" }, ...(page > 1 ? [{ name: `Page ${page}` }] : [])],
-            path,
+            [
+              { name: "Home", path: "/" },
+              { name: "Writing", path: "/writing" },
+            ],
+            "/writing",
           ),
         ])}
       />
-      <WritingList posts={rows} featuredPosts={featured} page={page} totalPages={archive.totalPages} filters={filters} allTags={tags} />
+      <WritingList allPosts={posts} initialFeatured={featured} initialRows={rows} initialTotalPages={totalPages} allTags={allTags} />
     </>
   )
 }

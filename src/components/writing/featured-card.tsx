@@ -11,6 +11,7 @@ function formatDate(iso?: string | null) {
     month: "long",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   })
 }
 
@@ -40,6 +41,7 @@ export function FeaturedCard({ post, wide = false, preload = false, className }:
               src={post.cover.url}
               alt={post.cover.alt ?? post.title}
               fill
+              quality={70}
               sizes="(min-width: 1392px) 1056px, (min-width: 1024px) calc(100vw - 336px), (min-width: 768px) calc(100vw - 96px), calc(100vw - 48px)"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               preload={preload}

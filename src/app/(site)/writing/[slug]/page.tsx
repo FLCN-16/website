@@ -45,7 +45,6 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     description: (post.meta?.description || post.excerpt) ?? undefined,
     image: resolveMetaImage(post.meta?.image) ?? resolveMetaImage(post.cover),
     path: `/writing/${slug}`,
-    markdownPath: `/writing/${slug}.md`,
     article: {
       publishedTime: post.publishedAt ?? undefined,
       modifiedTime: post.updatedAt,

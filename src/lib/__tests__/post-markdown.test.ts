@@ -224,7 +224,7 @@ describe("buildPostMarkdown", () => {
     const md = buildPostMarkdown({ post, identity: TEST_IDENTITY })
     expect(md).toContain('title: "Why Companies: \\"Move\\" to Post-Quantum"')
     expect(md).toContain('url: "https://www.thefalcon.dev/writing/why-companies-are-moving-to-post-quantum-encryption"')
-    expect(md).toContain('markdown_url: "https://www.thefalcon.dev/writing/why-companies-are-moving-to-post-quantum-encryption.md"')
+    expect(md).not.toContain("markdown_url:")
     expect(md).toContain('cover: "https://www.thefalcon.dev/media/pqc.png"')
     expect(md).toContain("reading_time_minutes: 6")
     expect(md).toContain('tags:\n  - "Security"\n  - "Cryptography"')
@@ -274,6 +274,7 @@ describe("GET /writing-md/[slug]", () => {
     expect(response.status).toBe(200)
     expect(response.headers.get("content-type")).toBe("text/markdown; charset=utf-8")
     expect(response.headers.get("cache-control")).toBe("public, s-maxage=900, stale-while-revalidate=3600")
+    expect(response.headers.get("vary")).toBe("Accept, User-Agent")
     expect(response.headers.get("link")).toBe(
       '<https://www.thefalcon.dev/writing/why-companies-are-moving-to-post-quantum-encryption>; rel="canonical"',
     )

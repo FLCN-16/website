@@ -63,7 +63,6 @@ export function createMetadata({
   description,
   image,
   path,
-  markdownPath,
   absolute = false,
   kind,
   type,
@@ -74,7 +73,6 @@ export function createMetadata({
   description?: string
   image?: string | MetaImage
   path?: string
-  markdownPath?: string
   absolute?: boolean
   kind?: string
   type?: "article" | "website"
@@ -107,10 +105,7 @@ export function createMetadata({
     ...(article?.tags?.length ? { keywords: article.tags } : {}),
     alternates: {
       ...(path ? { canonical: `${identity.url}${path}` } : {}),
-      types: {
-        "application/rss+xml": `${identity.url}/feed.xml`,
-        ...(markdownPath ? { "text/markdown": `${identity.url.replace(/\/+$/, "")}${markdownPath}` } : {}),
-      },
+      types: { "application/rss+xml": `${identity.url}/feed.xml` },
     },
     openGraph: {
       ...(article

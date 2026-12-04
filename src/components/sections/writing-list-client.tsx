@@ -1,62 +1,291 @@
 "use client"
 
-import { useEffect, useOptimistic, useRef, useState, useTransition } from "react"
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from "react"
 
-import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 
 import { ChipFilters } from "@/components/writing/chip-filters"
+import { FeaturedSwiper } from "@/components/writing/featured-swiper"
+import { PostRow } from "@/components/writing/post-row"
 import { trackEvent } from "@/lib/analytics"
-import { archivePath, defaultFilters, type WritingFilters } from "@/lib/writing-archive"
+import type { Post } from "@/lib/types"
+import {
+  archivePath,
+  defaultFilters,
+  filterArchivePosts,
+  hasArchiveFilters,
+  readArchiveParamsFromSearchParams,
+  type WritingFilters,
+} from "@/lib/writing-archive"
 
-export function WritingListClient({ filters, allTags }: { filters: WritingFilters; allTags: string[] }) {
-  const router = useRouter()
-  const [, startTransition] = useTransition()
-  const [active, setActive] = useOptimistic(filters)
-  const [typedSearch, setTypedSearch] = useState<string | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
+interface WritingListClientProps {
+  allPosts: Post[]
+  initialFeatured: Post[]
+  initialRows: Post[]
+  initialTotalPages: number
+  allTags: string[]
+}
 
-  function navigate(next: WritingFilters) {
-    clearTimeout(timer.current)
-    startTransition(() => {
-      setTypedSearch(null)
-      setActive(next)
-      router.replace(archivePath(1, next), { scroll: false })
-    })
-  }
+interface ArchiveState {
+  page: number
+  filters: WritingFilters
+}
 
-  const search = typedSearch ?? active.search
-  const current = { ...active, search }
+interface WritingArchiveViewProps {
+  allPosts: Post[]
+  page: number
+  filters: WritingFilters
+  search: string
+  featured: Post[]
+  rows: Post[]
+  totalPages: number
+  allTags: string[]
+  onSearchChange: (value: string) => void
+  onTagToggle: (tag: string) => void
+  onReadingTimeSelect: (readingTime: WritingFilters["readingTime"]) => void
+  onSortChange: (sort: WritingFilters["sort"]) => void
+  onClearAll: () => void
+  onPageLinkClick: (e: React.MouseEvent<HTMLAnchorElement>, targetPage: number) => void
+}
+
+const noop = () => {}
+
+function WritingArchiveView({
+  allPosts,
+  page,
+  filters,
+  search,
+  featured,
+  rows,
+  totalPages,
+  allTags,
+  onSearchChange,
+  onTagToggle,
+  onReadingTimeSelect,
+  onSortChange,
+  onClearAll,
+  onPageLinkClick,
+}: WritingArchiveViewProps) {
+  const chronological = !hasArchiveFilters(filters)
 
   return (
-    <ChipFilters
+    <section className="pt-10 pb-20 md:pt-14 md:pb-28">
+      <div className="pb-12 border-b border-border">
+        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-4">Writing</p>
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight">
+            {page === 1 ? "Articles & Thoughts." : `Articles & Thoughts. Page ${page}.`}
+          </h1>
+          <p className="text-muted-foreground max-w-sm leading-relaxed text-sm md:text-base md:text-right">
+            Essays on frontend engineering, system design, and the craft of building software that lasts.
+          </p>
+        </div>
+      </div>
+      <ChipFilters
+        posts={allPosts}
+        search={search}
+        allTags={allTags}
+        selectedTags={filters.tags}
+        selectedReadingTime={filters.readingTime}
+        sort={filters.sort}
+        activeFilterCount={filters.tags.length + Number(!!filters.readingTime) + Number(!!search)}
+        onSearchChange={onSearchChange}
+        onTagToggle={onTagToggle}
+        onReadingTimeSelect={onReadingTimeSelect}
+        onSortChange={onSortChange}
+        onClearAll={onClearAll}
+      />
+      {featured.length > 0 && (
+        <div className="mt-10">
+          <FeaturedSwiper posts={featured} />
+        </div>
+      )}
+      {rows.length > 0 && (
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+          {featured.length > 0 && (
+            <h2 className="col-span-full font-mono text-xs uppercase tracking-widest text-muted-foreground">All articles</h2>
+          )}
+          {rows.map((post, index) => {
+            const year = post.publishedAt?.slice(0, 4) || "Undated"
+            const previousYear = rows[index - 1]?.publishedAt?.slice(0, 4) || "Undated"
+            const showYear = chronological && index > 0 && year !== previousYear
+            return (
+              <Fragment key={post.id}>
+                {showYear && <h2 className="col-span-full font-mono text-sm text-muted-foreground">{year}</h2>}
+                <PostRow post={post} />
+              </Fragment>
+            )
+          })}
+        </div>
+      )}
+      {!rows.length && !featured.length && (
+        <div className="py-8 flex flex-wrap items-center gap-4">
+          <p className="text-sm text-muted-foreground">No articles found.</p>
+          {(page > 1 || hasArchiveFilters(filters)) && (
+            <button
+              type="button"
+              onClick={onClearAll}
+              className="font-mono text-xs underline underline-offset-4 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Reset view
+            </button>
+          )}
+        </div>
+      )}
+      {totalPages > 1 && (
+        <nav aria-label="Article archive pages" className="mt-10 flex flex-wrap items-center gap-6 border-t border-border pt-5 text-sm">
+          {page > 1 && (
+            <Link rel="prev" href={archivePath(page - 1, filters)} onClick={(e) => onPageLinkClick(e, page - 1)}>
+              ← Previous page
+            </Link>
+          )}
+          <span className="text-muted-foreground">
+            Page {page} of {totalPages}
+          </span>
+          {page < totalPages && (
+            <Link rel="next" href={archivePath(page + 1, filters)} onClick={(e) => onPageLinkClick(e, page + 1)}>
+              Next page →
+            </Link>
+          )}
+        </nav>
+      )}
+    </section>
+  )
+}
+
+function WritingListInteractive({
+  allPosts,
+  initialFeatured,
+  initialRows,
+  initialTotalPages,
+  allTags: initialTags,
+}: WritingListClientProps) {
+  const searchParams = useSearchParams()
+  const searchParamsKey = searchParams.toString()
+
+  const urlState = useMemo<ArchiveState>(() => {
+    const { page, filters } = readArchiveParamsFromSearchParams(new URLSearchParams(searchParamsKey))
+    return { page: page ?? 1, filters }
+  }, [searchParamsKey])
+
+  const [syncedUrlKey, setSyncedUrlKey] = useState(searchParamsKey)
+  const [localState, setLocalState] = useState<ArchiveState | null>(null)
+  if (syncedUrlKey !== searchParamsKey) {
+    setSyncedUrlKey(searchParamsKey)
+    setLocalState(null)
+  }
+
+  const archiveState = localState ?? urlState
+  const [typedSearch, setTypedSearch] = useState<string | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  function navigate(nextPage: number, nextFilters: WritingFilters, historyMode: "replace" | "push" = "replace") {
+    clearTimeout(timer.current)
+    setTypedSearch(null)
+    setLocalState({ page: nextPage, filters: nextFilters })
+
+    const nextUrl = archivePath(nextPage, nextFilters)
+    if (typeof window !== "undefined") {
+      if (historyMode === "push") {
+        window.history.pushState(null, "", nextUrl)
+      } else {
+        window.history.replaceState(null, "", nextUrl)
+      }
+    }
+  }
+
+  const { page, filters } = archiveState
+  const isDefaultView = page === 1 && !hasArchiveFilters(filters)
+
+  const computed = useMemo(() => {
+    if (isDefaultView) {
+      return {
+        featured: initialFeatured,
+        rows: initialRows,
+        totalPages: initialTotalPages,
+        allTags: initialTags,
+      }
+    }
+    return filterArchivePosts(allPosts, page, filters)
+  }, [isDefaultView, initialFeatured, initialRows, initialTotalPages, initialTags, allPosts, page, filters])
+
+  const search = typedSearch ?? filters.search
+  const currentFilters = { ...filters, search }
+
+  function handlePageLinkClick(e: React.MouseEvent<HTMLAnchorElement>, targetPage: number) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    navigate(targetPage, filters, "push")
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" })
+    }
+  }
+
+  return (
+    <WritingArchiveView
+      allPosts={allPosts}
+      page={page}
+      filters={filters}
       search={search}
-      allTags={allTags}
-      selectedTags={active.tags}
-      selectedReadingTime={active.readingTime}
-      sort={active.sort}
-      activeFilterCount={active.tags.length + Number(!!active.readingTime) + Number(!!search)}
+      featured={computed.featured}
+      rows={computed.rows}
+      totalPages={computed.totalPages}
+      allTags={computed.allTags}
       onSearchChange={(value) => {
         setTypedSearch(value)
         clearTimeout(timer.current)
         timer.current = setTimeout(() => {
           if (value.trim()) trackEvent({ event: "search", search_term: value.trim() })
-          navigate({ ...active, search: value.trim() })
+          navigate(1, { ...filters, search: value.trim() })
         }, 300)
       }}
       onTagToggle={(tag) => {
         trackEvent({ event: "filter_apply", filter_type: "tag", filter_value: tag })
-        navigate({ ...current, tags: active.tags.includes(tag) ? active.tags.filter((t) => t !== tag) : [...active.tags, tag] })
+        navigate(1, {
+          ...currentFilters,
+          tags: filters.tags.includes(tag) ? filters.tags.filter((t) => t !== tag) : [...filters.tags, tag],
+        })
       }}
       onReadingTimeSelect={(readingTime) => {
         trackEvent({ event: "filter_apply", filter_type: "reading_time", filter_value: readingTime ?? "none" })
-        navigate({ ...current, readingTime })
+        navigate(1, { ...currentFilters, readingTime })
       }}
       onSortChange={(sort) => {
         trackEvent({ event: "filter_apply", filter_type: "sort", filter_value: sort })
-        navigate({ ...current, sort })
+        navigate(1, { ...currentFilters, sort })
       }}
-      onClearAll={() => navigate(defaultFilters)}
+      onClearAll={() => navigate(1, defaultFilters)}
+      onPageLinkClick={handlePageLinkClick}
     />
+  )
+}
+
+export function WritingListClient(props: WritingListClientProps) {
+  return (
+    <Suspense
+      fallback={
+        <WritingArchiveView
+          allPosts={props.allPosts}
+          page={1}
+          filters={defaultFilters}
+          search=""
+          featured={props.initialFeatured}
+          rows={props.initialRows}
+          totalPages={props.initialTotalPages}
+          allTags={props.allTags}
+          onSearchChange={noop}
+          onTagToggle={noop}
+          onReadingTimeSelect={noop}
+          onSortChange={noop}
+          onClearAll={noop}
+          onPageLinkClick={noop}
+        />
+      }
+    >
+      <WritingListInteractive {...props} />
+    </Suspense>
   )
 }

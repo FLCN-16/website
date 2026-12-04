@@ -6,7 +6,6 @@ import { CACHE_TAGS } from "./cache-tags"
 import { getPayloadClient } from "./payload"
 import { mapPayloadPost } from "./posts"
 import type { CertificationEntry, EducationEntry, Post, ProjectEntry, TimelineEntry, WorkEntry } from "./types"
-import { archiveQuery, ARTICLES_PER_PAGE, defaultFilters, type WritingFilters } from "./writing-archive"
 
 // ─── Posts ────────────────────────────────────────────────────────────────────
 
@@ -55,7 +54,8 @@ const _getCachedPosts = unstable_cache(
       collection: "posts",
       where: { status: { equals: "published" } },
       sort: "-publishedAt",
-      limit: 50,
+      limit: 0,
+      pagination: false,
       depth: 1,
       select: postCardFields,
     })
@@ -69,25 +69,26 @@ export async function getCachedPosts(): Promise<Post[]> {
   return _getCachedPosts()
 }
 
-export async function findWritingPage(page: number, filters: WritingFilters, excluded: string[] = []) {
-  const payload = await getPayloadClient()
-  const result = await payload.find({
-    collection: "posts",
-    ...archiveQuery(filters, excluded),
-    page,
-    limit: ARTICLES_PER_PAGE,
-    depth: 1,
-    select: postCardFields,
-  })
-  return { posts: result.docs.map(mapPayloadPost), totalPages: result.totalPages }
-}
-
-// Cache chronological archive pages. Free-text searches are request-specific.
-export const getCachedWritingPage = unstable_cache(
-  (page: number, featuredIds: string[]) => findWritingPage(page, defaultFilters, featuredIds),
-  ["writing-archive"],
+const _getCachedFeaturedPost = unstable_cache(
+  async (): Promise<Post | null> => {
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: "posts",
+      where: { and: [{ status: { equals: "published" } }, { featured: { equals: true } }] },
+      sort: "-publishedAt",
+      limit: 1,
+      depth: 1,
+      select: postCardFields,
+    })
+    return result.docs[0] ? mapPayloadPost(result.docs[0] as unknown as RawPostDoc) : null
+  },
+  ["featured-post"],
   { tags: [CACHE_TAGS.posts], revalidate: false },
 )
+
+export async function getCachedFeaturedPost(): Promise<Post | null> {
+  return _getCachedFeaturedPost()
+}
 
 const _getCachedPost = unstable_cache(
   async (slug: string): Promise<RawPostDoc | null> => {

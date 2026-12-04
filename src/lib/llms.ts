@@ -72,7 +72,7 @@ export function buildLlmsTxt({ identity, workEntries, posts, projects, disciplin
     lines.push(
       "",
       "## Writing",
-      ...posts.map((post) => formatLinkItem(toSingleLine(post.title) || post.slug, `${baseUrl}/writing/${post.slug}.md`, post.excerpt)),
+      ...posts.map((post) => formatLinkItem(toSingleLine(post.title) || post.slug, `${baseUrl}/writing/${post.slug}`, post.excerpt)),
     )
   }
 
