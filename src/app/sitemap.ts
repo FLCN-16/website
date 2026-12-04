@@ -51,7 +51,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       const posts = await getSitemapPosts()
       return posts.map((p) => ({
         url: `${identity.url}/writing/${p.slug}`,
-        lastModified: p.publishedAt ?? p.updatedAt,
+        lastModified: p.updatedAt || p.publishedAt || undefined,
         changeFrequency: "monthly" as const,
         priority: 0.6,
       }))

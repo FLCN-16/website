@@ -91,3 +91,7 @@ describe("buildIdentity", () => {
     expect(identity.addressCountry).toBe("")
   })
 })
+
+it("normalizes a CMS site URL before canonical paths are appended", () => {
+  expect(buildIdentity({ identity: { siteUrl: " https://portfolio.example/ " } }).url).toBe("https://portfolio.example")
+})

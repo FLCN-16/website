@@ -101,7 +101,7 @@ describe("buildLlmsTxt", () => {
       "> Technical Lead — Full Stack based in Jalandhar, Punjab, India. Full-Stack Technical Lead. Shipping web and AI systems.",
     )
     expect(output).toContain("- [Study.IQ](https://www.thefalcon.dev/work/study-iq): Migrated checkout flows to Next.js.")
-    expect(output).toContain("- [MCP Spec](https://www.thefalcon.dev/writing/mcp-spec): Stateless MCP lessons.")
+    expect(output).toContain("- [MCP Spec](https://www.thefalcon.dev/writing/mcp-spec.md): Stateless MCP lessons.")
 
     // Every H2 section list item includes a Markdown link
     expect(output).toContain("- [Internal Tool](https://www.thefalcon.dev/projects): Project without external URL.")

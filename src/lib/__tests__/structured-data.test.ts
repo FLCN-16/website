@@ -358,7 +358,7 @@ describe("blogPostingNode", () => {
     slug: "hello-world",
     excerpt: "An intro post.",
     meta: { description: "Meta desc" },
-    cover: { url: "https://img.example.com/cover.jpg" },
+    imageUrl: "https://img.example.com/cover.jpg",
     tags: ["react", "typescript"],
     publishedAt: "2024-01-01T00:00:00.000Z",
     updatedAt: "2024-06-01T00:00:00.000Z",
@@ -371,7 +371,7 @@ describe("blogPostingNode", () => {
 
   it("author points to /#person", () => {
     const node = blogPostingNode(base, post) as Record<string, unknown>
-    expect((node.author as Record<string, unknown>)["@id"]).toBe("https://janesmith.dev/#person")
+    expect(node.author).toEqual(personRef(base))
   })
 
   it("publisher points to /#organization", () => {
@@ -389,7 +389,7 @@ describe("blogPostingNode", () => {
     expect((node.mainEntityOfPage as Record<string, unknown>)["@id"]).toBe("https://janesmith.dev/writing/hello-world#webpage")
   })
 
-  it("includes image from cover.url", () => {
+  it("includes the representative article image", () => {
     const node = blogPostingNode(base, post) as Record<string, unknown>
     expect(node.image).toBe("https://img.example.com/cover.jpg")
   })

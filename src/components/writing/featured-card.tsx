@@ -16,11 +16,12 @@ function formatDate(iso?: string | null) {
 
 interface FeaturedCardProps {
   post: Post
+  preload?: boolean
   wide?: boolean
   className?: string
 }
 
-export function FeaturedCard({ post, wide = false, className }: FeaturedCardProps) {
+export function FeaturedCard({ post, wide = false, preload = false, className }: FeaturedCardProps) {
   return (
     <Link
       href={`/writing/${post.slug}`}
@@ -39,9 +40,9 @@ export function FeaturedCard({ post, wide = false, className }: FeaturedCardProp
               src={post.cover.url}
               alt={post.cover.alt ?? post.title}
               fill
-              sizes="100vw"
+              sizes="(min-width: 1392px) 1056px, (min-width: 1024px) calc(100vw - 336px), (min-width: 768px) calc(100vw - 96px), calc(100vw - 48px)"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-              priority
+              preload={preload}
             />
             {/* Gradient overlay — md and up only */}
             <div className="absolute inset-0 hidden md:block bg-gradient-to-t from-black/90 via-black/45 to-transparent" />

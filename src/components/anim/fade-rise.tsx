@@ -37,7 +37,7 @@ export function FadeRise({ children, className, delay = 0, duration = 0.6, y = 2
   )
 
   return (
-    <div ref={setRef} className={className} style={!reduced && !inView ? { opacity: 0 } : undefined}>
+    <div ref={setRef} className={className}>
       {children}
     </div>
   )

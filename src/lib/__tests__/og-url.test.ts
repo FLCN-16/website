@@ -93,6 +93,20 @@ describe("createMetadata — image fallback", () => {
       alt: "Cover art",
     })
   })
+
+  it("includes text/markdown alternate alongside rss when markdownPath is passed", () => {
+    const meta = createMetadata({
+      title: "Post-Quantum Encryption",
+      path: "/writing/why-companies-are-moving-to-post-quantum-encryption",
+      markdownPath: "/writing/why-companies-are-moving-to-post-quantum-encryption.md",
+      identity: TEST_IDENTITY,
+    })
+    expect(meta.alternates?.canonical).toBe("https://test.example.com/writing/why-companies-are-moving-to-post-quantum-encryption")
+    expect(meta.alternates?.types).toEqual({
+      "application/rss+xml": "https://test.example.com/feed.xml",
+      "text/markdown": "https://test.example.com/writing/why-companies-are-moving-to-post-quantum-encryption.md",
+    })
+  })
 })
 
 describe("resolveMetaImage", () => {

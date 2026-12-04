@@ -30,7 +30,7 @@ export function ClientOverlays({ form }: { form: Form | null }) {
   const showTalentDialog = form && !isWritingDetailRoute(pathname)
   return (
     <>
-      <SplashScreen />
+      {pathname === "/" && <SplashScreen />}
       {showTalentDialog && <TalentInquiryDialog form={form} />}
     </>
   )

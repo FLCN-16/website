@@ -8,7 +8,6 @@ import type { Form } from "@payloadcms/plugin-form-builder/types"
 import NextTopLoader from "nextjs-toploader"
 import { getPayload } from "payload"
 
-import { QueryProvider } from "@/components/providers/query-provider"
 import { SiteIdentityProvider } from "@/components/providers/site-identity-provider"
 import { ThemeProvider } from "@/components/providers/theme-provider"
 import { ClientOverlays } from "@/components/site/client-overlays"
@@ -188,9 +187,7 @@ function gtag(){dataLayer.push(arguments);}
         <SiteIdentityProvider identity={identity}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <ClientOverlays form={talentForm} />
-            <QueryProvider>
-              <SiteFrame>{children}</SiteFrame>
-            </QueryProvider>
+            <SiteFrame>{children}</SiteFrame>
             <Toaster position="bottom-right" />
             <CookieConsent />
           </ThemeProvider>

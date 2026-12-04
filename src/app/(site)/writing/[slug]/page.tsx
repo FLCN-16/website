@@ -43,8 +43,9 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     kind: "WRITING",
     title: post.meta?.title || post.title,
     description: (post.meta?.description || post.excerpt) ?? undefined,
-    image: resolveMetaImage(post.meta?.image),
+    image: resolveMetaImage(post.meta?.image) ?? resolveMetaImage(post.cover),
     path: `/writing/${slug}`,
+    markdownPath: `/writing/${slug}.md`,
     article: {
       publishedTime: post.publishedAt ?? undefined,
       modifiedTime: post.updatedAt,
@@ -68,7 +69,7 @@ export default async function PostPage({ params }: PostPageProps) {
 
   const coverResolved = resolvePostCover(post.cover)
 
-  const imageUrl = coverResolved?.url ?? undefined
+  const imageUrl = coverResolved?.url || resolveMetaImage(post.meta?.image)?.url
 
   const crumbId = `${identity.url}/writing/${slug}#breadcrumb`
 
@@ -81,8 +82,8 @@ export default async function PostPage({ params }: PostPageProps) {
             slug,
             excerpt: post.excerpt,
             meta: post.meta,
-            cover: coverResolved ? { url: coverResolved.url } : null,
-            tags: tags,
+            imageUrl,
+            tags,
             publishedAt: post.publishedAt ?? undefined,
             updatedAt: post.updatedAt,
           }),

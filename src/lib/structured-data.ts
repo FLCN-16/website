@@ -216,7 +216,7 @@ export interface BlogPostInput {
   slug: string
   excerpt?: string | null
   meta?: { title?: string | null; description?: string | null } | null
-  cover?: { url?: string | null } | null
+  imageUrl?: string
   tags?: string[] | null
   publishedAt?: string | null
   updatedAt?: string
@@ -234,7 +234,7 @@ export function blogPostingNode(identity: SiteIdentity, post: BlogPostInput): ob
     headline: post.title,
     ...(description ? { description } : {}),
     url: postUrl,
-    author: { "@id": `${identity.url}/#person` },
+    author: personRef(identity),
     publisher: { "@id": `${identity.url}/#organization` },
     isPartOf: { "@id": `${identity.url}/#website` },
     mainEntityOfPage: { "@id": `${postUrl}#webpage` },
@@ -242,7 +242,7 @@ export function blogPostingNode(identity: SiteIdentity, post: BlogPostInput): ob
     ...(tags.length > 0 ? { keywords: tags.join(", ") } : {}),
     ...(post.publishedAt ? { datePublished: post.publishedAt } : {}),
     ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
-    ...(post.cover?.url ? { image: post.cover.url } : {}),
+    ...(post.imageUrl ? { image: new URL(post.imageUrl, identity.url).href } : {}),
   }
 }
 

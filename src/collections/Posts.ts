@@ -153,10 +153,13 @@ export const Posts: CollectionConfig = {
       },
     ],
     afterChange: [
-      ({ doc }) => {
+      ({ doc, previousDoc }) => {
         try {
           revalidateTag(CACHE_TAGS.posts, "max")
           if (doc.slug) revalidateTag(CACHE_TAGS.post(String(doc.slug)), "max")
+          if (previousDoc?.slug && previousDoc.slug !== doc.slug) {
+            revalidateTag(CACHE_TAGS.post(String(previousDoc.slug)), "max")
+          }
         } catch {
           // not in Next.js request context
         }

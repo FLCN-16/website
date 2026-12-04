@@ -19,7 +19,7 @@ export async function GET() {
   ])
   const identity = buildIdentity(settings)
 
-  const writingLastmod = maxDate(posts.map((p) => p.publishedAt ?? p.updatedAt))
+  const writingLastmod = maxDate(posts.map((p) => p.updatedAt || p.publishedAt))
   const workLastmod = maxDate(work.map((w) => w.updatedAt))
   const pagesLastmod = maxDate(pages.map((p) => p.lastUpdated ?? p.updatedAt))
 
