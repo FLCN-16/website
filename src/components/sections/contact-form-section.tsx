@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useRef, useState } from "react"
 
 import Link from "next/link"
 
@@ -11,6 +11,7 @@ import { toast } from "sonner"
 import { submitContact } from "@/actions/contact"
 import { FadeRise } from "@/components/anim/fade-rise"
 import { useSiteIdentity } from "@/components/providers/site-identity-provider"
+import { TurnstileField } from "@/components/site/turnstile-field"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -29,6 +30,11 @@ export function ContactFormSection() {
   const identity = useSiteIdentity()
   const [isPending, setIsPending] = useState(false)
   const [formKey, setFormKey] = useState(0)
+  const [turnstileKey, setTurnstileKey] = useState(0)
+  const turnstileToken = useRef("")
+  const setTurnstileToken = useCallback((token: string) => {
+    turnstileToken.current = token
+  }, [])
 
   const NODE_STATS = [
     { label: "LOCATION", value: identity.location },
@@ -59,10 +65,10 @@ export function ContactFormSection() {
   const tokenCount = Math.round(messageValue.length / 4)
   const ctxPct = tokenCount > 0 ? ((tokenCount / TOKEN_MAX) * 100).toFixed(1) : "0.0"
 
-  async function onSubmit(data: ContactFormData) {
+  async function onSubmit(data: ContactFormData, token: string) {
     setIsPending(true)
     try {
-      const result = await submitContact(data)
+      const result = await submitContact(data, token)
       if (result.ok) {
         trackEvent({
           event: "generate_lead",
@@ -90,7 +96,14 @@ export function ContactFormSection() {
       })
     } finally {
       setIsPending(false)
+      turnstileToken.current = ""
+      setTurnstileKey((key) => key + 1)
     }
+  }
+
+  function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
+    const token = turnstileToken.current
+    void handleSubmit((data) => onSubmit(data, token))(event)
   }
 
   return (
@@ -145,7 +158,7 @@ export function ContactFormSection() {
           </aside>
 
           {/* Form */}
-          <form key={formKey} onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5 order-first lg:order-last">
+          <form key={formKey} onSubmit={handleFormSubmit} noValidate className="space-y-5 order-first lg:order-last">
             {/* Honeypot — hidden from real users, visible to bots */}
             <div className="absolute -left-[9999px] -top-[9999px] overflow-hidden" aria-hidden="true">
               <input type="text" tabIndex={-1} autoComplete="off" {...register("_honeypot")} />
@@ -246,6 +259,8 @@ export function ContactFormSection() {
               </div>
             </div>
 
+            <TurnstileField key={turnstileKey} action="contact" onTokenChange={setTurnstileToken} />
+
             <div className="flex gap-3">
               <Button type="submit" disabled={isPending} size="lg" className="flex-1">
                 {isPending ? "Sending…" : "Send Message"}
@@ -257,6 +272,7 @@ export function ContactFormSection() {
                 disabled={isPending}
                 onClick={() => {
                   reset()
+                  turnstileToken.current = ""
                   setFormKey((k) => k + 1)
                 }}
               >

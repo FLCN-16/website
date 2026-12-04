@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useRef, useState } from "react"
 
 import Link from "next/link"
 
@@ -9,6 +9,7 @@ import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 
 import { submitDataRequest } from "@/actions/data-request"
+import { TurnstileField } from "@/components/site/turnstile-field"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -27,6 +28,11 @@ function FieldError({ message }: { message?: string }) {
 export function DataRequestFormSection() {
   const [isPending, setIsPending] = useState(false)
   const [formKey, setFormKey] = useState(0)
+  const [turnstileKey, setTurnstileKey] = useState(0)
+  const turnstileToken = useRef("")
+  const setTurnstileToken = useCallback((token: string) => {
+    turnstileToken.current = token
+  }, [])
 
   const {
     register,
@@ -38,10 +44,10 @@ export function DataRequestFormSection() {
     resolver: zodResolver(dataRequestSchema),
   })
 
-  async function onSubmit(data: DataRequestFormData) {
+  async function onSubmit(data: DataRequestFormData, token: string) {
     setIsPending(true)
     try {
-      const result = await submitDataRequest(data)
+      const result = await submitDataRequest(data, token)
       if (result.ok) {
         trackEvent({
           event: "generate_lead",
@@ -68,7 +74,14 @@ export function DataRequestFormSection() {
       })
     } finally {
       setIsPending(false)
+      turnstileToken.current = ""
+      setTurnstileKey((key) => key + 1)
     }
+  }
+
+  function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
+    const token = turnstileToken.current
+    void handleSubmit((data) => onSubmit(data, token))(event)
   }
 
   return (
@@ -80,7 +93,7 @@ export function DataRequestFormSection() {
         12.
       </p>
 
-      <form key={formKey} onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5 max-w-xl">
+      <form key={formKey} onSubmit={handleFormSubmit} noValidate className="space-y-5 max-w-xl">
         {/* Honeypot — hidden from real users, visible to bots */}
         <div className="absolute -left-[9999px] -top-[9999px] overflow-hidden" aria-hidden="true">
           <input type="text" tabIndex={-1} autoComplete="off" {...register("_honeypot")} />
@@ -198,6 +211,8 @@ export function DataRequestFormSection() {
           Identity verification may be required before your request is fulfilled. We aim to respond within 30 days (GDPR Art. 12).
         </p>
 
+        <TurnstileField key={turnstileKey} action="data_request" onTokenChange={setTurnstileToken} />
+
         <div className="flex gap-3">
           <Button type="submit" disabled={isPending} size="lg" className="flex-1">
             {isPending ? "Submitting…" : "Submit Request"}
@@ -209,6 +224,7 @@ export function DataRequestFormSection() {
             disabled={isPending}
             onClick={() => {
               reset()
+              turnstileToken.current = ""
               setFormKey((k) => k + 1)
             }}
           >

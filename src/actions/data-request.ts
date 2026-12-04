@@ -11,15 +11,20 @@ import { DataRequestNotification } from "@/emails/data-request-notification"
 import { getCachedSiteSettings } from "@/lib/data"
 import { dataRequestSchema, REQUEST_TYPE_OPTIONS } from "@/lib/schemas/data-request"
 import { buildIdentity } from "@/lib/site-identity"
+import { verifyTurnstileToken } from "@/lib/turnstile"
 
 export type DataRequestResult = { ok: boolean; error?: string }
 
 // react-doctor-disable-next-line server-auth-actions -- Public data-rights request form; Zod validation and honeypot are intentional.
-export async function submitDataRequest(data: unknown): Promise<DataRequestResult> {
+export async function submitDataRequest(data: unknown, turnstileToken: unknown): Promise<DataRequestResult> {
   const parsed = dataRequestSchema.safeParse(data)
 
   if (!parsed.success) {
     return { ok: false, error: "Invalid form data. Please check your inputs." }
+  }
+
+  if (!(await verifyTurnstileToken(turnstileToken, "data_request"))) {
+    return { ok: false, error: "Security verification failed. Please complete the challenge and try again." }
   }
 
   const { name, email, requestType, details, _honeypot } = parsed.data

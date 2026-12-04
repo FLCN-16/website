@@ -11,15 +11,20 @@ import { ContactNotification } from "@/emails/contact-notification"
 import { getCachedSiteSettings } from "@/lib/data"
 import { contactSchema } from "@/lib/schemas/contact"
 import { buildIdentity } from "@/lib/site-identity"
+import { verifyTurnstileToken } from "@/lib/turnstile"
 
 export type ContactResult = { ok: boolean; error?: string }
 
 // react-doctor-disable-next-line server-auth-actions -- Public contact form; validated input and honeypot are intentional.
-export async function submitContact(data: unknown): Promise<ContactResult> {
+export async function submitContact(data: unknown, turnstileToken: unknown): Promise<ContactResult> {
   const parsed = contactSchema.safeParse(data)
 
   if (!parsed.success) {
     return { ok: false, error: "Invalid form data. Please check your inputs." }
+  }
+
+  if (!(await verifyTurnstileToken(turnstileToken, "contact"))) {
+    return { ok: false, error: "Security verification failed. Please complete the challenge and try again." }
   }
 
   const { name, email, inquiry, message, _honeypot } = parsed.data

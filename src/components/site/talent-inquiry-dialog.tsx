@@ -8,6 +8,7 @@ import type { Form, FormFieldBlock } from "@payloadcms/plugin-form-builder/types
 import { toast } from "sonner"
 
 import { submitTalentInquiry } from "@/actions/talent-inquiry"
+import { TurnstileField } from "@/components/site/turnstile-field"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -29,6 +30,7 @@ export function TalentInquiryDialog({ form }: Props) {
   const [isPending, setIsPending] = useState(false)
   const [fileName, setFileName] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [turnstileKey, setTurnstileKey] = useState(0)
   const fileRef = useRef<HTMLInputElement>(null)
   const submittedRef = useRef(false)
 
@@ -84,6 +86,7 @@ export function TalentInquiryDialog({ form }: Props) {
       })
     } finally {
       setIsPending(false)
+      setTurnstileKey((key) => key + 1)
     }
   }
 
@@ -187,6 +190,8 @@ export function TalentInquiryDialog({ form }: Props) {
               </span>
             </button>
           </div>
+
+          <TurnstileField key={turnstileKey} action="talent_inquiry" />
 
           {error && <p className="text-xs text-destructive font-mono">{error}</p>}
 

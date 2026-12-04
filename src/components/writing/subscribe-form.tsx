@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useEffectEvent, useState, useTransition } from "react"
+import { useCallback, useEffect, useEffectEvent, useRef, useState, useTransition } from "react"
 
 import Link from "next/link"
 
@@ -8,6 +8,7 @@ import { Alert01Icon, CheckmarkCircle01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
 import { subscribe } from "@/actions/subscribe"
+import { TurnstileField } from "@/components/site/turnstile-field"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -21,6 +22,11 @@ function SubscribeDialog({ open, onOpenChange }: SubscribeDialogProps) {
   const [email, setEmail] = useState("")
   const [state, setState] = useState<"idle" | "success" | "error">("idle")
   const [errorMsg, setErrorMsg] = useState("")
+  const [turnstileKey, setTurnstileKey] = useState(0)
+  const turnstileToken = useRef("")
+  const setTurnstileToken = useCallback((token: string) => {
+    turnstileToken.current = token
+  }, [])
   const [isPending, startTransition] = useTransition()
   const notifyOpenChange = useEffectEvent(onOpenChange)
 
@@ -29,6 +35,8 @@ function SubscribeDialog({ open, onOpenChange }: SubscribeDialogProps) {
       setState("idle")
       setEmail("")
       setErrorMsg("")
+      turnstileToken.current = ""
+      setTurnstileKey((key) => key + 1)
     }
     onOpenChange(next)
   }
@@ -47,13 +55,18 @@ function SubscribeDialog({ open, onOpenChange }: SubscribeDialogProps) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     startTransition(async () => {
-      const result = await subscribe({ email })
-      if (result.ok) {
-        setState("success")
-        setEmail("")
-      } else {
-        setState("error")
-        setErrorMsg(result.error ?? "Something went wrong.")
+      try {
+        const result = await subscribe({ email }, turnstileToken.current)
+        if (result.ok) {
+          setState("success")
+          setEmail("")
+        } else {
+          setState("error")
+          setErrorMsg(result.error ?? "Something went wrong.")
+        }
+      } finally {
+        turnstileToken.current = ""
+        setTurnstileKey((key) => key + 1)
       }
     })
   }
@@ -90,6 +103,8 @@ function SubscribeDialog({ open, onOpenChange }: SubscribeDialogProps) {
               }}
               disabled={isPending}
             />
+
+            <TurnstileField key={turnstileKey} action="newsletter" onTokenChange={setTurnstileToken} />
 
             <div className="flex flex-col gap-2">
               <Button type="submit" size="default" disabled={isPending} className="w-full">

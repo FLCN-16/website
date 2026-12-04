@@ -10,6 +10,7 @@ import { z } from "zod"
 import { TalentInquiryNotification } from "@/emails/talent-inquiry-notification"
 import { getCachedSiteSettings } from "@/lib/data"
 import { buildIdentity } from "@/lib/site-identity"
+import { verifyTurnstileToken } from "@/lib/turnstile"
 
 export type TalentInquiryResult = { ok: boolean; error?: string }
 
@@ -18,6 +19,10 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024
 
 // react-doctor-disable-next-line server-auth-actions -- Public talent inquiry form; inputs are validated and its Payload form is resolved server-side by fixed slug.
 export async function submitTalentInquiry(formData: FormData): Promise<TalentInquiryResult> {
+  if (!(await verifyTurnstileToken(formData.get("cf-turnstile-response"), "talent_inquiry"))) {
+    return { ok: false, error: "Security verification failed. Please complete the challenge and try again." }
+  }
+
   const emailInput = formData.get("email")
   const pitch = formData.get("pitch")
   const jdFile = formData.get("jdFile")
