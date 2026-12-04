@@ -346,19 +346,13 @@ export function buildPostMarkdown({ post, identity }: { post: RawPostDoc; identi
   const baseUrl = (toSingleLine(identity.url) || "https://example.com").replace(/\/+$/, "")
   const title = toSingleLine(post.title) || post.slug
   const postUrl = `${baseUrl}/writing/${post.slug}`
-  const markdownUrl = `${postUrl}.md`
   const author = toSingleLine(identity.name) || toSingleLine(identity.handle)
   const tags = normalizeTags(post.tags)
   const description = toSingleLine(post.meta?.description || post.excerpt)
   const cover = resolvePostCover(post.cover)
   const coverUrl = cover?.url ? resolveUrl(cover.url, baseUrl) : ""
 
-  const frontmatter: string[] = [
-    "---",
-    `title: ${JSON.stringify(title)}`,
-    `url: ${JSON.stringify(postUrl)}`,
-    `markdown_url: ${JSON.stringify(markdownUrl)}`,
-  ]
+  const frontmatter: string[] = ["---", `title: ${JSON.stringify(title)}`, `url: ${JSON.stringify(postUrl)}`]
   if (author) frontmatter.push(`author: ${JSON.stringify(author)}`)
   if (post.publishedAt) frontmatter.push(`published_at: ${JSON.stringify(post.publishedAt)}`)
   if (post.updatedAt) frontmatter.push(`updated_at: ${JSON.stringify(post.updatedAt)}`)

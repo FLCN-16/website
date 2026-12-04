@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 
 import { lexicalEditor } from "@payloadcms/richtext-lexical"
 import type { CollectionConfig } from "payload"
@@ -6,6 +6,30 @@ import type { CollectionConfig } from "payload"
 import { CodeHighlightFeature } from "@/features/code-highlight-feature"
 import { CACHE_TAGS } from "@/lib/cache-tags"
 import { generatePreviewUrl } from "@/lib/preview"
+
+function revalidatePostCaches(slug?: string | null, previousSlug?: string | null) {
+  try {
+    revalidateTag(CACHE_TAGS.posts, { expire: 0 })
+    if (slug) revalidateTag(CACHE_TAGS.post(slug), { expire: 0 })
+    if (previousSlug && previousSlug !== slug) {
+      revalidateTag(CACHE_TAGS.post(previousSlug), { expire: 0 })
+    }
+    revalidatePath("/writing")
+    revalidatePath("/")
+    revalidatePath("/llms.txt")
+    revalidatePath("/feed.xml")
+    if (slug) {
+      revalidatePath(`/writing/${slug}`)
+      revalidatePath(`/writing-md/${slug}`)
+    }
+    if (previousSlug && previousSlug !== slug) {
+      revalidatePath(`/writing/${previousSlug}`)
+      revalidatePath(`/writing-md/${previousSlug}`)
+    }
+  } catch {
+    // not in Next.js request context
+  }
+}
 
 export const Posts: CollectionConfig = {
   slug: "posts",
@@ -153,15 +177,12 @@ export const Posts: CollectionConfig = {
       },
     ],
     afterChange: [
-      ({ doc, previousDoc }) => {
-        try {
-          revalidateTag(CACHE_TAGS.posts, "max")
-          if (doc.slug) revalidateTag(CACHE_TAGS.post(String(doc.slug)), "max")
-          if (previousDoc?.slug && previousDoc.slug !== doc.slug) {
-            revalidateTag(CACHE_TAGS.post(String(previousDoc.slug)), "max")
-          }
-        } catch {
-          // not in Next.js request context
+      ({ doc, previousDoc, operation, context }) => {
+        if (context?.skipNewsletter) return doc
+        const affectsPublic = doc.status === "published" || previousDoc?.status === "published"
+        const statusChanged = operation === "create" ? doc.status === "published" : doc.status !== previousDoc?.status
+        if (affectsPublic || statusChanged) {
+          revalidatePostCaches(doc.slug ? String(doc.slug) : null, previousDoc?.slug ? String(previousDoc.slug) : null)
         }
         return doc
       },
@@ -207,11 +228,8 @@ export const Posts: CollectionConfig = {
     ],
     afterDelete: [
       ({ doc }) => {
-        try {
-          revalidateTag(CACHE_TAGS.posts, "max")
-          if (doc.slug) revalidateTag(CACHE_TAGS.post(String(doc.slug)), "max")
-        } catch {
-          // not in Next.js request context
+        if (doc?.status !== "draft") {
+          revalidatePostCaches(doc?.slug ? String(doc.slug) : null)
         }
       },
     ],

@@ -1,5 +1,7 @@
 import type { Where } from "payload"
 
+import type { Post } from "./types"
+
 export const ARTICLES_PER_PAGE = 12
 
 export type ReadingTime = "short" | "medium" | "long"
@@ -37,6 +39,90 @@ export function archivePath(page: number, filters: WritingFilters = defaultFilte
   if (filters.sort !== "newest") query.set("sort", filters.sort)
   if (page > 1) query.set("page", String(page))
   return query.size ? `/writing?${query}` : "/writing"
+}
+
+export function readArchiveParamsFromSearchParams(searchParams: Pick<URLSearchParams, "keys" | "getAll">) {
+  const params: ArchiveParams = {}
+  for (const key of new Set(searchParams.keys())) {
+    const values = searchParams.getAll(key)
+    params[key] = values.length > 1 ? values : values[0]
+  }
+  return readArchiveParams(params)
+}
+
+export function pickFeaturedPosts(posts: Post[]): Post[] {
+  const featured = posts.find((post) => post.featured)
+  return featured ? [featured] : []
+}
+
+export function collectArchiveTags(posts: Post[], extraTags: string[] = []): string[] {
+  return [...new Set([...extraTags, ...posts.flatMap((post) => post.tags ?? [])])].sort()
+}
+
+function compareDesc(a: string | null | undefined, b: string | null | undefined): number {
+  if (!a && !b) return 0
+  if (!a) return 1
+  if (!b) return -1
+  return b > a ? 1 : b < a ? -1 : 0
+}
+
+function compareAsc(a: string | null | undefined, b: string | null | undefined): number {
+  if (!a && !b) return 0
+  if (!a) return -1
+  if (!b) return 1
+  return a > b ? 1 : a < b ? -1 : 0
+}
+
+export function filterArchivePosts(allPosts: Post[], page: number, filters: WritingFilters) {
+  const filtered = hasArchiveFilters(filters)
+  const highlights = pickFeaturedPosts(allPosts)
+  const excludedIds = filtered ? new Set<string>() : new Set(highlights.map((post) => post.id))
+  const needle = filters.search.trim().toLowerCase()
+
+  const matching = allPosts.filter((post) => {
+    if (excludedIds.has(post.id)) return false
+    if (needle) {
+      const inTitle = post.title.toLowerCase().includes(needle)
+      const inExcerpt = (post.excerpt ?? "").toLowerCase().includes(needle)
+      if (!inTitle && !inExcerpt) return false
+    }
+    if (filters.tags.length && !filters.tags.some((tag) => post.tags?.includes(tag))) {
+      return false
+    }
+    if (filters.readingTime === "short" && !(post.readingTime != null && post.readingTime <= 5)) {
+      return false
+    }
+    if (filters.readingTime === "medium" && !(post.readingTime != null && post.readingTime > 5 && post.readingTime <= 15)) {
+      return false
+    }
+    if (filters.readingTime === "long" && !(post.readingTime != null && post.readingTime > 15)) {
+      return false
+    }
+    return true
+  })
+
+  matching.sort((a, b) => {
+    let cmp = 0
+    if (filters.sort === "newest") cmp = compareDesc(a.publishedAt, b.publishedAt)
+    else if (filters.sort === "oldest") cmp = compareAsc(a.publishedAt, b.publishedAt)
+    else if (filters.sort === "longest") cmp = (b.readingTime ?? -1) - (a.readingTime ?? -1)
+    else if (filters.sort === "shortest") cmp = (a.readingTime ?? Number.POSITIVE_INFINITY) - (b.readingTime ?? Number.POSITIVE_INFINITY)
+
+    if (cmp !== 0) return cmp
+    return compareDesc(a.id, b.id)
+  })
+
+  const totalPages = Math.ceil(matching.length / ARTICLES_PER_PAGE)
+  const start = (page - 1) * ARTICLES_PER_PAGE
+  const rows = matching.slice(start, start + ARTICLES_PER_PAGE)
+  const featured = !filtered && page === 1 ? highlights : []
+
+  return {
+    featured,
+    rows,
+    totalPages,
+    allTags: collectArchiveTags(allPosts, filters.tags),
+  }
 }
 
 export function archiveQuery(filters: WritingFilters, excluded: string[] = []) {

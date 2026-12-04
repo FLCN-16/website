@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
 import { isConsentRequiredCountry } from "./src/lib/consent-regions"
+import { getLlmPostSlug } from "./src/lib/llm-request"
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -35,6 +36,15 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/_next")
   ) {
     return NextResponse.next()
+  }
+
+  // Serve cached Markdown directly at /writing/<slug> for LLM / AI agent requests
+  // while keeping browsers and search/social crawlers on the HTML page.
+  const llmPostSlug = getLlmPostSlug(request)
+  if (llmPostSlug) {
+    const url = request.nextUrl.clone()
+    url.pathname = `/writing-md/${llmPostSlug}`
+    return NextResponse.rewrite(url)
   }
 
   // Logged-in users always bypass maintenance mode; still set the consent cookie
@@ -73,7 +83,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|llms\\.txt|llms-full\\.txt|feed\\.xml|sitemap|writing-md/|.*\\.md\\/?$).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|llms\\.txt|llms-full\\.txt|feed\\.xml|sitemap|writing-md/).*)"],
 }
