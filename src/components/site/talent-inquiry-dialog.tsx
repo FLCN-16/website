@@ -101,7 +101,7 @@ export function TalentInquiryDialog({ form }: Props) {
 
         <div className="border-l-2 border-amber-500/50 pl-3 py-0.5">
           <p className="text-xs text-muted-foreground leading-relaxed">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-amber-500/80 mr-1.5">Note:</span>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-amber-700 dark:text-amber-400 mr-1.5">Note:</span>
             Full-time only. No freelance or contract work.
           </p>
         </div>
@@ -187,7 +187,7 @@ export function TalentInquiryDialog({ form }: Props) {
                 Browse
               </span>
               <span className="h-4 w-px bg-border shrink-0" />
-              <span className={cn("text-xs truncate", fileName ? "text-foreground" : "text-muted-foreground/50")}>
+              <span className={cn("text-xs truncate", fileName ? "text-foreground" : "text-muted-foreground")}>
                 {fileName ?? "No file chosen"}
               </span>
             </button>
@@ -207,7 +207,7 @@ export function TalentInquiryDialog({ form }: Props) {
             {isPending ? "Sending…" : (form.submitButtonLabel ?? "Send Details")}
           </Button>
 
-          <p className="text-[11px] text-muted-foreground/60 leading-relaxed text-center -mt-3">
+          <p className="text-[11px] text-muted-foreground leading-relaxed text-center -mt-3">
             By sending, you agree to the{" "}
             <Link href="/legal/privacy" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
               Privacy Policy

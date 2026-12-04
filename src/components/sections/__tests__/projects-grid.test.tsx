@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { act, render, screen, cleanup, waitFor } from '@testing-library/react'
 import { ProjectsGrid } from '../projects-grid'
 import type { ProjectEntry } from '@/lib/types'
 
@@ -13,6 +13,8 @@ vi.mock('swiper/react', () => ({
   ),
 }))
 vi.mock('swiper/modules', () => ({ A11y: {}, Keyboard: {} }))
+
+const intersectionCallbacks: IntersectionObserverCallback[] = []
 
 beforeAll(() => {
   if (!window.matchMedia) {
@@ -30,21 +32,35 @@ beforeAll(() => {
       }),
     })
   }
-  if (!('IntersectionObserver' in window)) {
-    ;(window as unknown as Record<string, unknown>).IntersectionObserver = class {
+  Object.defineProperty(window, 'IntersectionObserver', {
+    configurable: true,
+    value: class {
+      constructor(callback: IntersectionObserverCallback) {
+        intersectionCallbacks.push(callback)
+      }
       observe() {}
       unobserve() {}
       disconnect() {}
       takeRecords() {
         return []
       }
-    } as unknown as typeof IntersectionObserver
-  }
+    },
+  })
 })
 
 afterEach(() => {
   cleanup()
+  intersectionCallbacks.length = 0
 })
+
+async function loadCarouselWhenVisible() {
+  const callback = intersectionCallbacks[intersectionCallbacks.length - 1]
+  expect(callback).toBeDefined()
+  act(() => {
+    callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver)
+  })
+  await waitFor(() => expect(screen.getByTestId('swiper')).toBeTruthy())
+}
 
 const base: ProjectEntry = {
   id: 'p1',
@@ -126,16 +142,23 @@ const kanban: ProjectEntry = { ...base, id: 'p2', title: 'Kanban Tab' }
 const study: ProjectEntry = { ...base, id: 'p3', title: 'Study.IQ' }
 
 describe('ProjectsGrid carousel variant', () => {
-  it('renders each featured project exactly once inside the swiper', () => {
+  it('uses a scrollable server-rendered fallback, then loads the carousel near the viewport', async () => {
     render(<ProjectsGrid projects={[base, kanban, study]} carousel />)
+
+    expect(screen.queryByTestId('swiper')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Featured projects' }).getAttribute('tabindex')).toBe('0')
+    expect(screen.getAllByRole('link', { name: /GitHub PR Reviewer|Kanban Tab|Study\.IQ/ })).toHaveLength(3)
+
+    await loadCarouselWhenVisible()
     expect(screen.getAllByTestId('swiper-slide')).toHaveLength(3)
     for (const title of [base.title, kanban.title, study.title]) {
       expect(screen.getAllByText(title)).toHaveLength(1)
     }
   })
 
-  it('exposes a labelled carousel region with accessible navigation buttons', () => {
+  it('exposes a labelled carousel region with accessible navigation buttons after loading', async () => {
     render(<ProjectsGrid projects={[base, kanban, study]} carousel />)
+    await loadCarouselWhenVisible()
     expect(screen.getByRole('region', { name: 'Featured projects' })).not.toBeNull()
     expect(screen.getByRole('button', { name: 'Previous projects' })).not.toBeNull()
     expect(screen.getByRole('button', { name: 'Next projects' })).not.toBeNull()
@@ -147,13 +170,15 @@ describe('ProjectsGrid carousel variant', () => {
     expect(screen.queryByRole('button', { name: 'Previous projects' })).toBeNull()
   })
 
-  it('renders the swiper even with fewer than three projects', () => {
+  it('renders the swiper even with fewer than three projects', async () => {
     render(<ProjectsGrid projects={[base, kanban]} carousel />)
+    await loadCarouselWhenVisible()
     expect(screen.getAllByTestId('swiper-slide')).toHaveLength(2)
   })
 
-  it('renders the swiper with a single project instead of a grid fallback', () => {
+  it('renders the swiper with a single project instead of a grid fallback', async () => {
     render(<ProjectsGrid projects={[base]} carousel />)
+    await loadCarouselWhenVisible()
     expect(screen.getAllByTestId('swiper-slide')).toHaveLength(1)
   })
 })

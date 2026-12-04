@@ -11,7 +11,7 @@ import {
   extraTagCount,
 } from "@/lib/projects"
 import { cn } from "@/lib/utils"
-import { ProjectsCarousel } from "./projects-carousel"
+import { DeferredProjectsCarousel } from "./deferred-projects-carousel"
 
 interface ProjectsGridProps {
   projects: ProjectEntry[]
@@ -229,7 +229,10 @@ export function ProjectsGrid({
             projects themselves in the slider, not a grid fallback. The static
             grid remains for the /projects index and the empty case. */}
         {carousel && projects.length > 0 ? (
-          <ProjectsCarousel projects={projects} />
+          <DeferredProjectsCarousel
+            projects={projects}
+            fallback={<ProjectsCarouselFallback projects={projects} />}
+          />
         ) : (
           <div className="grid sm:grid-cols-2 gap-5">
             {projects.map((project) => (
@@ -251,5 +254,30 @@ export function ProjectsGrid({
         )}
       </FadeRise>
     </section>
+  )
+}
+
+function ProjectsCarouselFallback({ projects }: { projects: ProjectEntry[] }) {
+  return (
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured projects"
+      tabIndex={0}
+      className="w-full min-w-0"
+    >
+      <div className="flex w-full min-w-0 snap-x snap-mandatory gap-5 overflow-x-auto">
+        {projects.map((project) => (
+          <div
+            key={project.id}
+            className="w-[86.7%] shrink-0 snap-start sm:w-[61.75%] lg:w-[44.5%]"
+          >
+            <ProjectCard project={project} />
+          </div>
+        ))}
+      </div>
+      <p className="sr-only">Scroll horizontally to browse featured projects.</p>
+      <div className="mt-8 h-9" aria-hidden="true" />
+    </div>
   )
 }

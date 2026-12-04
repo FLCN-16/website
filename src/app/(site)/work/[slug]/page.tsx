@@ -27,8 +27,10 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: WorkDetailProps): Promise<Metadata> {
-  const { slug } = await params
-  const [entries, settings] = await Promise.all([getCachedWorkEntries(), getCachedSiteSettings()])
+  const [{ slug }, [entries, settings]] = await Promise.all([
+    params,
+    Promise.all([getCachedWorkEntries(), getCachedSiteSettings()]),
+  ])
   const project = entries.find((p) => p.slug === slug)
   if (!project) notFound()
   return createMetadata({
@@ -43,11 +45,12 @@ export async function generateMetadata({ params }: WorkDetailProps): Promise<Met
 }
 
 export default async function WorkDetail({ params }: WorkDetailProps) {
-  const { slug } = await params
-
-  const [allEntries, settings] = await Promise.all([
-    getCachedWorkEntries(),
-    getCachedSiteSettings(),
+  const [{ slug }, [allEntries, settings]] = await Promise.all([
+    params,
+    Promise.all([
+      getCachedWorkEntries(),
+      getCachedSiteSettings(),
+    ]),
   ])
 
   const idx = allEntries.findIndex((p) => p.slug === slug)

@@ -56,7 +56,7 @@ export function PostRow({ post, className }: PostRowProps) {
               <Link
                 key={tag}
                 href={`/writing?tag=${encodeURIComponent(tag)}`}
-                className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground/70 hover:text-muted-foreground transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {tag}
               </Link>
