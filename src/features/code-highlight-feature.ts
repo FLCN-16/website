@@ -1,15 +1,11 @@
-import { CodeHighlightNode, CodeNode } from '@lexical/code'
-import { createNode, createServerFeature } from '@payloadcms/richtext-lexical'
+import { CodeHighlightNode, CodeNode } from "@lexical/code"
+import { createNode, createServerFeature } from "@payloadcms/richtext-lexical"
 
 export const CodeHighlightFeature = createServerFeature({
   feature: {
-    ClientFeature:
-      '@/features/code-highlight-feature.client#CodeHighlightFeatureClient',
+    ClientFeature: "@/features/code-highlight-feature.client#CodeHighlightFeatureClient",
     clientFeatureProps: null,
-    nodes: [
-      createNode({ node: CodeNode }),
-      createNode({ node: CodeHighlightNode }),
-    ],
+    nodes: [createNode({ node: CodeNode }), createNode({ node: CodeHighlightNode })],
   },
-  key: 'codeHighlight',
+  key: "codeHighlight",
 })

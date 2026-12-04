@@ -1,15 +1,16 @@
 import type { Metadata } from "next"
-import type { SiteIdentity } from '@/lib/site-identity'
+
 import { buildCloudflareUrl } from "@/lib/cloudflare-image-loader"
+import type { SiteIdentity } from "@/lib/site-identity"
 
 // Bump when the /og template design changes — busts year-long CDN/scraper caches
-const OG_VERSION = '2'
+const OG_VERSION = "2"
 
 export function buildOgUrl(title: string, identity: SiteIdentity, kind?: string, desc?: string): string {
   const params = new URLSearchParams({ title })
-  if (kind) params.set('kind', kind)
-  if (desc) params.set('desc', desc.slice(0, 160))
-  params.set('v', OG_VERSION)
+  if (kind) params.set("kind", kind)
+  if (desc) params.set("desc", desc.slice(0, 160))
+  params.set("v", OG_VERSION)
   return `${identity.url}/og?${params.toString()}`
 }
 
@@ -25,11 +26,14 @@ export interface MetaImage {
 const OG_IMAGE_MAX_WIDTH = 1200
 
 /** Maps a Payload `meta.image` upload (string id or populated doc) to a MetaImage. */
-export function resolveMetaImage(
-  image: unknown,
-): MetaImage | undefined {
-  if (typeof image !== 'object' || image === null) return undefined
-  const doc = image as { url?: string | null; width?: number | null; height?: number | null; alt?: string | null }
+export function resolveMetaImage(image: unknown): MetaImage | undefined {
+  if (typeof image !== "object" || image === null) return undefined
+  const doc = image as {
+    url?: string | null
+    width?: number | null
+    height?: number | null
+    alt?: string | null
+  }
   if (!doc.url) return undefined
 
   let url = doc.url
@@ -71,7 +75,7 @@ export function createMetadata({
   path?: string
   absolute?: boolean
   kind?: string
-  type?: 'article' | 'website'
+  type?: "article" | "website"
   article?: {
     publishedTime?: string
     modifiedTime?: string
@@ -81,10 +85,15 @@ export function createMetadata({
 }): Metadata {
   const fullTitle = title.endsWith(` — ${identity.name}`) ? title : `${title} — ${identity.name}`
   const resolvedTitle = absolute ? ({ absolute: title } as Metadata["title"]) : title
-  const metaImage = typeof image === 'string' ? { url: image } : image
+  const metaImage = typeof image === "string" ? { url: image } : image
   const ogImage = metaImage?.url ?? buildOgUrl(title, identity, kind, description)
   const ogImageDescriptor = metaImage
-    ? { url: ogImage, width: metaImage.width, height: metaImage.height, alt: metaImage.alt ?? title }
+    ? {
+        url: ogImage,
+        width: metaImage.width,
+        height: metaImage.height,
+        alt: metaImage.alt ?? title,
+      }
     : { url: ogImage, width: 1200, height: 630, alt: title }
 
   return {
@@ -96,19 +105,19 @@ export function createMetadata({
     ...(article?.tags?.length ? { keywords: article.tags } : {}),
     alternates: {
       ...(path ? { canonical: `${identity.url}${path}` } : {}),
-      types: { 'application/rss+xml': `${identity.url}/feed.xml` },
+      types: { "application/rss+xml": `${identity.url}/feed.xml` },
     },
     openGraph: {
       ...(article
         ? {
-            type: 'article',
+            type: "article",
             publishedTime: article.publishedTime,
             modifiedTime: article.modifiedTime,
             authors: [identity.name],
             tags: article.tags,
           }
-        : { type: type ?? 'website' }),
-      locale: 'en_US',
+        : { type: type ?? "website" }),
+      locale: "en_US",
       siteName: identity.name,
       ...(path ? { url: `${identity.url}${path}` } : {}),
       title: fullTitle,
@@ -116,7 +125,7 @@ export function createMetadata({
       images: [ogImageDescriptor],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       site: `@${identity.handle}`,
       creator: `@${identity.handle}`,
       title: fullTitle,

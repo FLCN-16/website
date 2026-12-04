@@ -1,14 +1,4 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from "react-email"
+import { Body, Container, Head, Heading, Hr, Html, Preview, Section, Text } from "react-email"
 
 interface DataRequestNotificationProps {
   name: string
@@ -17,12 +7,7 @@ interface DataRequestNotificationProps {
   details: string
 }
 
-export function DataRequestNotification({
-  name,
-  email,
-  requestType,
-  details,
-}: DataRequestNotificationProps) {
+export function DataRequestNotification({ name, email, requestType, details }: DataRequestNotificationProps) {
   return (
     <Html>
       <Head />
@@ -144,7 +129,8 @@ export function DataRequestNotification({
                 margin: 0,
               }}
             >
-              The requester confirmed they are the data subject (or authorised to act on their behalf). Respond within 30 days per GDPR Art. 12.
+              The requester confirmed they are the data subject (or authorised to act on their behalf). Respond within 30 days per GDPR Art.
+              12.
             </Text>
           </Section>
         </Container>

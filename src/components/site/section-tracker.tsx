@@ -1,14 +1,15 @@
-'use client'
+"use client"
 
-import { useEffect, useRef } from 'react'
-import { trackEvent } from '@/lib/analytics'
+import { useEffect, useRef } from "react"
+
+import { trackEvent } from "@/lib/analytics"
 
 interface SectionTrackerProps {
   sections: string[]
   page?: string
 }
 
-export function SectionTracker({ sections, page = '/' }: SectionTrackerProps) {
+export function SectionTracker({ sections, page = "/" }: SectionTrackerProps) {
   const initialProps = useRef({ sections, page })
   useEffect(() => {
     const { sections, page } = initialProps.current
@@ -22,7 +23,7 @@ export function SectionTracker({ sections, page = '/' }: SectionTrackerProps) {
           if (!remaining.has(id)) continue
           remaining.delete(id)
           observer.unobserve(entry.target)
-          trackEvent({ event: 'section_view', section_id: id, page })
+          trackEvent({ event: "section_view", section_id: id, page })
         }
         if (remaining.size === 0) observer.disconnect()
       },

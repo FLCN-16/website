@@ -1,37 +1,41 @@
-import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import { GoogleTagManager } from "@next/third-parties/google";
-import { CookieConsent } from "@/components/site/cookie-consent";
-import { CONSENT_KEY } from "@/lib/consent";
-import { CONSENT_REQUIRED_COUNTRIES } from "@/lib/consent-regions";
-import { unstable_cache } from "next/cache";
-import { getPayload } from "payload";
-import config from "@payload-config";
-import "../globals.css";
-import NextTopLoader from "nextjs-toploader";
-import { ThemeProvider } from "@/components/providers/theme-provider";
-import { QueryProvider } from "@/components/providers/query-provider";
-import { SiteFrame } from "@/components/site/site-frame";
-import { Toaster } from "@/components/ui/sonner";
-import { getCachedSiteSettings } from '@/lib/data'
-import { buildIdentity } from '@/lib/site-identity'
-import { SiteIdentityProvider } from '@/components/providers/site-identity-provider'
-import type { Form } from "@payloadcms/plugin-form-builder/types";
-import { ClientOverlays } from "@/components/site/client-overlays";
-import { JsonLd } from "@/components/structured-data/json-ld";
-import { graph, organizationNode, websiteNode, personRef } from "@/lib/structured-data";
+import type { Metadata } from "next"
+import { unstable_cache } from "next/cache"
+import { Inter, JetBrains_Mono } from "next/font/google"
+
+import { GoogleTagManager } from "@next/third-parties/google"
+import config from "@payload-config"
+import type { Form } from "@payloadcms/plugin-form-builder/types"
+import NextTopLoader from "nextjs-toploader"
+import { getPayload } from "payload"
+
+import { QueryProvider } from "@/components/providers/query-provider"
+import { SiteIdentityProvider } from "@/components/providers/site-identity-provider"
+import { ThemeProvider } from "@/components/providers/theme-provider"
+import { ClientOverlays } from "@/components/site/client-overlays"
+import { CookieConsent } from "@/components/site/cookie-consent"
+import { SiteFrame } from "@/components/site/site-frame"
+import { JsonLd } from "@/components/structured-data/json-ld"
+import { Toaster } from "@/components/ui/sonner"
+import { CONSENT_KEY } from "@/lib/consent"
+import { CONSENT_REQUIRED_COUNTRIES } from "@/lib/consent-regions"
+import { getCachedSiteSettings } from "@/lib/data"
+import { serializeJsonForInlineScript } from "@/lib/serialize-inline-script"
+import { buildIdentity } from "@/lib/site-identity"
+import { graph, organizationNode, personRef, websiteNode } from "@/lib/structured-data"
+
+import "../globals.css"
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
-});
+})
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
   display: "swap",
-});
+})
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getCachedSiteSettings()
@@ -47,18 +51,18 @@ export async function generateMetadata(): Promise<Metadata> {
     creator: id.name,
     alternates: {
       types: {
-        'application/rss+xml': `${id.url}/feed.xml`,
+        "application/rss+xml": `${id.url}/feed.xml`,
       },
     },
     openGraph: {
-      type: 'website',
-      locale: 'en_US',
+      type: "website",
+      locale: "en_US",
       siteName: id.name,
       title: `${id.name} — ${id.role}`,
       description: id.description,
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       creator: `@${id.handle}`,
       title: `${id.name} — ${id.role}`,
       description: id.description,
@@ -71,26 +75,23 @@ const getCachedTalentForm = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
     const result = await payload.find({
-      collection: 'forms',
-      where: { slug: { equals: 'talent-inquiry' } },
+      collection: "forms",
+      where: { slug: { equals: "talent-inquiry" } },
       limit: 1,
       depth: 0,
     })
     return (result.docs[0] as unknown as Form) ?? null
   },
-  ['talent-form'],
-  { tags: ['talent-form'], revalidate: false }
+  ["talent-form"],
+  { tags: ["talent-form"], revalidate: false },
 )
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [settings, talentForm] = await Promise.all([
-    getCachedSiteSettings().catch(() => null),
-    getCachedTalentForm().catch(() => null),
-  ])
+  const [settings, talentForm] = await Promise.all([getCachedSiteSettings().catch(() => null), getCachedTalentForm().catch(() => null)])
 
   const identity = buildIdentity(settings)
 
-  const mediaCdnHost = process.env.NEXT_PUBLIC_MEDIA_URL ?? 'https://media.thefalcon.dev'
+  const mediaCdnHost = process.env.NEXT_PUBLIC_MEDIA_URL ?? "https://media.thefalcon.dev"
 
   return (
     <html
@@ -104,9 +105,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href={mediaCdnHost} />
         <link rel="dns-prefetch" href={mediaCdnHost} />
       </head>
-      {process.env.NEXT_PUBLIC_GTM_ID && (
-        <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
-      )}
+      {process.env.NEXT_PUBLIC_GTM_ID && <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID} />}
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {/* Consent Mode v2 defaults must be set before GTM loads. A plain inline
             script as the first child of <body> runs during HTML parse — long before
@@ -128,7 +127,7 @@ function gtag(){dataLayer.push(arguments);}
 (function () {
   // 1. Deny all non-necessary signals in consent-required regions
   gtag('consent', 'default', {
-    region: ${JSON.stringify(CONSENT_REQUIRED_COUNTRIES)},
+    region: ${serializeJsonForInlineScript(CONSENT_REQUIRED_COUNTRIES)},
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
@@ -150,7 +149,7 @@ function gtag(){dataLayer.push(arguments);}
   });
   // 3. Apply any stored choice for returning users (v2 schema; migrate v1 if absent)
   try {
-    var raw = localStorage.getItem(${JSON.stringify(CONSENT_KEY)});
+    var raw = localStorage.getItem(${serializeJsonForInlineScript(CONSENT_KEY)});
     if (!raw) {
       var legacyRaw = localStorage.getItem('flcn-consent-v1');
       if (legacyRaw) {
@@ -187,12 +186,7 @@ function gtag(){dataLayer.push(arguments);}
         <JsonLd data={graph([organizationNode(identity), websiteNode(identity), personRef(identity)])} />
         <NextTopLoader color="var(--primary)" height={3} showSpinner={false} />
         <SiteIdentityProvider identity={identity}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <ClientOverlays form={talentForm} />
             <QueryProvider>
               <SiteFrame>{children}</SiteFrame>

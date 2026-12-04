@@ -1,5 +1,6 @@
-import type { NextConfig } from "next";
-import { withPayload } from "@payloadcms/next/withPayload";
+import type { NextConfig } from "next"
+
+import { withPayload } from "@payloadcms/next/withPayload"
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["194.36.85.25"],
@@ -13,16 +14,17 @@ const nextConfig: NextConfig = {
     ]
   },
   async rewrites() {
-    return [
-      { source: "/sitemap.xml", destination: "/sitemap-index.xml" },
-    ]
+    return [{ source: "/sitemap.xml", destination: "/sitemap-index.xml" }]
   },
   async headers() {
     return [
       {
-        source: '/fonts/:path*',
+        source: "/fonts/:path*",
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
         ],
       },
     ]
@@ -36,6 +38,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-};
+}
 
-export default withPayload(nextConfig);
+export default withPayload(nextConfig)

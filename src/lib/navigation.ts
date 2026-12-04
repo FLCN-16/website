@@ -5,10 +5,10 @@ export const NAV_LINKS = [
   { num: "04", label: "STACK", href: "/stack" },
   { num: "05", label: "WRITING", href: "/writing" },
   { num: "06", label: "CONTACT", href: "/contact" },
-] as const;
+] as const
 
 /** Nav destinations offered as recovery links on error pages (home excluded — it's the primary action). */
-export const RECOVERY_LINKS = NAV_LINKS.filter((link) => link.href !== "/");
+export const RECOVERY_LINKS = NAV_LINKS.filter((link) => link.href !== "/")
 
 export function isNavLinkActive(href: string, pathname: string): boolean {
   if (href === "/") return pathname === "/"

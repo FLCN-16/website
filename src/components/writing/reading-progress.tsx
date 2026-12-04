@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+
 import { trackEvent } from "@/lib/analytics"
 
 const MILESTONES = [25, 50, 75, 100] as const
@@ -10,7 +11,7 @@ interface ReadingProgressProps {
 }
 
 export function ReadingProgress({ slug }: ReadingProgressProps) {
-  const barRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLProgressElement>(null)
 
   useEffect(() => {
     let rafId: number | null = null
@@ -24,14 +25,13 @@ export function ReadingProgress({ slug }: ReadingProgressProps) {
         const total = el.scrollHeight - el.clientHeight
         const pct = total > 0 ? (el.scrollTop / total) * 100 : 0
         if (barRef.current) {
-          barRef.current.style.width = `${pct}%`
-          barRef.current.setAttribute("aria-valuenow", String(Math.round(pct)))
+          barRef.current.value = pct
         }
         if (slug) {
           for (const milestone of MILESTONES) {
             if (pct >= milestone && !fired.has(milestone)) {
               fired.add(milestone)
-              trackEvent({ event: 'post_read_milestone', slug, milestone })
+              trackEvent({ event: "post_read_milestone", slug, milestone })
             }
           }
         }
@@ -46,14 +46,12 @@ export function ReadingProgress({ slug }: ReadingProgressProps) {
   }, [slug])
 
   return (
-    <div
+    <progress
       ref={barRef}
-      role="progressbar"
-      aria-valuenow={0}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      className="fixed top-0 left-0 z-50 h-[2px] bg-primary"
-      style={{ width: "0%" }}
+      aria-label="Reading progress"
+      value={0}
+      max={100}
+      className="fixed top-0 left-0 z-50 h-[2px] w-full appearance-none border-0 [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary"
     />
   )
 }

@@ -9,10 +9,10 @@
  * Collections seeded:  timeline, work, projects, education, certifications, pages
  * Skipped:             users (admin account), media (files live in R2 cloud)
  */
-
 import { readFileSync } from "fs"
 import { resolve } from "path"
 import type { Payload } from "payload"
+
 import { LEGAL_PAGES, textToLexical } from "./legal-content"
 
 function loadEnvLocal() {
@@ -24,7 +24,10 @@ function loadEnvLocal() {
       const eqIdx = trimmed.indexOf("=")
       if (eqIdx === -1) continue
       const key = trimmed.slice(0, eqIdx).trim()
-      const val = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, "")
+      const val = trimmed
+        .slice(eqIdx + 1)
+        .trim()
+        .replace(/^["']|["']$/g, "")
       if (key && !process.env[key]) process.env[key] = val
     }
   } catch {
@@ -77,8 +80,7 @@ const WORK = [
       ],
       impact:
         "The conversion initiative drove a 9x web conversion lift (1.16% → 11.3%) measured by the product team, with payment drop-off reduced from 9% to 4% and 71% organic traffic growth.",
-      quote:
-        "The checkout rebuild became the engineering backbone of a 9x web conversion lift.",
+      quote: "The checkout rebuild became the engineering backbone of a 9x web conversion lift.",
     },
     stack: [
       { name: "Next.js", role: "App Router migration and SSR" },
@@ -111,8 +113,7 @@ const WORK = [
       ],
       impact:
         "Within six months of adoption, cross-squad UI consistency scores (measured by design QA) improved from 61% to 94%. New feature development time dropped by an estimated 25% for teams that fully migrated. The library now receives contributions from 12 engineers and has a documented governance model for breaking changes.",
-      quote:
-        "The design system turned UI quality from a per-squad lottery into a baseline guarantee.",
+      quote: "The design system turned UI quality from a per-squad lottery into a baseline guarantee.",
     },
     stack: [
       { name: "React", role: "Component framework" },
@@ -146,8 +147,7 @@ const WORK = [
       ],
       impact:
         "Deployment frequency went from bi-weekly to multiple times per day per squad. Local dev cold-start dropped from 4 minutes to 38 seconds. The shell and inter-app communication contract became the internal model for 2 additional product surfaces launched the following year.",
-      quote:
-        "Decoupling deployments was the single biggest multiplier on engineering velocity in the company's history.",
+      quote: "Decoupling deployments was the single biggest multiplier on engineering velocity in the company's history.",
     },
     stack: [
       { name: "Webpack 5", role: "Module Federation host and remotes" },
@@ -232,8 +232,7 @@ const PROJECTS = [
     endDate: "",
     featured: true,
     tags: ["Chrome Extension", "Manifest V3", "OAuth 2.0", "Jira", "GitHub", "Asana", "Linear"],
-    liveUrl:
-      "https://chromewebstore.google.com/detail/kanban-tab/hgigmmphphfldiiijfggneighbaiefcm",
+    liveUrl: "https://chromewebstore.google.com/detail/kanban-tab/hgigmmphphfldiiijfggneighbaiefcm",
     repoUrl: "",
     highlights: [
       "Real-time sync layer keeps boards aligned across Jira, GitHub, Asana, and Linear.",
@@ -257,9 +256,7 @@ const PROJECTS = [
     tags: ["LangChain", "Mastra AI", "GitHub API", "LLM", "Tool-Calling"],
     liveUrl: "",
     repoUrl: "",
-    highlights: [
-      "Prompt orchestration, tool-calling pipeline, and GitHub API integration designed end-to-end.",
-    ],
+    highlights: ["Prompt orchestration, tool-calling pipeline, and GitHub API integration designed end-to-end."],
     meta: {
       title: "GitHub PR Reviewer — Agentic AI — Rishabh Kumar",
       description:
@@ -397,88 +394,117 @@ async function cleanDatabase(payload: Payload) {
     "pages",
   ] as const
 
-  for (const slug of collections) {
-    try {
-      const result = await payload.delete({
-        collection: slug,
-        where: { id: { exists: true } },
-      })
-      console.log(`  cleared ${slug}: ${result.docs.length} docs removed`)
-    } catch {
-      // collection may not have documents yet (e.g. search before first sync)
-      console.log(`  skipped ${slug} (empty or not yet initialised)`)
-    }
+  const messages = await Promise.all(
+    collections.map(async (slug) => {
+      try {
+        const result = await payload.delete({
+          collection: slug,
+          where: { id: { exists: true } },
+        })
+        return `cleared ${slug}: ${result.docs.length} docs removed`
+      } catch {
+        return `skipped ${slug} (empty or not yet initialised)`
+      }
+    }),
+  )
+
+  for (const message of messages) {
+    console.log(`  ${message}`)
   }
 }
 
 // ─── Seed helpers ─────────────────────────────────────────────────────────────
 
-async function seedTimeline(payload: Payload) {
-  for (const entry of TIMELINE) {
-    await payload.create({
-      collection: "timeline",
-      data: { ...entry, tags: entry.tags.map((tag) => ({ tag })) },
-    })
-    console.log(`  created: ${entry.company}`)
+async function seedEntries<T>(entries: readonly T[], createEntry: (entry: T) => Promise<unknown>, describe: (entry: T) => string) {
+  const labels = await Promise.all(
+    entries.map(async (entry) => {
+      await createEntry(entry)
+      return describe(entry)
+    }),
+  )
+
+  for (const label of labels) {
+    console.log(`  created: ${label}`)
   }
+}
+
+async function seedTimeline(payload: Payload) {
+  await seedEntries(
+    TIMELINE,
+    (entry) =>
+      payload.create({
+        collection: "timeline",
+        data: { ...entry, tags: entry.tags.map((tag) => ({ tag })) },
+      }),
+    (entry) => entry.company,
+  )
 }
 
 async function seedWork(payload: Payload) {
-  for (const entry of WORK) {
-    await payload.create({
-      collection: "work",
-      data: {
-        ...entry,
-        status: "published" as const,
-        tags: entry.tags.map((tag) => ({ tag })),
-        briefing: {
-          ...entry.briefing,
-          approach: entry.briefing.approach.map((step) => ({ step })),
+  await seedEntries(
+    WORK,
+    (entry) =>
+      payload.create({
+        collection: "work",
+        data: {
+          ...entry,
+          status: "published" as const,
+          tags: entry.tags.map((tag) => ({ tag })),
+          briefing: {
+            ...entry.briefing,
+            approach: entry.briefing.approach.map((step) => ({ step })),
+          },
         },
-      },
-    })
-    console.log(`  created: ${entry.title}`)
-  }
+      }),
+    (entry) => entry.title,
+  )
 }
 
 async function seedProjects(payload: Payload) {
-  for (const entry of PROJECTS) {
-    await payload.create({
-      collection: "projects",
-      data: {
-        ...entry,
-        status: "published" as const,
-        tags: entry.tags.map((tag) => ({ tag })),
-        highlights: entry.highlights.map((point) => ({ point })),
-      },
-    })
-    console.log(`  created: ${entry.title}`)
-  }
+  await seedEntries(
+    PROJECTS,
+    (entry) =>
+      payload.create({
+        collection: "projects",
+        data: {
+          ...entry,
+          status: "published" as const,
+          tags: entry.tags.map((tag) => ({ tag })),
+          highlights: entry.highlights.map((point) => ({ point })),
+        },
+      }),
+    (entry) => entry.title,
+  )
 }
 
 async function seedEducation(payload: Payload) {
-  for (const entry of EDUCATION) {
-    await payload.create({ collection: "education", data: entry })
-    console.log(`  created: ${entry.degree} @ ${entry.institution}`)
-  }
+  await seedEntries(
+    EDUCATION,
+    (entry) => payload.create({ collection: "education", data: entry }),
+    (entry) => `${entry.degree} @ ${entry.institution}`,
+  )
 }
 
 async function seedCertifications(payload: Payload) {
-  for (const entry of CERTIFICATIONS) {
-    await payload.create({ collection: "certifications", data: entry })
-    console.log(`  created: ${entry.name}`)
-  }
+  await seedEntries(
+    CERTIFICATIONS,
+    (entry) => payload.create({ collection: "certifications", data: entry }),
+    (entry) => entry.name,
+  )
 }
 
 async function seedLegalPages(payload: Payload) {
-  for (const page of LEGAL_PAGES) {
-    const { bodyText, ...rest } = page
-    await payload.create({
-      collection: "pages",
-      data: { ...rest, body: textToLexical(bodyText) },
-    })
-    console.log(`  created: ${page.title}`)
-  }
+  await seedEntries(
+    LEGAL_PAGES,
+    (page) => {
+      const { bodyText, ...rest } = page
+      return payload.create({
+        collection: "pages",
+        data: { ...rest, body: textToLexical(bodyText) },
+      })
+    },
+    (page) => page.title,
+  )
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -489,7 +515,7 @@ async function main() {
   console.log("Connecting to Payload…")
   const { getPayload } = await import("payload")
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { default: config } = await import("../payload.config") as any
+  const { default: config } = (await import("../payload.config")) as any
 
   const payload = await getPayload({ config })
 

@@ -1,35 +1,13 @@
-import React from 'react'
-import type { PayloadRequest } from 'payload'
-import { PostsActivityChart } from './PostsActivityChart'
-import './widgets.css'
+import React from "react"
 
-export type MonthData = { month: string; count: number }
+import type { PayloadRequest } from "payload"
+
+import "./widgets.css"
+
+import { PostsActivityChart } from "./PostsActivityChart"
+import { buildActivityData } from "./widget-data"
 
 type Props = { req: PayloadRequest }
-
-export function buildActivityData(
-  docs: Array<{ publishedAt?: string | null | undefined }>,
-  now: Date,
-): MonthData[] {
-  const slots: MonthData[] = Array.from({ length: 12 }, (_, i) => {
-    const d = new Date(now)
-    d.setMonth(d.getMonth() - (11 - i))
-    return {
-      month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
-      count: 0,
-    }
-  })
-
-  for (const doc of docs) {
-    if (!doc.publishedAt) continue
-    const d = new Date(doc.publishedAt)
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    const slot = slots.find(m => m.month === key)
-    if (slot) slot.count++
-  }
-
-  return slots
-}
 
 export default async function PostsActivity({ req }: Props) {
   const { payload } = req
@@ -40,12 +18,9 @@ export default async function PostsActivity({ req }: Props) {
   twelveMonthsAgo.setUTCHours(0, 0, 0, 0)
 
   const { docs } = await payload.find({
-    collection: 'posts',
+    collection: "posts",
     where: {
-      and: [
-        { status: { equals: 'published' } },
-        { publishedAt: { greater_than_equal: twelveMonthsAgo.toISOString() } },
-      ],
+      and: [{ status: { equals: "published" } }, { publishedAt: { greater_than_equal: twelveMonthsAgo.toISOString() } }],
     },
     limit: 1000,
     depth: 0,

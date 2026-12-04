@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { ErrorState } from "@/components/site/error-state";
-import { Button } from "@/components/ui/button";
+import type { Metadata } from "next"
+import Link from "next/link"
+
+import { ErrorState } from "@/components/site/error-state"
+import { Button } from "@/components/ui/button"
 
 export const metadata: Metadata = {
   title: "Not Found",
   robots: { index: false, follow: false },
-};
+}
 
 export default function SiteNotFound() {
   return (
@@ -25,5 +26,5 @@ export default function SiteNotFound() {
         }
       />
     </div>
-  );
+  )
 }

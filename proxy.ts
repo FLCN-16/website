@@ -1,14 +1,14 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import { isConsentRequiredCountry } from './src/lib/consent-regions'
+import { NextResponse } from "next/server"
+import type { NextRequest } from "next/server"
+
+import { isConsentRequiredCountry } from "./src/lib/consent-regions"
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Resolve the visitor's country from Vercel's geo header (cf-ipcountry as fallback
   // for environments fronted by Cloudflare). Unknown country defaults to required.
-  const country =
-    request.headers.get('x-vercel-ip-country') ?? request.headers.get('cf-ipcountry')
+  const country = request.headers.get("x-vercel-ip-country") ?? request.headers.get("cf-ipcountry")
   const required = isConsentRequiredCountry(country)
 
   /**
@@ -18,9 +18,9 @@ export async function proxy(request: NextRequest) {
    * shared Full Route Cache entry stays region-agnostic.
    */
   function setConsentCookie(response: NextResponse): NextResponse {
-    response.cookies.set('flcn-consent-required', required ? '1' : '0', {
-      path: '/',
-      sameSite: 'lax',
+    response.cookies.set("flcn-consent-required", required ? "1" : "0", {
+      path: "/",
+      sameSite: "lax",
       httpOnly: false,
       maxAge: 60 * 60 * 24 * 180, // 180 days
     })
@@ -29,17 +29,17 @@ export async function proxy(request: NextRequest) {
 
   // Skip maintenance page, admin, API, and Next.js internals entirely
   if (
-    pathname.startsWith('/maintenance') ||
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/api') ||
-    pathname.startsWith('/_next')
+    pathname.startsWith("/maintenance") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/api") ||
+    pathname.startsWith("/_next")
   ) {
     return NextResponse.next()
   }
 
   // Logged-in users always bypass maintenance mode; still set the consent cookie
   // since the site layout (including the banner) renders for them too.
-  if (request.cookies.get('payload-token')) {
+  if (request.cookies.get("payload-token")) {
     return setConsentCookie(NextResponse.next())
   }
 
@@ -58,7 +58,7 @@ export async function proxy(request: NextRequest) {
           const mm = settings?.maintenanceMode as { enabled?: boolean | null } | null | undefined
           if (mm?.enabled) {
             // Maintenance page doesn't need the banner cookie
-            return NextResponse.redirect(new URL('/maintenance', request.url))
+            return NextResponse.redirect(new URL("/maintenance", request.url))
           }
         }
       } finally {
@@ -73,7 +73,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap).*)',
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap).*)"],
 }

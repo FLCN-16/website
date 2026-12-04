@@ -1,18 +1,20 @@
-import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
-import { draftMode } from 'next/headers'
-import { RichText } from '@payloadcms/richtext-lexical/react'
-import { getCachedPost, getPreviewPost, getCachedSiteSettings, getCachedAdjacentPosts } from '@/lib/data'
-import { WritingPost } from '@/components/sections/writing-post'
-import { richTextConverters } from '@/components/writing/richtext-converters'
-import { extractHeadings } from '@/lib/lexical-headings'
-import { JsonLd } from '@/components/structured-data/json-ld'
-import { graph, blogPostingNode, webPageNode, breadcrumbNode } from '@/lib/structured-data'
-import { createMetadata, resolveMetaImage } from '@/lib/metadata'
-import { normalizeTags, resolvePostCover } from '@/lib/posts'
-import { getPayloadClient } from '@/lib/payload'
-import { RefreshRouteOnSaveClient } from '@/components/refresh-route-on-save'
-import { buildIdentity } from '@/lib/site-identity'
+import type { Metadata } from "next"
+import { draftMode } from "next/headers"
+import { notFound } from "next/navigation"
+
+import { RichText } from "@payloadcms/richtext-lexical/react"
+
+import { RefreshRouteOnSaveClient } from "@/components/refresh-route-on-save"
+import { WritingPost } from "@/components/sections/writing-post"
+import { JsonLd } from "@/components/structured-data/json-ld"
+import { richTextConverters } from "@/components/writing/richtext-converters"
+import { getCachedAdjacentPosts, getCachedPost, getCachedSiteSettings, getPreviewPost } from "@/lib/data"
+import { extractHeadings } from "@/lib/lexical-headings"
+import { createMetadata, resolveMetaImage } from "@/lib/metadata"
+import { getPayloadClient } from "@/lib/payload"
+import { normalizeTags, resolvePostCover } from "@/lib/posts"
+import { buildIdentity } from "@/lib/site-identity"
+import { blogPostingNode, breadcrumbNode, graph, webPageNode } from "@/lib/structured-data"
 
 interface PostPageProps {
   params: Promise<{ slug: string }>
@@ -24,8 +26,8 @@ export const dynamicParams = true
 export async function generateStaticParams() {
   const payload = await getPayloadClient()
   const result = await payload.find({
-    collection: 'posts',
-    where: { status: { equals: 'published' } },
+    collection: "posts",
+    where: { status: { equals: "published" } },
     limit: 1000,
     depth: 0,
   })
@@ -34,14 +36,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
   const [{ slug }, { isEnabled: draft }] = await Promise.all([params, draftMode()])
-  const [post, settings] = await Promise.all([
-    draft ? getPreviewPost(slug) : getCachedPost(slug),
-    getCachedSiteSettings(),
-  ])
+  const [post, settings] = await Promise.all([draft ? getPreviewPost(slug) : getCachedPost(slug), getCachedSiteSettings()])
   if (!post) notFound()
   const identity = buildIdentity(settings)
   return createMetadata({
-    kind: 'WRITING',
+    kind: "WRITING",
     title: post.meta?.title || post.title,
     description: (post.meta?.description || post.excerpt) ?? undefined,
     image: resolveMetaImage(post.meta?.image),
@@ -63,10 +62,7 @@ export default async function PostPage({ params }: PostPageProps) {
 
   const tags = normalizeTags(post.tags)
 
-  const [settings, adjacent] = await Promise.all([
-    getCachedSiteSettings().catch(() => null),
-    getCachedAdjacentPosts(slug),
-  ])
+  const [settings, adjacent] = await Promise.all([getCachedSiteSettings().catch(() => null), getCachedAdjacentPosts(slug)])
 
   const identity = buildIdentity(settings)
 
@@ -78,33 +74,33 @@ export default async function PostPage({ params }: PostPageProps) {
 
   return (
     <>
-      <JsonLd data={graph([
-        blogPostingNode(identity, {
-          title: post.title,
-          slug,
-          excerpt: post.excerpt,
-          meta: post.meta,
-          cover: coverResolved ? { url: coverResolved.url } : null,
-          tags: tags,
-          publishedAt: post.publishedAt ?? undefined,
-          updatedAt: post.updatedAt,
-        }),
-        webPageNode(identity, {
-          path: `/writing/${slug}`,
-          name: post.title,
-          description: (post.meta?.description || post.excerpt) ?? undefined,
-          imageUrl,
-          breadcrumbId: crumbId,
-        }),
-        breadcrumbNode(identity, [
-          { name: 'Home', path: '/' },
-          { name: 'Writing', path: '/writing' },
-          { name: post.title },
-        ], `/writing/${slug}`),
-      ])} />
-      {draft && (
-        <RefreshRouteOnSaveClient serverURL={process.env.NEXT_PUBLIC_SITE_URL ?? ''} />
-      )}
+      <JsonLd
+        data={graph([
+          blogPostingNode(identity, {
+            title: post.title,
+            slug,
+            excerpt: post.excerpt,
+            meta: post.meta,
+            cover: coverResolved ? { url: coverResolved.url } : null,
+            tags: tags,
+            publishedAt: post.publishedAt ?? undefined,
+            updatedAt: post.updatedAt,
+          }),
+          webPageNode(identity, {
+            path: `/writing/${slug}`,
+            name: post.title,
+            description: (post.meta?.description || post.excerpt) ?? undefined,
+            imageUrl,
+            breadcrumbId: crumbId,
+          }),
+          breadcrumbNode(
+            identity,
+            [{ name: "Home", path: "/" }, { name: "Writing", path: "/writing" }, { name: post.title }],
+            `/writing/${slug}`,
+          ),
+        ])}
+      />
+      {draft && <RefreshRouteOnSaveClient serverURL={process.env.NEXT_PUBLIC_SITE_URL ?? ""} />}
       <WritingPost
         slug={slug}
         title={post.title}
@@ -117,10 +113,7 @@ export default async function PostPage({ params }: PostPageProps) {
         prev={adjacent.prev}
         next={adjacent.next}
       >
-        <RichText
-          data={post.body as Parameters<typeof RichText>[0]['data']}
-          converters={richTextConverters}
-        />
+        <RichText data={post.body as Parameters<typeof RichText>[0]["data"]} converters={richTextConverters} />
       </WritingPost>
     </>
   )

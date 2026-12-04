@@ -1,29 +1,30 @@
-import path from "path";
-import { fileURLToPath } from "url";
-import { buildConfig } from "payload";
-import { mongooseAdapter } from "@payloadcms/db-mongodb";
-import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import { CodeHighlightFeature } from "./features/code-highlight-feature";
-import { s3Storage } from "@payloadcms/storage-s3";
-import { resendAdapter } from "@payloadcms/email-resend";
-import { seoPlugin } from "@payloadcms/plugin-seo";
-import { searchPlugin } from "@payloadcms/plugin-search";
-import { formBuilderPlugin } from "@payloadcms/plugin-form-builder";
-import { mcpPlugin } from "@payloadcms/plugin-mcp";
-import { Users } from "./collections/Users";
-import { Posts } from "./collections/Posts";
-import { Media } from "./collections/Media";
-import { Work } from "./collections/Work";
-import { Projects } from "./collections/Projects";
-import { Timeline } from "./collections/Timeline";
-import { Education } from "./collections/Education";
-import { Certifications } from "./collections/Certifications";
-import { Pages } from "./collections/Pages";
-import { SiteSettings } from "./globals/SiteSettings";
-import { generatePreviewUrl } from "./lib/preview";
+import { mongooseAdapter } from "@payloadcms/db-mongodb"
+import { resendAdapter } from "@payloadcms/email-resend"
+import { formBuilderPlugin } from "@payloadcms/plugin-form-builder"
+import { mcpPlugin } from "@payloadcms/plugin-mcp"
+import { searchPlugin } from "@payloadcms/plugin-search"
+import { seoPlugin } from "@payloadcms/plugin-seo"
+import { lexicalEditor } from "@payloadcms/richtext-lexical"
+import { s3Storage } from "@payloadcms/storage-s3"
+import path from "path"
+import { buildConfig } from "payload"
+import { fileURLToPath } from "url"
 
-const filename = fileURLToPath(import.meta.url);
-const dirname = path.dirname(filename);
+import { Certifications } from "./collections/Certifications"
+import { Education } from "./collections/Education"
+import { Media } from "./collections/Media"
+import { Pages } from "./collections/Pages"
+import { Posts } from "./collections/Posts"
+import { Projects } from "./collections/Projects"
+import { Timeline } from "./collections/Timeline"
+import { Users } from "./collections/Users"
+import { Work } from "./collections/Work"
+import { CodeHighlightFeature } from "./features/code-highlight-feature"
+import { SiteSettings } from "./globals/SiteSettings"
+import { generatePreviewUrl } from "./lib/preview"
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
@@ -90,16 +91,16 @@ export default buildConfig({
     livePreview: {
       url: ({ data, collectionConfig }) => {
         return generatePreviewUrl({
-          collection: collectionConfig?.slug ?? '',
-          slug: String(data?.slug ?? ''),
+          collection: collectionConfig?.slug ?? "",
+          slug: String(data?.slug ?? ""),
           template: data?.template ? String(data.template) : undefined,
         })
       },
-      collections: ['posts', 'pages'],
+      collections: ["posts", "pages"],
       breakpoints: [
-        { label: 'Mobile', name: 'mobile', width: 375, height: 667 },
-        { label: 'Tablet', name: 'tablet', width: 768, height: 1024 },
-        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+        { label: "Mobile", name: "mobile", width: 375, height: 667 },
+        { label: "Tablet", name: "tablet", width: 768, height: 1024 },
+        { label: "Desktop", name: "desktop", width: 1440, height: 900 },
       ],
     },
   },
@@ -148,8 +149,8 @@ export default buildConfig({
       tabbedUI: true,
       generateTitle: ({ doc }) => (doc as { title?: string })?.title ?? "",
       generateDescription: ({ doc }) => {
-        const d = doc as { excerpt?: string; description?: string };
-        return d?.excerpt ?? d?.description ?? "";
+        const d = doc as { excerpt?: string; description?: string }
+        return d?.excerpt ?? d?.description ?? ""
       },
     }),
     searchPlugin({
@@ -160,12 +161,12 @@ export default buildConfig({
         projects: 10,
       },
       searchOverrides: {
-        admin: { group: 'Admin' },
+        admin: { group: "Admin" },
       },
     }),
     formBuilderPlugin({
       formOverrides: {
-        admin: { group: 'Admin' },
+        admin: { group: "Admin" },
         fields: ({ defaultFields }) => [
           ...defaultFields,
           {
@@ -198,7 +199,7 @@ export default buildConfig({
       },
       defaultToEmail: "hello@thefalcon.dev",
       formSubmissionOverrides: {
-        admin: { group: 'Admin' },
+        admin: { group: "Admin" },
       },
     }),
     mcpPlugin({
@@ -213,7 +214,7 @@ export default buildConfig({
         pages: { enabled: true },
       },
       globals: {
-        'site-settings': { enabled: true },
+        "site-settings": { enabled: true },
       },
     }),
   ],
@@ -226,4 +227,4 @@ export default buildConfig({
       fileSize: 5_000_000,
     },
   },
-});
+})

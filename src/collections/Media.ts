@@ -1,9 +1,9 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig } from "payload"
 
 export const Media: CollectionConfig = {
   slug: "media",
   admin: {
-    group: 'Media',
+    group: "Media",
   },
   access: {
     read: () => true,
@@ -17,4 +17,4 @@ export const Media: CollectionConfig = {
       type: "text",
     },
   ],
-};
+}

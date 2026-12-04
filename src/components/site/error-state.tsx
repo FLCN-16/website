@@ -1,23 +1,24 @@
-import Link from "next/link";
-import { RECOVERY_LINKS } from "@/lib/navigation";
+import Link from "next/link"
+
+import { RECOVERY_LINKS } from "@/lib/navigation"
 
 interface ErrorStateProps {
   /** Large mono status code, e.g. "404" / "500". */
-  code: string;
+  code: string
   /** Status-pill text, e.g. "NOT FOUND" / "SERVER ERROR". */
-  label: string;
+  label: string
   /** Pill dot color. 404 → muted, 500 → destructive red. */
-  tone?: "muted" | "destructive";
-  title: string;
-  message: string;
+  tone?: "muted" | "destructive"
+  title: string
+  message: string
   /** Button(s) for recovery actions. */
-  actions?: React.ReactNode;
+  actions?: React.ReactNode
   /** Render the "jump to" nav row (404s). */
-  showLinks?: boolean;
+  showLinks?: boolean
   /** Render name + role header (standalone pages without the rail). */
-  showIdentity?: boolean;
+  showIdentity?: boolean
   /** Site name shown in the identity header when showIdentity is true. */
-  siteName?: string;
+  siteName?: string
 }
 
 export function ErrorState({
@@ -29,9 +30,9 @@ export function ErrorState({
   actions,
   showLinks = false,
   showIdentity = false,
-  siteName = 'Portfolio',
+  siteName = "Portfolio",
 }: ErrorStateProps) {
-  const dotClass = tone === "destructive" ? "text-destructive" : "text-muted-foreground";
+  const dotClass = tone === "destructive" ? "text-destructive" : "text-muted-foreground"
 
   return (
     <div className="w-full max-w-lg flex flex-col gap-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
@@ -52,9 +53,7 @@ export function ErrorState({
       </div>
 
       {/* Large status code — the focal point */}
-      <span className="font-mono font-semibold tabular-nums tracking-tight leading-none text-foreground text-7xl md:text-8xl">
-        {code}
-      </span>
+      <span className="font-mono font-semibold tabular-nums tracking-tight leading-none text-foreground text-7xl md:text-8xl">{code}</span>
 
       {/* Heading + message */}
       <div className="flex flex-col gap-2">
@@ -88,5 +87,5 @@ export function ErrorState({
         </div>
       )}
     </div>
-  );
+  )
 }

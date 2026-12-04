@@ -1,35 +1,28 @@
 "use client"
 
 import { useState } from "react"
-import { useForm, Controller, useWatch } from "react-hook-form"
+
+import Link from "next/link"
+
 import { zodResolver } from "@hookform/resolvers/zod"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
-import { contactSchema, INQUIRY_OPTIONS, type ContactFormData } from "@/lib/schemas/contact"
 import { submitContact } from "@/actions/contact"
+import { FadeRise } from "@/components/anim/fade-rise"
 import { useSiteIdentity } from "@/components/providers/site-identity-provider"
-import { trackEvent } from "@/lib/analytics"
-
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import Link from "next/link"
-import { FadeRise } from "@/components/anim/fade-rise"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { trackEvent } from "@/lib/analytics"
+import { type ContactFormData, contactSchema, INQUIRY_OPTIONS } from "@/lib/schemas/contact"
 import { cn } from "@/lib/utils"
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
-  return (
-    <p className="mt-1 font-mono text-xs text-destructive">{message}</p>
-  )
+  return <p className="mt-1 font-mono text-xs text-destructive">{message}</p>
 }
 
 export function ContactFormSection() {
@@ -42,7 +35,10 @@ export function ContactFormSection() {
     { label: "TIMEZONE", value: identity.timezone },
     // Not the nav badge: this row must stay truthful when the flag is off,
     // so it shows the CMS label only while available (the badge itself hides).
-    { label: "STATUS", value: identity.status.available ? identity.status.label : "NOT AVAILABLE" },
+    {
+      label: "STATUS",
+      value: identity.status.available ? identity.status.label : "NOT AVAILABLE",
+    },
     { label: "RESPONSE", value: "~24 hours" },
     { label: "PREFERRED", value: "Email / This form" },
   ] as const
@@ -61,25 +57,37 @@ export function ContactFormSection() {
   const CHAR_MAX = 2000
   const TOKEN_MAX = Math.round(CHAR_MAX / 4)
   const tokenCount = Math.round(messageValue.length / 4)
-  const ctxPct = tokenCount > 0 ? (tokenCount / TOKEN_MAX * 100).toFixed(1) : "0.0"
+  const ctxPct = tokenCount > 0 ? ((tokenCount / TOKEN_MAX) * 100).toFixed(1) : "0.0"
 
   async function onSubmit(data: ContactFormData) {
     setIsPending(true)
     try {
       const result = await submitContact(data)
       if (result.ok) {
-        trackEvent({ event: 'generate_lead', form_source: 'contact', inquiry_type: data.inquiry })
+        trackEvent({
+          event: "generate_lead",
+          form_source: "contact",
+          inquiry_type: data.inquiry,
+        })
         toast.success("Message sent. I'll be in touch soon.")
         reset()
         // Increment key to remount the form — forces Radix Select back to placeholder
         setFormKey((k) => k + 1)
       } else {
         toast.error(result.error ?? "Something went wrong. Please try again.")
-        trackEvent({ event: 'form_error', form_source: 'contact', error_message: result.error ?? 'Unknown error' })
+        trackEvent({
+          event: "form_error",
+          form_source: "contact",
+          error_message: result.error ?? "Unknown error",
+        })
       }
     } catch {
       toast.error("Network error. Please check your connection and try again.")
-      trackEvent({ event: 'form_error', form_source: 'contact', error_message: 'Network error' })
+      trackEvent({
+        event: "form_error",
+        form_source: "contact",
+        error_message: "Network error",
+      })
     } finally {
       setIsPending(false)
     }
@@ -90,12 +98,8 @@ export function ContactFormSection() {
       <section className="py-16 md:py-28">
         {/* Header */}
         <div className="mb-12 md:mb-16">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">
-            Get In Touch
-          </p>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-4">
-            Let&apos;s talk.
-          </h1>
+          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">Get In Touch</p>
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-4">Let&apos;s talk.</h1>
           <p className="text-muted-foreground text-base max-w-md">
             Have a project, role, or idea? Fill out the form and I&apos;ll get back within 24 hours.
           </p>
@@ -121,28 +125,19 @@ export function ContactFormSection() {
             </svg>
 
             <div className="p-6">
-              <p className="text-muted-foreground text-xs uppercase tracking-widest mb-5">
-                Node Status
-              </p>
+              <p className="text-muted-foreground text-xs uppercase tracking-widest mb-5">Node Status</p>
               <div className="space-y-4">
                 {NODE_STATS.map(({ label, value }) => (
                   <div key={label} className="flex flex-col gap-0.5">
-                    <span className="text-muted-foreground/50 text-xs uppercase tracking-widest">
-                      {label}
-                    </span>
+                    <span className="text-muted-foreground/50 text-xs uppercase tracking-widest">{label}</span>
                     <span className="text-foreground text-sm">{value}</span>
                   </div>
                 ))}
               </div>
 
               <div className="mt-6 pt-5 border-t border-border">
-                <p className="text-muted-foreground/50 text-xs uppercase tracking-widest mb-1.5">
-                  Direct Email
-                </p>
-                <a
-                  href={`mailto:${identity.email}`}
-                  className="text-foreground text-sm hover:text-primary transition-colors break-all"
-                >
+                <p className="text-muted-foreground/50 text-xs uppercase tracking-widest mb-1.5">Direct Email</p>
+                <a href={`mailto:${identity.email}`} className="text-foreground text-sm hover:text-primary transition-colors break-all">
                   {identity.email}
                 </a>
               </div>
@@ -153,12 +148,7 @@ export function ContactFormSection() {
           <form key={formKey} onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5 order-first lg:order-last">
             {/* Honeypot — hidden from real users, visible to bots */}
             <div className="absolute -left-[9999px] -top-[9999px] overflow-hidden" aria-hidden="true">
-              <input
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                {...register("_honeypot")}
-              />
+              <input type="text" tabIndex={-1} autoComplete="off" {...register("_honeypot")} />
             </div>
 
             {/* Name + Email — side-by-side on xl */}
@@ -241,10 +231,16 @@ export function ContactFormSection() {
               />
               <div className="flex items-center justify-between mt-1">
                 <FieldError message={errors.message?.message} />
-                <p className={cn(
-                  "font-mono text-[10px] tabular-nums ml-auto",
-                  tokenCount >= TOKEN_MAX ? "text-destructive" : tokenCount > TOKEN_MAX * 0.9 ? "text-amber-500" : "text-muted-foreground/50"
-                )}>
+                <p
+                  className={cn(
+                    "font-mono text-[10px] tabular-nums ml-auto",
+                    tokenCount >= TOKEN_MAX
+                      ? "text-destructive"
+                      : tokenCount > TOKEN_MAX * 0.9
+                        ? "text-amber-500"
+                        : "text-muted-foreground/50",
+                  )}
+                >
                   ~{tokenCount} tok · {ctxPct}% of {TOKEN_MAX} tok
                 </p>
               </div>
@@ -254,7 +250,16 @@ export function ContactFormSection() {
               <Button type="submit" disabled={isPending} size="lg" className="flex-1">
                 {isPending ? "Sending…" : "Send Message"}
               </Button>
-              <Button type="button" variant="outline" size="lg" disabled={isPending} onClick={() => { reset(); setFormKey((k) => k + 1) }}>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                disabled={isPending}
+                onClick={() => {
+                  reset()
+                  setFormKey((k) => k + 1)
+                }}
+              >
                 Reset
               </Button>
             </div>
@@ -264,8 +269,8 @@ export function ContactFormSection() {
                 By sending, you agree to the{" "}
                 <Link href="/legal/privacy" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
                   Privacy Policy
-                </Link>
-                {" "}and{" "}
+                </Link>{" "}
+                and{" "}
                 <Link href="/legal/terms" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
                   Terms
                 </Link>
@@ -273,7 +278,6 @@ export function ContactFormSection() {
               </p>
             </div>
           </form>
-
         </div>
       </section>
     </FadeRise>

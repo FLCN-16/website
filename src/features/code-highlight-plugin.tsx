@@ -1,8 +1,9 @@
-'use client'
+"use client"
 
-import { registerCodeHighlighting } from '@lexical/code-prism'
-import { useLexicalComposerContext } from '@payloadcms/richtext-lexical/lexical/react/LexicalComposerContext'
-import { useEffect } from 'react'
+import { useEffect } from "react"
+
+import { registerCodeHighlighting } from "@lexical/code-prism"
+import { useLexicalComposerContext } from "@payloadcms/richtext-lexical/lexical/react/LexicalComposerContext"
 
 export function CodeHighlightPlugin() {
   const [editor] = useLexicalComposerContext()

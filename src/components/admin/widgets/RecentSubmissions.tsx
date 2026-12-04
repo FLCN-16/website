@@ -1,7 +1,10 @@
-import React from 'react'
-import Link from 'next/link'
-import type { PayloadRequest } from 'payload'
-import './widgets.css'
+import React from "react"
+
+import Link from "next/link"
+
+import type { PayloadRequest } from "payload"
+
+import "./widgets.css"
 
 type SubmissionField = { field?: string | null; value?: string | null }
 
@@ -16,16 +19,20 @@ type Props = {
 }
 
 const INQUIRY_LABELS: Record<string, string> = {
-  project: 'New Project',
-  consulting: 'Consulting',
-  fulltime: 'Full-time Role',
-  other: 'Other',
+  project: "New Project",
+  consulting: "Consulting",
+  fulltime: "Full-time Role",
+  other: "Other",
 }
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+})
 
 const formatDate = (value?: string | null) => {
-  if (!value) return ''
+  if (!value) return ""
   return dateFormatter.format(new Date(value))
 }
 
@@ -35,9 +42,9 @@ function getField(fields: SubmissionField[] | null | undefined, name: string) {
 
 export default async function RecentSubmissions({ req }: Props) {
   const { docs } = await req.payload.find({
-    collection: 'form-submissions',
+    collection: "form-submissions",
     limit: 5,
-    sort: '-createdAt',
+    sort: "-createdAt",
     depth: 0,
   })
 
@@ -56,23 +63,19 @@ export default async function RecentSubmissions({ req }: Props) {
       ) : (
         <ul className="flcn-list">
           {submissions.map((submission) => {
-            const name = getField(submission.submissionData, 'name')
-            const email = getField(submission.submissionData, 'email')
-            const inquiry = getField(submission.submissionData, 'inquiry')
+            const name = getField(submission.submissionData, "name")
+            const email = getField(submission.submissionData, "email")
+            const inquiry = getField(submission.submissionData, "inquiry")
             return (
               <li key={submission.id} className="flcn-list__item">
                 <Link className="flcn-list__link" href={`/admin/collections/form-submissions/${submission.id}`}>
                   <span className="flcn-list__main">
                     <span className="flcn-list__title">
-                      {name ?? '—'} · {email ?? '—'}
+                      {name ?? "—"} · {email ?? "—"}
                     </span>
                     <span className="flcn-list__meta">{formatDate(submission.createdAt)}</span>
                   </span>
-                  {inquiry && (
-                    <span className="flcn-pill flcn-pill--neutral">
-                      {INQUIRY_LABELS[inquiry] ?? inquiry}
-                    </span>
-                  )}
+                  {inquiry && <span className="flcn-pill flcn-pill--neutral">{INQUIRY_LABELS[inquiry] ?? inquiry}</span>}
                 </Link>
               </li>
             )

@@ -1,13 +1,13 @@
-import { defineConfig } from 'vitest/config'
-import path from 'path'
+import path from "path"
+import { defineConfig } from "vitest/config"
 
 export default defineConfig({
   test: {
-    environment: process.env.VITEST_ENV === 'jsdom' ? 'jsdom' : 'node',
+    environment: process.env.VITEST_ENV === "jsdom" ? "jsdom" : "node",
   },
   resolve: {
     alias: {
-      '@': path.resolve(import.meta.dirname, 'src'),
+      "@": path.resolve(import.meta.dirname, "src"),
     },
   },
 })

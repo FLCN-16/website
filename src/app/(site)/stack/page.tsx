@@ -1,20 +1,20 @@
-import { StackSection } from "@/components/sections/stack-section"
 import { StackMatrix } from "@/components/sections/stack-matrix"
+import { StackSection } from "@/components/sections/stack-section"
 import { stack } from "@/content/stack"
-import { createMetadata } from "@/lib/metadata"
 import { getCachedSiteSettings } from "@/lib/data"
+import { createMetadata } from "@/lib/metadata"
 import { buildIdentity } from "@/lib/site-identity"
 
-export const dynamic = 'force-static'
+export const dynamic = "force-static"
 
 export async function generateMetadata() {
   const settings = await getCachedSiteSettings()
   const identity = buildIdentity(settings)
   return createMetadata({
-    kind: 'STACK',
+    kind: "STACK",
     title: "Stack",
     description: stack.intro,
-    path: '/stack',
+    path: "/stack",
     identity,
   })
 }

@@ -1,0 +1,19 @@
+{
+  "plugins": ["@trivago/prettier-plugin-sort-imports"],
+  "importOrder": [
+    "^node:",
+    "^react(?:/.*)?$",
+    "^next(?:/.*)?$",
+    "<THIRD_PARTY_MODULES>",
+    "^@/.*$",
+    "^.+\\.(?:css|scss|sass)$",
+    "^[./].*"
+  ],
+  "importOrderSeparation": true,
+  "importOrderSortSpecifiers": true,
+  "importOrderCaseInsensitive": true,
+  "printWidth": 140,
+  "semi": false,
+  "singleQuote": false,
+  "trailingComma": "all"
+}

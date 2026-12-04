@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react"
+import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react"
+
 import type { ProjectEntry } from "@/lib/types"
 
 interface DeferredProjectsCarouselProps {
@@ -10,10 +11,7 @@ interface DeferredProjectsCarouselProps {
 
 type ProjectsCarouselComponent = ComponentType<{ projects: ProjectEntry[] }>
 
-export function DeferredProjectsCarousel({
-  projects,
-  fallback,
-}: DeferredProjectsCarouselProps) {
+export function DeferredProjectsCarousel({ projects, fallback }: DeferredProjectsCarouselProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [Carousel, setCarousel] = useState<ProjectsCarouselComponent | null>(null)
 
@@ -45,7 +43,7 @@ export function DeferredProjectsCarousel({
           void loadCarousel()
         }
       },
-      { rootMargin: "500px 0px" }
+      { rootMargin: "500px 0px" },
     )
     observer.observe(container)
 
@@ -55,9 +53,5 @@ export function DeferredProjectsCarousel({
     }
   }, [])
 
-  return (
-    <div ref={containerRef}>
-      {Carousel ? <Carousel projects={projects} /> : fallback}
-    </div>
-  )
+  return <div ref={containerRef}>{Carousel ? <Carousel projects={projects} /> : fallback}</div>
 }

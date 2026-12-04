@@ -1,7 +1,10 @@
-import React from 'react'
-import Link from 'next/link'
-import type { PayloadRequest } from 'payload'
-import './widgets.css'
+import React from "react"
+
+import Link from "next/link"
+
+import type { PayloadRequest } from "payload"
+
+import "./widgets.css"
 
 type Props = {
   req: PayloadRequest
@@ -11,27 +14,46 @@ export default async function ContentStats({ req }: Props) {
   const { payload } = req
 
   const [posts, drafts, projects, work, pages, media, submissions] = await Promise.all([
-    payload.count({ collection: 'posts' }),
-    payload.count({ collection: 'posts', where: { status: { equals: 'draft' } } }),
-    payload.count({ collection: 'projects' }),
-    payload.count({ collection: 'work' }),
-    payload.count({ collection: 'pages' }),
-    payload.count({ collection: 'media' }),
-    payload.count({ collection: 'form-submissions' }),
+    payload.count({ collection: "posts" }),
+    payload.count({
+      collection: "posts",
+      where: { status: { equals: "draft" } },
+    }),
+    payload.count({ collection: "projects" }),
+    payload.count({ collection: "work" }),
+    payload.count({ collection: "pages" }),
+    payload.count({ collection: "media" }),
+    payload.count({ collection: "form-submissions" }),
   ])
 
   const stats = [
     {
-      label: 'Posts',
+      label: "Posts",
       count: posts.totalDocs,
-      sub: drafts.totalDocs > 0 ? `${drafts.totalDocs} draft${drafts.totalDocs === 1 ? '' : 's'}` : undefined,
-      href: '/admin/collections/posts',
+      sub: drafts.totalDocs > 0 ? `${drafts.totalDocs} draft${drafts.totalDocs === 1 ? "" : "s"}` : undefined,
+      href: "/admin/collections/posts",
     },
-    { label: 'Projects', count: projects.totalDocs, href: '/admin/collections/projects' },
-    { label: 'Work', count: work.totalDocs, href: '/admin/collections/work' },
-    { label: 'Pages', count: pages.totalDocs, href: '/admin/collections/pages' },
-    { label: 'Media', count: media.totalDocs, href: '/admin/collections/media' },
-    { label: 'Inquiries', count: submissions.totalDocs, href: '/admin/collections/form-submissions' },
+    {
+      label: "Projects",
+      count: projects.totalDocs,
+      href: "/admin/collections/projects",
+    },
+    { label: "Work", count: work.totalDocs, href: "/admin/collections/work" },
+    {
+      label: "Pages",
+      count: pages.totalDocs,
+      href: "/admin/collections/pages",
+    },
+    {
+      label: "Media",
+      count: media.totalDocs,
+      href: "/admin/collections/media",
+    },
+    {
+      label: "Inquiries",
+      count: submissions.totalDocs,
+      href: "/admin/collections/form-submissions",
+    },
   ]
 
   return (

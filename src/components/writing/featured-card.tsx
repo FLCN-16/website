@@ -1,8 +1,9 @@
-import Link from "next/link"
 import Image from "next/image"
+import Link from "next/link"
+
 import { Badge } from "@/components/ui/badge"
-import { cn } from "@/lib/utils"
 import type { Post } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 function formatDate(iso?: string | null) {
   if (!iso) return "—"
@@ -31,7 +32,9 @@ export function FeaturedCard({ post, wide = false, className }: FeaturedCardProp
       {post.cover ? (
         <>
           {/* Full-width hero image */}
-          <div className={cn("relative overflow-hidden bg-muted", wide ? "aspect-[4/3] md:aspect-[21/9]" : "aspect-[4/3] md:aspect-[16/9]")}>
+          <div
+            className={cn("relative overflow-hidden bg-muted", wide ? "aspect-[4/3] md:aspect-[21/9]" : "aspect-[4/3] md:aspect-[16/9]")}
+          >
             <Image
               src={post.cover.url}
               alt={post.cover.alt ?? post.title}
@@ -51,9 +54,7 @@ export function FeaturedCard({ post, wide = false, className }: FeaturedCardProp
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                   <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
                 </span>
-                <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-white/80">
-                  Featured
-                </p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-white/80">Featured</p>
               </div>
 
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
@@ -63,9 +64,7 @@ export function FeaturedCard({ post, wide = false, className }: FeaturedCardProp
                   </h2>
                   {post.excerpt && (
                     <div className="hidden md:block">
-                      <p className="text-sm text-white/65 leading-relaxed line-clamp-3 max-w-2xl">
-                        {post.excerpt}
-                      </p>
+                      <p className="text-sm text-white/65 leading-relaxed line-clamp-3 max-w-2xl">{post.excerpt}</p>
                     </div>
                   )}
                 </div>
@@ -73,15 +72,11 @@ export function FeaturedCard({ post, wide = false, className }: FeaturedCardProp
                 {/* Meta — right-aligned on desktop */}
                 <div className="flex md:flex-col md:items-end gap-3 shrink-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-xs text-white/55">
-                      {formatDate(post.publishedAt)}
-                    </span>
+                    <span className="font-mono text-xs text-white/55">{formatDate(post.publishedAt)}</span>
                     {post.readingTime && (
                       <>
                         <span className="text-white/35 text-xs">·</span>
-                        <span className="font-mono text-xs text-white/55">
-                          {post.readingTime} min read
-                        </span>
+                        <span className="font-mono text-xs text-white/55">{post.readingTime} min read</span>
                       </>
                     )}
                   </div>
@@ -121,25 +116,17 @@ export function FeaturedCard({ post, wide = false, className }: FeaturedCardProp
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                 <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
               </span>
-              <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                Featured
-              </p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Featured</p>
             </div>
 
-            <h2 className="font-sans text-xl font-bold tracking-tight leading-tight text-foreground mb-2 line-clamp-2">
-              {post.title}
-            </h2>
+            <h2 className="font-sans text-xl font-bold tracking-tight leading-tight text-foreground mb-2 line-clamp-2">{post.title}</h2>
 
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
-              <span className="font-mono text-xs text-muted-foreground">
-                {formatDate(post.publishedAt)}
-              </span>
+              <span className="font-mono text-xs text-muted-foreground">{formatDate(post.publishedAt)}</span>
               {post.readingTime && (
                 <>
                   <span className="text-muted-foreground/40 text-xs">·</span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {post.readingTime} min read
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{post.readingTime} min read</span>
                 </>
               )}
             </div>
@@ -160,9 +147,7 @@ export function FeaturedCard({ post, wide = false, className }: FeaturedCardProp
         <div className="flex flex-col gap-5 p-6 md:p-8 bg-card">
           <div className="flex items-center gap-2">
             <span className="size-1.5 rounded-full bg-primary shrink-0" />
-            <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-              Featured
-            </p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Featured</p>
           </div>
           <div>
             <h2 className="font-sans text-2xl md:text-3xl font-bold tracking-tight leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2">
@@ -171,21 +156,15 @@ export function FeaturedCard({ post, wide = false, className }: FeaturedCardProp
           </div>
           {post.excerpt && (
             <div>
-              <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
-                {post.excerpt}
-              </p>
+              <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">{post.excerpt}</p>
             </div>
           )}
           <div className="flex items-center gap-1.5 pt-4 border-t border-border/60">
-            <span className="font-mono text-xs text-muted-foreground">
-              {formatDate(post.publishedAt)}
-            </span>
+            <span className="font-mono text-xs text-muted-foreground">{formatDate(post.publishedAt)}</span>
             {post.readingTime && (
               <>
                 <span className="text-muted-foreground/40 text-xs">·</span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {post.readingTime} min read
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">{post.readingTime} min read</span>
               </>
             )}
           </div>
@@ -200,9 +179,7 @@ export function FeaturedCard({ post, wide = false, className }: FeaturedCardProp
             </div>
           )}
 
-          <span className="font-mono text-xs text-primary mt-1">
-            Read article →
-          </span>
+          <span className="font-mono text-xs text-primary mt-1">Read article →</span>
         </div>
       )}
     </Link>

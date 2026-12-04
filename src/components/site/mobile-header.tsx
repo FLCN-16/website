@@ -1,21 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { Menu01Icon, Download01Icon } from "@hugeicons/core-free-icons"
-import { Button } from "@/components/ui/button"
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from "@/components/ui/sheet"
-import { ThemeToggle } from "@/components/site/theme-toggle"
-import { NavLinks } from "@/components/site/nav-links"
-import { AvailabilityPill } from "@/components/site/availability-pill"
+
 import Link from "next/link"
+
+import { Download01Icon, Menu01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+
 import { useSiteIdentity } from "@/components/providers/site-identity-provider"
-import { trackEvent } from "@/lib/analytics"
+import { AvailabilityPill } from "@/components/site/availability-pill"
 import { Logo } from "@/components/site/logo"
+import { NavLinks } from "@/components/site/nav-links"
+import { ThemeToggle } from "@/components/site/theme-toggle"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { trackEvent } from "@/lib/analytics"
 
 export function MobileHeader() {
   const identity = useSiteIdentity()
@@ -37,12 +36,8 @@ export function MobileHeader() {
         <SheetContent side="left" className="w-[260px] p-6 flex flex-col gap-4">
           {/* Identity */}
           <div className="flex flex-col gap-1 pt-2">
-            <span className="font-sans text-lg font-semibold tracking-tight text-foreground">
-              {identity.name}
-            </span>
-            <span className="font-mono text-xs text-muted-foreground">
-              {identity.role}
-            </span>
+            <span className="font-sans text-lg font-semibold tracking-tight text-foreground">{identity.name}</span>
+            <span className="font-mono text-xs text-muted-foreground">{identity.role}</span>
           </div>
 
           {/* Status pill — hidden when the CMS availability flag is off */}
@@ -58,7 +53,13 @@ export function MobileHeader() {
                 <a
                   href={resumeUrl}
                   download
-                  onClick={() => trackEvent({ event: 'file_download', file_name: resumeUrl.split('/').pop() ?? 'resume', location: 'mobile_menu' })}
+                  onClick={() =>
+                    trackEvent({
+                      event: "file_download",
+                      file_name: resumeUrl.split("/").pop() ?? "resume",
+                      location: "mobile_menu",
+                    })
+                  }
                   className="group inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
                 >
                   <HugeiconsIcon
@@ -74,10 +75,10 @@ export function MobileHeader() {
             {/* Rail parity: location and copyright live on desktop rail, so they
                 appear here too — no fact is desktop-only below lg */}
             <span className="font-mono text-xs text-muted-foreground">
-              {identity.location.split(',')[0].toUpperCase()} · {identity.timezone}
+              {identity.location.split(",")[0].toUpperCase()} · {identity.timezone}
             </span>
             <span className="font-mono text-xs text-muted-foreground">
-              © {new Date().getFullYear()} {identity.url.replace('https://', '').toUpperCase()}
+              © {new Date().getFullYear()} {identity.url.replace("https://", "").toUpperCase()}
             </span>
           </div>
         </SheetContent>

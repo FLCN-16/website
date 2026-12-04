@@ -4,7 +4,6 @@
  *
  * Run: pnpm seed:data-request-form
  */
-
 import { readFileSync } from "fs"
 import { resolve } from "path"
 
@@ -17,7 +16,10 @@ function loadEnvLocal() {
       const eqIdx = trimmed.indexOf("=")
       if (eqIdx === -1) continue
       const key = trimmed.slice(0, eqIdx).trim()
-      const val = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, "")
+      const val = trimmed
+        .slice(eqIdx + 1)
+        .trim()
+        .replace(/^["']|["']$/g, "")
       if (key && !process.env[key]) process.env[key] = val
     }
   } catch {
@@ -31,7 +33,7 @@ async function main() {
   console.log("Connecting to Payload…")
   const { getPayload } = await import("payload")
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { default: config } = await import("../payload.config") as any
+  const { default: config } = (await import("../payload.config")) as any
   const payload = await getPayload({ config })
 
   const existing = await payload.find({
@@ -60,7 +62,17 @@ async function main() {
           children: [
             {
               type: "paragraph",
-              children: [{ type: "text", text: "Your request has been received. You will receive a confirmation email and a response within 30 days.", version: 1, format: 0, detail: 0, mode: "normal", style: "" }],
+              children: [
+                {
+                  type: "text",
+                  text: "Your request has been received. You will receive a confirmation email and a response within 30 days.",
+                  version: 1,
+                  format: 0,
+                  detail: 0,
+                  mode: "normal",
+                  style: "",
+                },
+              ],
               direction: "ltr",
               format: "",
               indent: 0,
@@ -101,7 +113,10 @@ async function main() {
             { label: "Export my data (Art. 20)", value: "portability" },
             { label: "Object to processing (Art. 21)", value: "objection" },
             { label: "Withdraw consent (Art. 7)", value: "withdraw-consent" },
-            { label: "Automated decisions / Other (Art. 22)", value: "automated-decision" },
+            {
+              label: "Automated decisions / Other (Art. 22)",
+              value: "automated-decision",
+            },
           ],
         },
         {

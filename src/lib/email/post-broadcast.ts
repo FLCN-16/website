@@ -2,12 +2,13 @@
  * Sends a Resend Broadcast to the subscriber audience when a post is published.
  * Called fire-and-forget from the Posts afterChange hook — never throws into the caller.
  */
-import { Resend } from "resend"
 import type { Payload } from "payload"
-import { mapPayloadPost, normalizeTags } from "@/lib/posts"
-import { getCachedSiteSettings } from "@/lib/data"
-import { buildIdentity } from "@/lib/site-identity"
+import { Resend } from "resend"
+
 import { PostBroadcast } from "@/emails/post-broadcast"
+import { getCachedSiteSettings } from "@/lib/data"
+import { mapPayloadPost, normalizeTags } from "@/lib/posts"
+import { buildIdentity } from "@/lib/site-identity"
 
 interface SendPostBroadcastArgs {
   doc: any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -19,9 +20,7 @@ export async function sendPostBroadcast({ doc, payload }: SendPostBroadcastArgs)
     const apiKey = process.env.RESEND_API_KEY
     const segmentId = process.env.RESEND_SEGMENT_ID
     if (!apiKey || !segmentId) {
-      payload.logger.warn(
-        "[post-broadcast] Missing RESEND_API_KEY or RESEND_SEGMENT_ID — skipping broadcast.",
-      )
+      payload.logger.warn("[post-broadcast] Missing RESEND_API_KEY or RESEND_SEGMENT_ID — skipping broadcast.")
       return
     }
 
@@ -46,10 +45,7 @@ export async function sendPostBroadcast({ doc, payload }: SendPostBroadcastArgs)
     const recentRes = await payload.find({
       collection: "posts",
       where: {
-        and: [
-          { status: { equals: "published" } },
-          { slug: { not_equals: hero.slug } },
-        ],
+        and: [{ status: { equals: "published" } }, { slug: { not_equals: hero.slug } }],
       },
       sort: "-publishedAt",
       limit: 3,
@@ -106,9 +102,7 @@ export async function sendPostBroadcast({ doc, payload }: SendPostBroadcastArgs)
       return
     }
 
-    payload.logger.info(
-      `[post-broadcast] Broadcast ${created.data.id} sent for post "${hero.slug}".`,
-    )
+    payload.logger.info(`[post-broadcast] Broadcast ${created.data.id} sent for post "${hero.slug}".`)
   } catch (err) {
     try {
       payload.logger.error({ msg: "[post-broadcast] Unexpected error", err })

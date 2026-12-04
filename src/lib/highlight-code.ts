@@ -14,27 +14,26 @@
 //
 // Prism emits `<span class="token …">` markup whose classes are styled by the
 // `.token.*` rules in app/globals.css.
-import Prism from "prismjs";
-
+import Prism from "prismjs"
+import "prismjs/components/prism-bash.js"
+import "prismjs/components/prism-clike.js"
+import "prismjs/components/prism-css.js"
+import "prismjs/components/prism-diff.js"
+import "prismjs/components/prism-go.js"
+import "prismjs/components/prism-javascript.js"
+import "prismjs/components/prism-json.js"
+import "prismjs/components/prism-jsx.js"
+import "prismjs/components/prism-markdown.js"
 // Grammars, imported in dependency order. Prism core already includes markup,
 // css, clike and javascript; the rest are loaded explicitly. typescript
 // extends javascript; jsx extends markup+javascript; tsx extends jsx+typescript.
-import "prismjs/components/prism-markup.js";
-import "prismjs/components/prism-css.js";
-import "prismjs/components/prism-clike.js";
-import "prismjs/components/prism-javascript.js";
-import "prismjs/components/prism-typescript.js";
-import "prismjs/components/prism-jsx.js";
-import "prismjs/components/prism-tsx.js";
-import "prismjs/components/prism-json.js";
-import "prismjs/components/prism-bash.js";
-import "prismjs/components/prism-python.js";
-import "prismjs/components/prism-yaml.js";
-import "prismjs/components/prism-markdown.js";
-import "prismjs/components/prism-sql.js";
-import "prismjs/components/prism-go.js";
-import "prismjs/components/prism-rust.js";
-import "prismjs/components/prism-diff.js";
+import "prismjs/components/prism-markup.js"
+import "prismjs/components/prism-python.js"
+import "prismjs/components/prism-rust.js"
+import "prismjs/components/prism-sql.js"
+import "prismjs/components/prism-tsx.js"
+import "prismjs/components/prism-typescript.js"
+import "prismjs/components/prism-yaml.js"
 
 const ALIASES: Record<string, string> = {
   ts: "typescript",
@@ -51,13 +50,10 @@ const ALIASES: Record<string, string> = {
   html: "markup",
   xml: "markup",
   svg: "markup",
-};
+}
 
 function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 }
 
 /**
@@ -65,18 +61,18 @@ function escapeHtml(value: string): string {
  * none is available (unknown/unsupported/empty -> render as plain text).
  */
 export function normalizeLanguage(lang?: string): string {
-  if (!lang) return "";
-  const lower = lang.trim().toLowerCase();
-  if (!lower) return "";
-  const resolved = ALIASES[lower] ?? lower;
-  return Prism.languages[resolved] ? resolved : "";
+  if (!lang) return ""
+  const lower = lang.trim().toLowerCase()
+  if (!lower) return ""
+  const resolved = ALIASES[lower] ?? lower
+  return Prism.languages[resolved] ? resolved : ""
 }
 
 export interface HighlightedCode {
   /** HTML to place inside `<code>` via dangerouslySetInnerHTML. Always escaped. */
-  html: string;
+  html: string
   /** Resolved Prism language id, or "" when unhighlighted. */
-  language: string;
+  language: string
 }
 
 /**
@@ -85,17 +81,17 @@ export interface HighlightedCode {
  * inject — Prism escapes the source, and the fallback escapes it manually.
  */
 export function highlightCode(code: string, lang?: string): HighlightedCode {
-  const language = normalizeLanguage(lang);
+  const language = normalizeLanguage(lang)
   if (!language) {
-    return { html: escapeHtml(code), language: "" };
+    return { html: escapeHtml(code), language: "" }
   }
-  const html = Prism.highlight(code, Prism.languages[language], language);
-  return { html, language };
+  const html = Prism.highlight(code, Prism.languages[language], language)
+  return { html, language }
 }
 
 interface LexicalCodeChild {
-  type?: string;
-  text?: string;
+  type?: string
+  text?: string
 }
 
 /**
@@ -104,12 +100,12 @@ interface LexicalCodeChild {
  * content may use `linebreak` nodes between text/`code-highlight` nodes.
  */
 export function lexicalCodeText(node: { children?: LexicalCodeChild[] }): string {
-  const children = node?.children;
-  if (!Array.isArray(children)) return "";
-  let out = "";
+  const children = node?.children
+  if (!Array.isArray(children)) return ""
+  let out = ""
   for (const child of children) {
-    if (child?.type === "linebreak") out += "\n";
-    else if (typeof child?.text === "string") out += child.text;
+    if (child?.type === "linebreak") out += "\n"
+    else if (typeof child?.text === "string") out += child.text
   }
-  return out;
+  return out
 }

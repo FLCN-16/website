@@ -1,13 +1,4 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from "react-email"
+import { Body, Container, Head, Heading, Html, Preview, Section, Text } from "react-email"
 
 interface DataRequestConfirmationProps {
   name: string
@@ -79,9 +70,8 @@ export function DataRequestConfirmation({ name, requestType }: DataRequestConfir
                 margin: "0 0 16px",
               }}
             >
-              I&apos;ve received your <strong>{requestType}</strong> data subject
-              request and will respond within <strong>30 days</strong> as required
-              by GDPR Art. 12.
+              I&apos;ve received your <strong>{requestType}</strong> data subject request and will respond within <strong>30 days</strong>{" "}
+              as required by GDPR Art. 12.
             </Text>
             <Text
               style={{
@@ -92,8 +82,8 @@ export function DataRequestConfirmation({ name, requestType }: DataRequestConfir
                 margin: "0 0 16px",
               }}
             >
-              In some cases I may need to verify your identity before fulfilling the
-              request — if so, I&apos;ll be in touch to confirm a few details.
+              In some cases I may need to verify your identity before fulfilling the request — if so, I&apos;ll be in touch to confirm a few
+              details.
             </Text>
             <Text
               style={{
@@ -104,16 +94,11 @@ export function DataRequestConfirmation({ name, requestType }: DataRequestConfir
                 margin: "0 0 24px",
               }}
             >
-              If you have any questions in the meantime, you can reach me directly
-              at{" "}
-              <a
-                href="mailto:hello@thefalcon.dev"
-                style={{ color: "#111111", fontWeight: "600" }}
-              >
+              If you have any questions in the meantime, you can reach me directly at{" "}
+              <a href="mailto:hello@thefalcon.dev" style={{ color: "#111111", fontWeight: "600" }}>
                 hello@thefalcon.dev
               </a>
-              . You also have the right to lodge a complaint with your local data
-              protection supervisory authority at any time.
+              . You also have the right to lodge a complaint with your local data protection supervisory authority at any time.
             </Text>
             <Text
               style={{

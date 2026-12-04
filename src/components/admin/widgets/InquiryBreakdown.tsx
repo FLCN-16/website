@@ -1,33 +1,11 @@
-import React from 'react'
-import type { PayloadRequest } from 'payload'
-import { InquiryBreakdownChart } from './InquiryBreakdownChart'
-import './widgets.css'
+import React from "react"
 
-export type InquiryData = { type: string; count: number }
+import type { PayloadRequest } from "payload"
 
-type SubmissionField = { field?: string | null; value?: string | null }
+import "./widgets.css"
 
-const INQUIRY_LABELS: Record<string, string> = {
-  project: 'New Project',
-  consulting: 'Consulting',
-  fulltime: 'Full-time',
-  other: 'Other',
-}
-
-export function groupByInquiry(
-  docs: Array<{ submissionData?: SubmissionField[] | null }>,
-): InquiryData[] {
-  const counts: Record<string, number> = {}
-
-  for (const doc of docs) {
-    const val = doc.submissionData?.find(f => f.field === 'inquiry')?.value ?? 'other'
-    counts[val] = (counts[val] ?? 0) + 1
-  }
-
-  return Object.entries(counts)
-    .map(([key, count]) => ({ type: INQUIRY_LABELS[key] ?? key, count }))
-    .sort((a, b) => b.count - a.count)
-}
+import { InquiryBreakdownChart } from "./InquiryBreakdownChart"
+import { groupByInquiry, type SubmissionField } from "./widget-data"
 
 type Props = { req: PayloadRequest }
 
@@ -35,7 +13,7 @@ export default async function InquiryBreakdown({ req }: Props) {
   const { payload } = req
 
   const { docs } = await payload.find({
-    collection: 'form-submissions',
+    collection: "form-submissions",
     limit: 500,
     depth: 0,
   })
@@ -47,11 +25,7 @@ export default async function InquiryBreakdown({ req }: Props) {
       <div className="flcn-widget__header">
         <h3 className="flcn-widget__title">Inquiry Breakdown</h3>
       </div>
-      {data.length === 0 ? (
-        <p className="flcn-widget__empty">No inquiries yet.</p>
-      ) : (
-        <InquiryBreakdownChart data={data} />
-      )}
+      {data.length === 0 ? <p className="flcn-widget__empty">No inquiries yet.</p> : <InquiryBreakdownChart data={data} />}
     </div>
   )
 }

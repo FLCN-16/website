@@ -1,23 +1,20 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
-import { trackEvent } from "@/lib/analytics"
-import { submitTalentInquiry } from "@/actions/talent-inquiry"
-import type { Form, FormFieldBlock } from "@payloadcms/plugin-form-builder/types"
+
 import Link from "next/link"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog"
+
+import type { Form, FormFieldBlock } from "@payloadcms/plugin-form-builder/types"
+import { toast } from "sonner"
+
+import { submitTalentInquiry } from "@/actions/talent-inquiry"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
+import { Textarea } from "@/components/ui/textarea"
+import { trackEvent } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 
 const STORAGE_KEY = "talent_popup_seen"
@@ -39,7 +36,7 @@ export function TalentInquiryDialog({ form }: Props) {
     if (localStorage.getItem(STORAGE_KEY)) return
     const timer = setTimeout(() => {
       setOpen(true)
-      trackEvent({ event: 'popup_impression', form_source: 'talent_dialog' })
+      trackEvent({ event: "popup_impression", form_source: "talent_dialog" })
     }, DELAY_MS)
     return () => clearTimeout(timer)
   }, [])
@@ -47,7 +44,7 @@ export function TalentInquiryDialog({ form }: Props) {
   function handleOpenChange(next: boolean) {
     if (!next) {
       if (!submittedRef.current && !isPending) {
-        trackEvent({ event: 'popup_dismiss', form_source: 'talent_dialog' })
+        trackEvent({ event: "popup_dismiss", form_source: "talent_dialog" })
       }
       localStorage.setItem(STORAGE_KEY, "1")
     }
@@ -61,23 +58,30 @@ export function TalentInquiryDialog({ form }: Props) {
 
     try {
       const fd = new FormData(e.currentTarget)
-      fd.set("formId", form.id)
 
       const result = await submitTalentInquiry(fd)
 
       if (result.ok) {
-        trackEvent({ event: 'generate_lead', form_source: 'talent_dialog' })
+        trackEvent({ event: "generate_lead", form_source: "talent_dialog" })
         localStorage.setItem(STORAGE_KEY, "1")
         submittedRef.current = true
         setOpen(false)
         toast.success("Details sent.")
       } else {
         setError(result.error ?? "Something went wrong. Please try again.")
-        trackEvent({ event: 'form_error', form_source: 'talent_dialog', error_message: result.error ?? 'Unknown error' })
+        trackEvent({
+          event: "form_error",
+          form_source: "talent_dialog",
+          error_message: result.error ?? "Unknown error",
+        })
       }
     } catch {
       setError("Network error. Please check your connection and try again.")
-      trackEvent({ event: 'form_error', form_source: 'talent_dialog', error_message: 'Network error' })
+      trackEvent({
+        event: "form_error",
+        form_source: "talent_dialog",
+        error_message: "Network error",
+      })
     } finally {
       setIsPending(false)
     }
@@ -87,15 +91,10 @@ export function TalentInquiryDialog({ form }: Props) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Opportunity
-          </p>
-          <DialogTitle className="text-xl font-bold tracking-tight">
-            Looking for Talent?
-          </DialogTitle>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Opportunity</p>
+          <DialogTitle className="text-xl font-bold tracking-tight">Looking for Talent?</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
-            Building something that demands precision? I&apos;m a Full-Stack Technical Lead
-            open to the right full-time role.
+            Building something that demands precision? I&apos;m a Full-Stack Technical Lead open to the right full-time role.
           </DialogDescription>
         </DialogHeader>
 
@@ -157,9 +156,7 @@ export function TalentInquiryDialog({ form }: Props) {
 
           {/* Static file input */}
           <div>
-            <Label className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-1.5 block">
-              Or Attach JD File
-            </Label>
+            <Label className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-1.5 block">Or Attach JD File</Label>
             <input
               ref={fileRef}
               type="file"
@@ -183,9 +180,7 @@ export function TalentInquiryDialog({ form }: Props) {
               onClick={() => fileRef.current?.click()}
               className="w-full h-10 px-3 flex items-center gap-2 border border-input rounded-sm bg-transparent hover:bg-muted transition-colors cursor-pointer text-left"
             >
-              <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground shrink-0">
-                Browse
-              </span>
+              <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground shrink-0">Browse</span>
               <span className="h-4 w-px bg-border shrink-0" />
               <span className={cn("text-xs truncate", fileName ? "text-foreground" : "text-muted-foreground")}>
                 {fileName ?? "No file chosen"}
@@ -193,16 +188,9 @@ export function TalentInquiryDialog({ form }: Props) {
             </button>
           </div>
 
-          {error && (
-            <p className="text-xs text-destructive font-mono">{error}</p>
-          )}
+          {error && <p className="text-xs text-destructive font-mono">{error}</p>}
 
-          <Button
-            type="submit"
-            size="lg"
-            disabled={isPending}
-            className="w-full"
-          >
+          <Button type="submit" size="lg" disabled={isPending} className="w-full">
             {isPending ? <Spinner className="mr-2 size-3" /> : null}
             {isPending ? "Sending…" : (form.submitButtonLabel ?? "Send Details")}
           </Button>
@@ -211,8 +199,8 @@ export function TalentInquiryDialog({ form }: Props) {
             By sending, you agree to the{" "}
             <Link href="/legal/privacy" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
               Privacy Policy
-            </Link>
-            {" "}and{" "}
+            </Link>{" "}
+            and{" "}
             <Link href="/legal/terms" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
               Terms
             </Link>

@@ -1,12 +1,15 @@
 "use client"
 
-import { useState, useRef } from "react"
-import { Swiper, SwiperSlide } from "swiper/react"
-import { A11y, Keyboard, Autoplay } from "swiper/modules"
+import { useRef, useState } from "react"
+
 import type { Swiper as SwiperType } from "swiper"
-import { FeaturedCard } from "./featured-card"
-import type { Post } from "@/lib/types"
 import "swiper/css"
+import { A11y, Autoplay, Keyboard } from "swiper/modules"
+import { Swiper, SwiperSlide } from "swiper/react"
+
+import type { Post } from "@/lib/types"
+
+import { FeaturedCard } from "./featured-card"
 
 interface FeaturedSwiperProps {
   posts: Post[]
@@ -27,8 +30,14 @@ export function FeaturedSwiper({ posts }: FeaturedSwiperProps) {
         slidesPerView={1}
         loop
         autoHeight
-        autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
-        onSwiper={(s) => { swiperRef.current = s }}
+        autoplay={{
+          delay: 5000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        }}
+        onSwiper={(s) => {
+          swiperRef.current = s
+        }}
         onSlideChange={(s) => setCurrent(s.realIndex)}
         className="w-full min-w-0"
       >
@@ -49,9 +58,7 @@ export function FeaturedSwiper({ posts }: FeaturedSwiperProps) {
               onClick={() => swiperRef.current?.slideToLoop(i)}
               aria-label={`Go to slide ${i + 1}`}
               className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
-                i === current
-                  ? "w-6 bg-foreground"
-                  : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60"
+                i === current ? "w-6 bg-foreground" : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60"
               }`}
             />
           ))}

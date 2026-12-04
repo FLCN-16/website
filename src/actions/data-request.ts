@@ -1,16 +1,20 @@
 "use server"
 
-import { Resend } from "resend"
-import { getPayload } from "payload"
+import { after } from "next/server"
+
 import config from "@payload-config"
-import { dataRequestSchema, REQUEST_TYPE_OPTIONS } from "@/lib/schemas/data-request"
-import { DataRequestNotification } from "@/emails/data-request-notification"
+import { getPayload } from "payload"
+import { Resend } from "resend"
+
 import { DataRequestConfirmation } from "@/emails/data-request-confirmation"
+import { DataRequestNotification } from "@/emails/data-request-notification"
 import { getCachedSiteSettings } from "@/lib/data"
+import { dataRequestSchema, REQUEST_TYPE_OPTIONS } from "@/lib/schemas/data-request"
 import { buildIdentity } from "@/lib/site-identity"
 
 export type DataRequestResult = { ok: boolean; error?: string }
 
+// react-doctor-disable-next-line server-auth-actions -- Public data-rights request form; Zod validation and honeypot are intentional.
 export async function submitDataRequest(data: unknown): Promise<DataRequestResult> {
   const parsed = dataRequestSchema.safeParse(data)
 
@@ -23,8 +27,7 @@ export async function submitDataRequest(data: unknown): Promise<DataRequestResul
   // Silently succeed to fool bots
   if (_honeypot) return { ok: true }
 
-  const requestTypeLabel =
-    REQUEST_TYPE_OPTIONS.find((o) => o.value === requestType)?.label ?? requestType
+  const requestTypeLabel = REQUEST_TYPE_OPTIONS.find((o) => o.value === requestType)?.label ?? requestType
 
   const settings = await getCachedSiteSettings().catch(() => null)
   const identity = buildIdentity(settings)
@@ -56,7 +59,7 @@ export async function submitDataRequest(data: unknown): Promise<DataRequestResul
   }
 
   if (!process.env.RESEND_API_KEY) {
-    console.warn("[data-request] RESEND_API_KEY not configured — skipping email send")
+    after(() => console.warn("[data-request] RESEND_API_KEY not configured — skipping email send"))
     return { ok: true }
   }
 
@@ -70,7 +73,12 @@ export async function submitDataRequest(data: unknown): Promise<DataRequestResul
         from,
         to: ownerEmail,
         subject: `[thefalcon.dev] Data Subject Request (${requestTypeLabel}) from ${name}`,
-        react: DataRequestNotification({ name, email, requestType: requestTypeLabel, details }),
+        react: DataRequestNotification({
+          name,
+          email,
+          requestType: requestTypeLabel,
+          details,
+        }),
       }),
       resend.emails.send({
         from,
@@ -83,6 +91,9 @@ export async function submitDataRequest(data: unknown): Promise<DataRequestResul
     return { ok: true }
   } catch (err) {
     console.error("[data-request] Resend error:", err)
-    return { ok: false, error: "Failed to submit your request. Please try again or email me directly." }
+    return {
+      ok: false,
+      error: "Failed to submit your request. Please try again or email me directly.",
+    }
   }
 }

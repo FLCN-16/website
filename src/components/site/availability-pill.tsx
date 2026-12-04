@@ -24,10 +24,7 @@ export function AvailabilityPill({ available, label, className }: AvailabilityPi
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse"
-      />
+      <span aria-hidden className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
       {label}
     </span>
   )

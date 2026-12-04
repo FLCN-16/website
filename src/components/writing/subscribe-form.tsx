@@ -1,19 +1,16 @@
 "use client"
 
-import { useState, useTransition, useEffect } from "react"
+import { useEffect, useEffectEvent, useState, useTransition } from "react"
+
 import Link from "next/link"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+
+import { Alert01Icon, CheckmarkCircle01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { CheckmarkCircle01Icon, Alert01Icon } from "@hugeicons/core-free-icons"
+
 import { subscribe } from "@/actions/subscribe"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
 
 interface SubscribeDialogProps {
   open: boolean
@@ -25,6 +22,7 @@ function SubscribeDialog({ open, onOpenChange }: SubscribeDialogProps) {
   const [state, setState] = useState<"idle" | "success" | "error">("idle")
   const [errorMsg, setErrorMsg] = useState("")
   const [isPending, startTransition] = useTransition()
+  const notifyOpenChange = useEffectEvent(onOpenChange)
 
   function handleOpenChange(next: boolean) {
     if (!next) {
@@ -41,10 +39,10 @@ function SubscribeDialog({ open, onOpenChange }: SubscribeDialogProps) {
       setState("idle")
       setEmail("")
       setErrorMsg("")
-      onOpenChange(false)
+      notifyOpenChange(false)
     }, 1500)
     return () => clearTimeout(t)
-  }, [state, onOpenChange])
+  }, [state])
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -72,12 +70,7 @@ function SubscribeDialog({ open, onOpenChange }: SubscribeDialogProps) {
 
         {state === "success" ? (
           <div className="flex items-start gap-3 py-2">
-            <HugeiconsIcon
-              icon={CheckmarkCircle01Icon}
-              size={16}
-              strokeWidth={1.5}
-              className="shrink-0 mt-0.5 text-foreground"
-            />
+            <HugeiconsIcon icon={CheckmarkCircle01Icon} size={16} strokeWidth={1.5} className="shrink-0 mt-0.5 text-foreground" />
             <div>
               <p className="font-mono text-xs font-medium">You&apos;re in.</p>
               <p className="font-mono text-xs text-muted-foreground">New articles coming your way.</p>
@@ -91,17 +84,15 @@ function SubscribeDialog({ open, onOpenChange }: SubscribeDialogProps) {
               aria-label="Email address"
               placeholder="your@email.com"
               value={email}
-              onChange={(e) => { setEmail(e.target.value); setState("idle") }}
+              onChange={(e) => {
+                setEmail(e.target.value)
+                setState("idle")
+              }}
               disabled={isPending}
             />
 
             <div className="flex flex-col gap-2">
-              <Button
-                type="submit"
-                size="default"
-                disabled={isPending}
-                className="w-full"
-              >
+              <Button type="submit" size="default" disabled={isPending} className="w-full">
                 {isPending ? "Subscribing…" : "Subscribe →"}
               </Button>
 
@@ -121,7 +112,8 @@ function SubscribeDialog({ open, onOpenChange }: SubscribeDialogProps) {
                   and{" "}
                   <Link href="/legal/terms" className="underline underline-offset-2 hover:text-foreground transition-colors">
                     Terms
-                  </Link>.
+                  </Link>
+                  .
                 </p>
                 <p>Unsubscribe anytime.</p>
               </div>

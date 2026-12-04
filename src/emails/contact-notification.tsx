@@ -1,14 +1,4 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from "react-email"
+import { Body, Container, Head, Heading, Hr, Html, Preview, Section, Text } from "react-email"
 
 interface ContactNotificationProps {
   name: string
@@ -17,12 +7,7 @@ interface ContactNotificationProps {
   message: string
 }
 
-export function ContactNotification({
-  name,
-  email,
-  inquiry,
-  message,
-}: ContactNotificationProps) {
+export function ContactNotification({ name, email, inquiry, message }: ContactNotificationProps) {
   return (
     <Html>
       <Head />

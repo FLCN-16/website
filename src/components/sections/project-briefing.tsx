@@ -1,8 +1,9 @@
 import Link from "next/link"
-import { type WorkEntry } from "@/lib/types"
-import { Badge } from "@/components/ui/badge"
+
 import { FadeRise } from "@/components/anim/fade-rise"
 import { MaskReveal } from "@/components/anim/mask-reveal"
+import { Badge } from "@/components/ui/badge"
+import { type WorkEntry } from "@/lib/types"
 
 interface ProjectBriefingProps {
   project: WorkEntry
@@ -27,17 +28,12 @@ export function ProjectBriefing({ project, prevProject, nextProject }: ProjectBr
       {/* Project header */}
       <div className="border-t border-border pt-8 pb-10">
         <div className="flex items-center gap-3 mb-4">
-          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            {project.category}
-          </span>
+          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{project.category}</span>
           <span className="font-mono text-xs text-muted-foreground/40">/</span>
           <span className="font-mono text-xs text-muted-foreground/40">{project.ord}</span>
         </div>
 
-        <MaskReveal
-          as="h1"
-          className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05]"
-        >
+        <MaskReveal as="h1" className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05]">
           {project.title}
         </MaskReveal>
 
@@ -55,9 +51,7 @@ export function ProjectBriefing({ project, prevProject, nextProject }: ProjectBr
         {/* Problem */}
         <div>
           <SectionLabel>The Problem</SectionLabel>
-          <p className="text-muted-foreground leading-relaxed mt-4">
-            {project.briefing.problem}
-          </p>
+          <p className="text-muted-foreground leading-relaxed mt-4">{project.briefing.problem}</p>
         </div>
 
         {/* Approach */}
@@ -79,13 +73,9 @@ export function ProjectBriefing({ project, prevProject, nextProject }: ProjectBr
         <div>
           <SectionLabel>Impact</SectionLabel>
           <blockquote className="mt-6 border-l-2 border-primary pl-6">
-            <p className="text-xl md:text-2xl font-semibold leading-snug text-foreground">
-              &ldquo;{project.briefing.quote}&rdquo;
-            </p>
+            <p className="text-xl md:text-2xl font-semibold leading-snug text-foreground">&ldquo;{project.briefing.quote}&rdquo;</p>
           </blockquote>
-          <p className="mt-6 text-muted-foreground leading-relaxed">
-            {project.briefing.impact}
-          </p>
+          <p className="mt-6 text-muted-foreground leading-relaxed">{project.briefing.impact}</p>
         </div>
       </div>
 
@@ -96,12 +86,8 @@ export function ProjectBriefing({ project, prevProject, nextProject }: ProjectBr
           <tbody className="divide-y divide-border">
             {project.stack.map((item) => (
               <tr key={item.name}>
-                <td className="py-3 pr-6 font-mono text-sm font-medium text-foreground whitespace-nowrap">
-                  {item.name}
-                </td>
-                <td className="py-3 font-mono text-sm text-muted-foreground">
-                  {item.role}
-                </td>
+                <td className="py-3 pr-6 font-mono text-sm font-medium text-foreground whitespace-nowrap">{item.name}</td>
+                <td className="py-3 font-mono text-sm text-muted-foreground">{item.role}</td>
               </tr>
             ))}
           </tbody>
@@ -112,10 +98,7 @@ export function ProjectBriefing({ project, prevProject, nextProject }: ProjectBr
       {(prevProject || nextProject) && (
         <div className="border-t border-border pt-8 pb-12 flex justify-between gap-4">
           {prevProject ? (
-            <Link
-              href={`/work/${prevProject.slug}`}
-              className="group flex flex-col gap-1 max-w-xs"
-            >
+            <Link href={`/work/${prevProject.slug}`} className="group flex flex-col gap-1 max-w-xs">
               <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
                 ← Previous
               </span>
@@ -127,10 +110,7 @@ export function ProjectBriefing({ project, prevProject, nextProject }: ProjectBr
             <span />
           )}
           {nextProject && (
-            <Link
-              href={`/work/${nextProject.slug}`}
-              className="group flex flex-col gap-1 max-w-xs text-right ml-auto"
-            >
+            <Link href={`/work/${nextProject.slug}`} className="group flex flex-col gap-1 max-w-xs text-right ml-auto">
               <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
                 Next →
               </span>
@@ -146,9 +126,5 @@ export function ProjectBriefing({ project, prevProject, nextProject }: ProjectBr
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-      {children}
-    </h2>
-  )
+  return <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{children}</h2>
 }
