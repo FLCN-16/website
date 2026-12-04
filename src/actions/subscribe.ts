@@ -8,7 +8,7 @@ import { z } from "zod"
 import { verifyTurnstileToken } from "@/lib/turnstile"
 
 const schema = z.object({
-  email: z.string().email(),
+  email: z.email(),
 })
 
 export type SubscribeResult = { ok: boolean; error?: string }
