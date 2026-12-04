@@ -34,16 +34,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
   const [{ slug }, { isEnabled: draft }] = await Promise.all([params, draftMode()])
-  let post: Awaited<ReturnType<typeof getCachedPost>> | undefined
-  let settings: Awaited<ReturnType<typeof getCachedSiteSettings>>
-  try {
-    ;[post, settings] = await Promise.all([
-      draft ? getPreviewPost(slug) : getCachedPost(slug),
-      getCachedSiteSettings(),
-    ])
-  } catch {
-    return { title: slug }
-  }
+  const [post, settings] = await Promise.all([
+    draft ? getPreviewPost(slug) : getCachedPost(slug),
+    getCachedSiteSettings(),
+  ])
   if (!post) notFound()
   const identity = buildIdentity(settings)
   return createMetadata({
@@ -64,13 +58,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
 export default async function PostPage({ params }: PostPageProps) {
   const [{ slug }, { isEnabled: draft }] = await Promise.all([params, draftMode()])
 
-  let post: Awaited<ReturnType<typeof getCachedPost>> | undefined
-  try {
-    post = draft ? await getPreviewPost(slug) : await getCachedPost(slug)
-  } catch {
-    // Payload unavailable — fall through to notFound below
-  }
-
+  const post = draft ? await getPreviewPost(slug) : await getCachedPost(slug)
   if (!post) notFound()
 
   const tags = normalizeTags(post.tags)
