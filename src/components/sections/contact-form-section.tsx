@@ -5,6 +5,8 @@ import { useCallback, useRef, useState } from "react"
 import Link from "next/link"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { AtIcon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
@@ -20,6 +22,8 @@ import { trackEvent } from "@/lib/analytics"
 import { type ContactFormData, contactSchema, INQUIRY_OPTIONS } from "@/lib/schemas/contact"
 
 const CHAR_MAX = 2000
+const CHARS_PER_TOKEN = 4
+const TOKEN_MAX = CHAR_MAX / CHARS_PER_TOKEN
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null
@@ -50,6 +54,9 @@ export function ContactFormSection() {
   })
 
   const messageValue = useWatch({ control, name: "message" }) ?? ""
+  const estimatedTokens = Math.round(messageValue.length / CHARS_PER_TOKEN)
+  const percentUsed = ((messageValue.length / CHAR_MAX) * 100).toFixed(1)
+
   async function onSubmit(data: ContactFormData, token: string) {
     setIsPending(true)
     try {
@@ -112,7 +119,7 @@ export function ContactFormSection() {
               aria-hidden="true"
               className="absolute inset-x-0 top-0 h-1 bg-[repeating-linear-gradient(125deg,var(--primary)_0_10px,transparent_10px_20px)] opacity-60"
             />
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-mono text-xs text-muted-foreground">Direct email</p>
                 <a
@@ -124,9 +131,9 @@ export function ContactFormSection() {
               </div>
               <div
                 aria-hidden="true"
-                className="grid size-12 shrink-0 rotate-6 place-items-center border-2 border-dashed border-primary/50 bg-background text-2xl font-semibold text-primary"
+                className="grid size-12 shrink-0 rotate-6 place-items-center border-2 border-dashed border-primary/50 bg-background text-primary"
               >
-                @
+                <HugeiconsIcon icon={AtIcon} size={28} strokeWidth={2} />
               </div>
             </div>
             <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-primary/15 pt-4 text-sm">
@@ -138,10 +145,12 @@ export function ContactFormSection() {
                 <dt className="text-xs text-muted-foreground">Time zone</dt>
                 <dd className="mt-1">{identity.timezone}</dd>
               </div>
-              <div className="col-span-2">
-                <dt className="text-xs text-muted-foreground">Availability</dt>
-                <dd className="mt-1">{identity.status.available ? identity.status.label : "Not available"}</dd>
-              </div>
+              {identity.status.available && (
+                <div className="col-span-2">
+                  <dt className="text-xs text-muted-foreground">Availability</dt>
+                  <dd className="mt-1">{identity.status.label}</dd>
+                </div>
+              )}
             </dl>
           </aside>
         </div>
@@ -201,12 +210,12 @@ export function ContactFormSection() {
               {INQUIRY_OPTIONS.map(({ value, label }) => (
                 <label
                   key={value}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-md border border-input px-3 py-2.5 text-sm hover:border-primary/50 has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:outline-2 has-focus-visible:outline-ring"
+                  className="flex cursor-pointer items-center gap-2.5 rounded-md border border-input px-3 py-2.5 text-sm hover:border-primary/50 has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:outline-2 has-focus-visible:outline-ring"
                 >
                   <input
                     type="radio"
                     value={value}
-                    className="size-4 shrink-0 accent-primary"
+                    className="size-4 shrink-0 appearance-none rounded-full border border-muted-foreground/60 bg-background checked:border-[5px] checked:border-primary checked:bg-primary-foreground forced-colors:appearance-auto"
                     aria-describedby={errors.inquiry ? "inquiry-error" : undefined}
                     {...register("inquiry")}
                   />
@@ -235,7 +244,7 @@ export function ContactFormSection() {
             <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
               <FieldError id="message-error" message={errors.message?.message} />
               <p className="ml-auto shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                {messageValue.length} / {CHAR_MAX} characters
+                ~{estimatedTokens} tok · {percentUsed}% of {TOKEN_MAX} tok
               </p>
             </div>
           </div>
