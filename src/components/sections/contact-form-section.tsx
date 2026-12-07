@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react"
 import Link from "next/link"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
 import { submitContact } from "@/actions/contact"
@@ -15,39 +15,29 @@ import { TurnstileField } from "@/components/site/turnstile-field"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { trackEvent } from "@/lib/analytics"
 import { type ContactFormData, contactSchema, INQUIRY_OPTIONS } from "@/lib/schemas/contact"
-import { cn } from "@/lib/utils"
 
-function FieldError({ message }: { message?: string }) {
+const CHAR_MAX = 2000
+
+function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null
-  return <p className="mt-1 font-mono text-xs text-destructive">{message}</p>
+  return (
+    <p id={id} className="mt-1.5 text-xs text-destructive">
+      {message}
+    </p>
+  )
 }
 
 export function ContactFormSection() {
   const identity = useSiteIdentity()
   const [isPending, setIsPending] = useState(false)
-  const [formKey, setFormKey] = useState(0)
   const [turnstileKey, setTurnstileKey] = useState(0)
   const turnstileToken = useRef("")
   const setTurnstileToken = useCallback((token: string) => {
     turnstileToken.current = token
   }, [])
-
-  const NODE_STATS = [
-    { label: "LOCATION", value: identity.location },
-    { label: "TIMEZONE", value: identity.timezone },
-    // Not the nav badge: this row must stay truthful when the flag is off,
-    // so it shows the CMS label only while available (the badge itself hides).
-    {
-      label: "STATUS",
-      value: identity.status.available ? identity.status.label : "NOT AVAILABLE",
-    },
-    { label: "RESPONSE", value: "~24 hours" },
-    { label: "PREFERRED", value: "Email / This form" },
-  ] as const
 
   const {
     register,
@@ -60,11 +50,6 @@ export function ContactFormSection() {
   })
 
   const messageValue = useWatch({ control, name: "message" }) ?? ""
-  const CHAR_MAX = 2000
-  const TOKEN_MAX = Math.round(CHAR_MAX / 4)
-  const tokenCount = Math.round(messageValue.length / 4)
-  const ctxPct = tokenCount > 0 ? ((tokenCount / TOKEN_MAX) * 100).toFixed(1) : "0.0"
-
   async function onSubmit(data: ContactFormData, token: string) {
     setIsPending(true)
     try {
@@ -77,8 +62,6 @@ export function ContactFormSection() {
         })
         toast.success("Message sent. I'll be in touch soon.")
         reset()
-        // Increment key to remount the form — forces Radix Select back to placeholder
-        setFormKey((k) => k + 1)
       } else {
         toast.error(result.error ?? "Something went wrong. Please try again.")
         trackEvent({
@@ -108,193 +91,190 @@ export function ContactFormSection() {
 
   return (
     <FadeRise>
-      <section className="py-16 md:py-28">
-        {/* Header */}
-        <div className="mb-12 md:mb-16">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">Get In Touch</p>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-4">Let&apos;s talk.</h1>
-          <p className="text-muted-foreground text-base max-w-md">
-            Have a project, role, or idea? Fill out the form and I&apos;ll get back within 24 hours.
-          </p>
-        </div>
-
-        <div className="grid lg:grid-cols-[280px_1fr] xl:grid-cols-[280px_1fr_200px] gap-10 md:gap-16 items-start">
-          {/* NODE_STATS panel — cut-corner border matching button aesthetic */}
-          <aside className="relative font-mono text-sm order-last lg:order-first lg:sticky lg:top-24" aria-label="Contact details">
-            {/* SVG border: top, left, right, bottom edges + diagonal cut at bottom-right */}
-            <svg
-              className="absolute inset-0 w-full h-full text-border pointer-events-none"
-              viewBox="0 0 1 1"
-              preserveAspectRatio="none"
+      <section
+        aria-labelledby="contact-title"
+        className="grid items-start gap-9 py-2 md:py-6 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] xl:gap-12"
+      >
+        <div className="contents xl:sticky xl:top-16 xl:block xl:min-w-0">
+          <header>
+            <h1 id="contact-title" className="text-6xl leading-none font-semibold tracking-tighter sm:text-7xl">
+              Let&apos;s talk<span className="text-primary">.</span>
+            </h1>
+            <p className="mt-5 max-w-sm text-base leading-relaxed text-muted-foreground">
+              Have a project, a role, or an idea in mind? Drop me a line. I usually reply within 24 hours.
+            </p>
+          </header>
+          <aside
+            aria-label="Contact details"
+            className="relative order-last overflow-hidden xl:mt-8 rounded-lg border border-primary/20 bg-primary/5 px-5 py-6 sm:p-7"
+          >
+            <div
               aria-hidden="true"
-            >
-              <polygon
-                points="0,0 1,0 1,0.91 0.91,1 0,1"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-
-            <div className="p-6">
-              <p className="text-muted-foreground text-xs uppercase tracking-widest mb-5">Node Status</p>
-              <div className="space-y-4">
-                {NODE_STATS.map(({ label, value }) => (
-                  <div key={label} className="flex flex-col gap-0.5">
-                    <span className="text-muted-foreground/50 text-xs uppercase tracking-widest">{label}</span>
-                    <span className="text-foreground text-sm">{value}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 pt-5 border-t border-border">
-                <p className="text-muted-foreground/50 text-xs uppercase tracking-widest mb-1.5">Direct Email</p>
-                <a href={`mailto:${identity.email}`} className="text-foreground text-sm hover:text-primary transition-colors break-all">
+              className="absolute inset-x-0 top-0 h-1 bg-[repeating-linear-gradient(125deg,var(--primary)_0_10px,transparent_10px_20px)] opacity-60"
+            />
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-mono text-xs text-muted-foreground">Direct email</p>
+                <a
+                  href={`mailto:${identity.email}`}
+                  className="mt-2 inline-block break-all text-lg font-semibold tracking-tight underline decoration-primary/35 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
+                >
                   {identity.email}
                 </a>
               </div>
-            </div>
-          </aside>
-
-          {/* Form */}
-          <form key={formKey} onSubmit={handleFormSubmit} noValidate className="space-y-5 order-first lg:order-last">
-            {/* Honeypot — hidden from real users, visible to bots */}
-            <div className="absolute -left-[9999px] -top-[9999px] overflow-hidden" aria-hidden="true">
-              <input type="text" tabIndex={-1} autoComplete="off" {...register("_honeypot")} />
-            </div>
-
-            {/* Name + Email — side-by-side on xl */}
-            <div className="grid xl:grid-cols-2 gap-5">
-              <div>
-                <Label htmlFor="name" className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-1.5 block">
-                  Name
-                </Label>
-                <Input
-                  id="name"
-                  placeholder="Your name"
-                  autoComplete="name"
-                  aria-invalid={!!errors.name}
-                  className="h-11 px-3 text-sm"
-                  {...register("name")}
-                />
-                <FieldError message={errors.name?.message} />
-              </div>
-
-              <div>
-                <Label htmlFor="email" className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-1.5 block">
-                  Email
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  aria-invalid={!!errors.email}
-                  className="h-11 px-3 text-sm"
-                  {...register("email")}
-                />
-                <FieldError message={errors.email?.message} />
-              </div>
-            </div>
-
-            {/* Inquiry */}
-            <div>
-              <Label htmlFor="inquiry-trigger" className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-1.5 block">
-                Inquiry
-              </Label>
-              <Controller
-                name="inquiry"
-                control={control}
-                render={({ field }) => (
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger
-                      id="inquiry-trigger"
-                      className="w-full data-[size=default]:h-11 px-3 text-sm"
-                      aria-invalid={!!errors.inquiry}
-                    >
-                      <SelectValue placeholder="Select inquiry type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {INQUIRY_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              <FieldError message={errors.inquiry?.message} />
-            </div>
-
-            {/* Message */}
-            <div>
-              <Label htmlFor="message" className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-1.5 block">
-                Message
-              </Label>
-              <Textarea
-                id="message"
-                placeholder="What's on your mind?"
-                rows={14}
-                aria-invalid={!!errors.message}
-                className="px-3 py-2.5 text-sm resize-y min-h-[200px]"
-                maxLength={CHAR_MAX}
-                {...register("message")}
-              />
-              <div className="flex items-center justify-between mt-1">
-                <FieldError message={errors.message?.message} />
-                <p
-                  className={cn(
-                    "font-mono text-[10px] tabular-nums ml-auto",
-                    tokenCount >= TOKEN_MAX
-                      ? "text-destructive"
-                      : tokenCount > TOKEN_MAX * 0.9
-                        ? "text-amber-500"
-                        : "text-muted-foreground/50",
-                  )}
-                >
-                  ~{tokenCount} tok · {ctxPct}% of {TOKEN_MAX} tok
-                </p>
-              </div>
-            </div>
-
-            <TurnstileField key={turnstileKey} action="contact" onTokenChange={setTurnstileToken} />
-
-            <div className="flex gap-3">
-              <Button type="submit" disabled={isPending} size="lg" className="flex-1">
-                {isPending ? "Sending…" : "Send Message"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                disabled={isPending}
-                onClick={() => {
-                  reset()
-                  turnstileToken.current = ""
-                  setFormKey((k) => k + 1)
-                }}
+              <div
+                aria-hidden="true"
+                className="grid size-12 shrink-0 rotate-6 place-items-center border-2 border-dashed border-primary/50 bg-background text-2xl font-semibold text-primary"
               >
-                Reset
-              </Button>
+                @
+              </div>
+            </div>
+            <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-primary/15 pt-4 text-sm">
+              <div>
+                <dt className="text-xs text-muted-foreground">Location</dt>
+                <dd className="mt-1">{identity.location}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Time zone</dt>
+                <dd className="mt-1">{identity.timezone}</dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-xs text-muted-foreground">Availability</dt>
+                <dd className="mt-1">{identity.status.available ? identity.status.label : "Not available"}</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+
+        <form
+          onSubmit={handleFormSubmit}
+          noValidate
+          aria-labelledby="contact-form-title"
+          className="relative min-w-0 space-y-5 rounded-xl border border-border bg-card p-5 shadow-sm sm:p-8"
+        >
+          <h2 id="contact-form-title" className="border-b border-border pb-5 text-2xl font-semibold tracking-tight">
+            Send a message
+          </h2>
+          {/* Honeypot — hidden from real users, visible to bots */}
+          <div className="absolute -left-[9999px] -top-[9999px] overflow-hidden" aria-hidden="true">
+            <input type="text" tabIndex={-1} autoComplete="off" {...register("_honeypot")} />
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="name" className="mb-2 block text-sm font-medium">
+                Name
+              </Label>
+              <Input
+                id="name"
+                placeholder="Your name"
+                autoComplete="name"
+                aria-describedby={errors.name ? "name-error" : undefined}
+                aria-invalid={!!errors.name}
+                className="h-11 px-3 text-base sm:text-sm"
+                {...register("name")}
+              />
+              <FieldError id="name-error" message={errors.name?.message} />
             </div>
 
-            <div className="border-t border-border pt-4">
-              <p className="text-[11px] text-muted-foreground/60 leading-relaxed text-center">
-                By sending, you agree to the{" "}
-                <Link href="/legal/privacy" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
-                  Privacy Policy
-                </Link>{" "}
-                and{" "}
-                <Link href="/legal/terms" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
-                  Terms
-                </Link>
-                . Your information is only used to respond to your message.
+            <div>
+              <Label htmlFor="email" className="mb-2 block text-sm font-medium">
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                aria-describedby={errors.email ? "email-error" : undefined}
+                aria-invalid={!!errors.email}
+                className="h-11 px-3 text-base sm:text-sm"
+                {...register("email")}
+              />
+              <FieldError id="email-error" message={errors.email?.message} />
+            </div>
+          </div>
+
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium">What&apos;s it about?</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {INQUIRY_OPTIONS.map(({ value, label }) => (
+                <label
+                  key={value}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-md border border-input px-3 py-2.5 text-sm hover:border-primary/50 has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:outline-2 has-focus-visible:outline-ring"
+                >
+                  <input
+                    type="radio"
+                    value={value}
+                    className="size-4 shrink-0 accent-primary"
+                    aria-describedby={errors.inquiry ? "inquiry-error" : undefined}
+                    {...register("inquiry")}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <FieldError id="inquiry-error" message={errors.inquiry?.message} />
+          </fieldset>
+
+          {/* Message */}
+          <div>
+            <Label htmlFor="message" className="mb-2 block text-sm font-medium">
+              Message
+            </Label>
+            <Textarea
+              id="message"
+              placeholder="What's on your mind?"
+              rows={5}
+              aria-describedby={errors.message ? "message-error" : undefined}
+              aria-invalid={!!errors.message}
+              className="min-h-32 resize-y px-3 py-2.5 text-base sm:text-sm"
+              maxLength={CHAR_MAX}
+              {...register("message")}
+            />
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
+              <FieldError id="message-error" message={errors.message?.message} />
+              <p className="ml-auto shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                {messageValue.length} / {CHAR_MAX} characters
               </p>
             </div>
-          </form>
-        </div>
+          </div>
+
+          <TurnstileField key={turnstileKey} action="contact" onTokenChange={setTurnstileToken} />
+
+          <div className="flex gap-3">
+            <Button type="submit" disabled={isPending} size="lg">
+              {isPending ? "Sending…" : "Send Message"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="lg"
+              disabled={isPending}
+              onClick={() => {
+                reset()
+                turnstileToken.current = ""
+                setTurnstileKey((key) => key + 1)
+              }}
+            >
+              Reset
+            </Button>
+          </div>
+
+          <div className="border-t border-border pt-4">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              By sending, you agree to the{" "}
+              <Link href="/legal/privacy" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
+                Privacy Policy
+              </Link>{" "}
+              and{" "}
+              <Link href="/legal/terms" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
+                Terms
+              </Link>
+              . Your information is only used to respond to your message.
+            </p>
+          </div>
+        </form>
       </section>
     </FadeRise>
   )
