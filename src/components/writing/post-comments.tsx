@@ -8,6 +8,10 @@ const Giscus = dynamic(() => import("@giscus/react"), { ssr: false })
 
 export function PostComments({ postId }: { postId: string }) {
   const { resolvedTheme } = useTheme()
+  const themeUrl = new URL(
+    `/giscus/${resolvedTheme === "dark" ? "dark" : "light"}.css`,
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.thefalcon.dev",
+  )
 
   return (
     <section id="comments" aria-label="Article comments" className="mt-10 border-t border-border pt-6">
@@ -20,7 +24,7 @@ export function PostComments({ postId }: { postId: string }) {
         term={`post-${postId}`}
         strict="1"
         reactionsEnabled="1"
-        theme={resolvedTheme === "dark" ? "dark" : "light"}
+        theme={themeUrl.href}
         loading="lazy"
         lang="en"
       />

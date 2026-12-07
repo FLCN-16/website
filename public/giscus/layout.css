@@ -1,0 +1,11 @@
+.gsc-reactions .gsc-reactions-count {
+  text-align: start;
+}
+
+.gsc-reactions > .justify-center {
+  justify-content: flex-start !important;
+}
+
+.gsc-left-header > em:has(a[href="https://giscus.app"]) {
+  display: none;
+}
