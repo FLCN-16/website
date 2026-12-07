@@ -215,7 +215,7 @@ export function ContactFormSection() {
                   <input
                     type="radio"
                     value={value}
-                    className="size-4 shrink-0 appearance-none rounded-full border border-muted-foreground/60 bg-background checked:border-[5px] checked:border-primary checked:bg-primary-foreground forced-colors:appearance-auto"
+                    className="size-4 shrink-0 appearance-none rounded-full border border-muted-foreground/60 bg-background checked:border-[5px] checked:border-primary checked:bg-foreground dark:checked:bg-background forced-colors:appearance-auto"
                     aria-describedby={errors.inquiry ? "inquiry-error" : undefined}
                     {...register("inquiry")}
                   />

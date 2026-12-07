@@ -102,6 +102,7 @@ export default async function PostPage({ params }: PostPageProps) {
       />
       {draft && <RefreshRouteOnSaveClient serverURL={process.env.NEXT_PUBLIC_SITE_URL ?? ""} />}
       <WritingPost
+        commentsPostId={draft ? undefined : post.id}
         slug={slug}
         title={post.title}
         publishedAt={post.publishedAt ?? undefined}
