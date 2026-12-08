@@ -31,7 +31,16 @@ export function hasArchiveFilters(filters: WritingFilters): boolean {
   return !!(filters.search || filters.tags.length || filters.readingTime || filters.sort !== "newest")
 }
 
+export function tagArchivePath(tag: string, page = 1): string {
+  const base = `/writing/tag/${encodeURIComponent(tag)}`
+  return page > 1 ? `${base}/page/${page}` : base
+}
+
 export function archivePath(page: number, filters: WritingFilters = defaultFilters): string {
+  if (filters.tags.length === 1 && !filters.search.trim() && !filters.readingTime && filters.sort === "newest") {
+    return tagArchivePath(filters.tags[0], page)
+  }
+
   const query = new URLSearchParams()
   if (filters.search.trim()) query.set("q", filters.search.trim())
   for (const tag of filters.tags) query.append("tag", tag)
@@ -121,6 +130,7 @@ export function filterArchivePosts(allPosts: Post[], page: number, filters: Writ
     featured,
     rows,
     totalPages,
+    count: matching.length,
     allTags: collectArchiveTags(allPosts, filters.tags),
   }
 }

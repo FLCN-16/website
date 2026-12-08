@@ -4,7 +4,7 @@ import type { Where } from "payload"
 
 import { CACHE_TAGS } from "./cache-tags"
 import { getPayloadClient } from "./payload"
-import { mapPayloadPost } from "./posts"
+import { mapPayloadPost, normalizeTags } from "./posts"
 import type { CertificationEntry, EducationEntry, Post, ProjectEntry, TimelineEntry, WorkEntry } from "./types"
 
 // ─── Posts ────────────────────────────────────────────────────────────────────
@@ -181,20 +181,21 @@ const _getSitemapPosts = unstable_cache(
       sort: "-publishedAt",
       limit: 0,
       pagination: false,
-      select: { slug: true, publishedAt: true, updatedAt: true },
+      select: { slug: true, publishedAt: true, updatedAt: true, tags: true },
       depth: 0,
     })
     return (result.docs as unknown as RawPostDoc[]).map((d) => ({
       slug: d.slug,
+      tags: normalizeTags(d.tags),
       publishedAt: d.publishedAt ?? null,
       updatedAt: d.updatedAt,
     }))
   },
-  ["sitemap-posts"],
+  ["sitemap-posts-with-tags"],
   { tags: [CACHE_TAGS.posts], revalidate: false },
 )
 
-export async function getSitemapPosts(): Promise<{ slug: string; publishedAt: string | null; updatedAt: string }[]> {
+export async function getSitemapPosts() {
   return _getSitemapPosts()
 }
 
