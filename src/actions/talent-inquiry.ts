@@ -9,7 +9,7 @@ import { z } from "zod"
 
 import { TalentInquiryNotification } from "@/emails/talent-inquiry-notification"
 import { getCachedSiteSettings } from "@/lib/data"
-import { USERCHECK_REJECTION_MESSAGE, verifyEmailWithUserCheck } from "@/lib/email/usercheck"
+import { verifyEmailWithUserCheck } from "@/lib/email/usercheck"
 import { buildIdentity } from "@/lib/site-identity"
 import { verifyTurnstileToken } from "@/lib/turnstile"
 
@@ -36,8 +36,8 @@ export async function submitTalentInquiry(formData: FormData): Promise<TalentInq
   if (!parsedEmail.success) return { ok: false, error: "Enter a valid email address." }
   const email = parsedEmail.data
 
-  const verification = await verifyEmailWithUserCheck(email)
-  if (verification === "rejected") return { ok: false, error: USERCHECK_REJECTION_MESSAGE }
+  const verificationError = await verifyEmailWithUserCheck(email)
+  if (verificationError) return { ok: false, error: verificationError }
 
   const pitchText = typeof pitch === "string" ? pitch.trim() : ""
   const file = jdFile instanceof File && jdFile.size > 0 ? jdFile : null
