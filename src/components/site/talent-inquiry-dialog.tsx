@@ -34,8 +34,20 @@ export function TalentInquiryDialog({ form }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
   const submittedRef = useRef(false)
 
+  const firstHomeVisit = useRef(false)
+
   useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY)) return
+    // Reserve the first visit before the delay, even if the visitor leaves early.
+    // The ref keeps that visit eligible when React replays this effect.
+    if (!firstHomeVisit.current) {
+      try {
+        if (localStorage.getItem(STORAGE_KEY)) return
+        localStorage.setItem(STORAGE_KEY, "1")
+        firstHomeVisit.current = true
+      } catch {
+        return
+      }
+    }
     const timer = setTimeout(() => {
       setOpen(true)
       trackEvent({ event: "popup_impression", form_source: "talent_dialog" })
@@ -48,7 +60,6 @@ export function TalentInquiryDialog({ form }: Props) {
       if (!submittedRef.current && !isPending) {
         trackEvent({ event: "popup_dismiss", form_source: "talent_dialog" })
       }
-      localStorage.setItem(STORAGE_KEY, "1")
     }
     setOpen(next)
   }
@@ -65,7 +76,6 @@ export function TalentInquiryDialog({ form }: Props) {
 
       if (result.ok) {
         trackEvent({ event: "generate_lead", form_source: "talent_dialog" })
-        localStorage.setItem(STORAGE_KEY, "1")
         submittedRef.current = true
         setOpen(false)
         toast.success("Details sent.")

@@ -1,0 +1,192 @@
+@font-face {
+  font-family: Inter;
+  src: url("../fonts/Inter-Regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("../fonts/Inter-SemiBold.woff") format("woff");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-Regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Giscus runs in its own document. Map its controls to the writing palette. */
+.gsc-main {
+  --discussion-mono: "JetBrains Mono", ui-monospace, monospace;
+  --discussion-tint: color-mix(in srgb, var(--discussion-accent) 10%, var(--discussion-page));
+  --color-fg-default: var(--discussion-text);
+  --color-fg-muted: var(--discussion-muted);
+  --color-fg-subtle: var(--discussion-muted);
+  --color-canvas-default: var(--discussion-page);
+  --color-canvas-overlay: var(--discussion-page);
+  --color-canvas-subtle: var(--discussion-surface);
+  --color-canvas-inset: var(--discussion-surface);
+  --color-border-default: var(--discussion-line);
+  --color-border-muted: var(--discussion-line);
+  --color-accent-fg: var(--discussion-accent);
+  --color-accent-emphasis: var(--discussion-accent);
+  --color-accent-subtle: var(--discussion-tint);
+  --color-btn-bg: var(--discussion-page);
+  --color-btn-text: var(--discussion-text);
+  --color-btn-border: var(--discussion-line);
+  --color-btn-hover-bg: var(--discussion-surface);
+  --color-btn-hover-border: var(--discussion-muted);
+  --color-btn-primary-bg: var(--discussion-action);
+  --color-btn-primary-text: var(--discussion-on-action);
+  --color-btn-primary-border: var(--discussion-action);
+  --color-btn-primary-hover-bg: color-mix(in srgb, var(--discussion-action) 85%, black);
+  --color-btn-primary-hover-border: var(--color-btn-primary-hover-bg);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.gsc-main .gsc-reactions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-inline-start: 2px solid var(--discussion-accent);
+  background: var(--discussion-surface);
+}
+
+.gsc-reactions .gsc-reactions-count {
+  margin: 0;
+  font: 400 0.75rem/1.5 var(--discussion-mono);
+  text-align: start;
+}
+
+.gsc-reactions > .justify-center {
+  flex-wrap: wrap;
+  /* Giscus applies an important top margin to this controls row. */
+  margin-top: 0 !important;
+  justify-content: flex-start !important;
+}
+
+.gsc-main .gsc-direct-reaction-button {
+  align-items: center;
+}
+
+.gsc-main .gsc-social-reaction-summary-item {
+  min-width: 2rem;
+  min-height: 2rem;
+  border: 1px solid var(--discussion-line);
+  border-radius: 0.375rem;
+  background: var(--discussion-page);
+  color: var(--discussion-muted);
+}
+
+.gsc-main .gsc-social-reaction-summary-item-count {
+  font: 400 0.75rem/1 var(--discussion-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.gsc-main .gsc-social-reaction-summary-item:is(:enabled, summary):hover,
+.gsc-main .gsc-reactions-menu[open] > summary,
+.gsc-main .gsc-social-reaction-summary-item.has-reacted,
+.gsc-main .gsc-emoji-button.has-reacted {
+  border-color: var(--discussion-accent);
+  background: var(--discussion-tint);
+  color: var(--discussion-accent);
+}
+
+.gsc-main .gsc-header {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.gsc-main .gsc-comments-count {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.gsc-comments-count a {
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--discussion-line);
+  text-underline-offset: 0.2em;
+}
+
+.gsc-left-header > em:has(a[href="https://giscus.app"]) {
+  display: none;
+}
+
+.gsc-main .gsc-comment-box,
+.gsc-comment > .color-bg-primary {
+  border: 1px solid var(--discussion-line);
+  border-radius: 0.5rem;
+}
+
+.gsc-main .gsc-comment-box-tabs {
+  background: var(--discussion-surface);
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.gsc-comment-box-tabs button,
+.gsc-main .btn,
+.gsc-main time {
+  font-family: var(--discussion-mono);
+  font-size: 0.75rem;
+}
+
+.gsc-comment-box-tabs button {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+
+.gsc-comment-box-tabs button.color-text-primary {
+  box-shadow: inset 0 -2px var(--discussion-accent);
+}
+
+.gsc-main .gsc-comment-box-textarea:not(.gsc-is-fixed-width),
+.gsc-main .gsc-comment-content,
+.gsc-main .gsc-reply-content {
+  font-family: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.gsc-main .gsc-comment-box-textarea,
+.gsc-main .gsc-comment-box-textarea-extras {
+  background: var(--discussion-page);
+}
+
+.gsc-main .gsc-comment-box-textarea::placeholder {
+  color: var(--discussion-muted);
+}
+
+.gsc-main .gsc-comment-box-write:focus-within {
+  border-radius: 0.375rem;
+  outline: 2px solid var(--discussion-accent);
+}
+
+.gsc-main :is(a, summary, button):focus-visible {
+  outline: 2px solid var(--discussion-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 32rem) {
+  .gsc-main .gsc-reactions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gsc-reactions > .justify-center {
+    max-width: 100%;
+  }
+
+  .gsc-main .gsc-reactions .gsc-social-reaction-summary-item {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+}

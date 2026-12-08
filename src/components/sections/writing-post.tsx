@@ -7,6 +7,7 @@ import Link from "next/link"
 
 import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
+import { PostComments } from "@/components/writing/post-comments"
 import { PostGallery } from "@/components/writing/post-gallery"
 import { PostNav } from "@/components/writing/post-nav"
 import { PostShare } from "@/components/writing/post-share"
@@ -18,6 +19,7 @@ import type { Heading } from "@/lib/lexical-headings"
 import type { PostCover } from "@/lib/types"
 
 interface WritingPostProps {
+  commentsPostId?: string
   slug: string
   title: string
   publishedAt?: string
@@ -149,6 +151,7 @@ function PostHeader({ publishedAt, readingTime, author, title, tags, cover }: Po
 }
 
 export function WritingPost({
+  commentsPostId,
   slug,
   title,
   publishedAt,
@@ -204,6 +207,8 @@ export function WritingPost({
 
         {/* Share */}
         <PostShare title={title} slug={slug} />
+
+        {commentsPostId && <PostComments key={commentsPostId} postId={commentsPostId} />}
 
         {/* Prev / next */}
         {(prev || next) && <PostNav prev={prev ?? null} next={next ?? null} />}

@@ -1,0 +1,13 @@
+@import url("https://giscus.app/themes/dark.css");
+@import url("./layout.css");
+
+:root {
+  --discussion-page: #0a0a0a;
+  --discussion-surface: #171717;
+  --discussion-text: #fafafa;
+  --discussion-muted: #aaa;
+  --discussion-line: #353535;
+  --discussion-accent: #68d9b1;
+  --discussion-action: #005c43;
+  --discussion-on-action: #f0fff8;
+}

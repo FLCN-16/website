@@ -19,8 +19,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/giscus/:theme.css",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "https://giscus.app" }],
+      },
+      {
         source: "/fonts/:path*",
         headers: [
+          { key: "Access-Control-Allow-Origin", value: "https://giscus.app" },
           {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
