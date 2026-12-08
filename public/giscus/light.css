@@ -1,2 +1,13 @@
 @import url("https://giscus.app/themes/light.css");
 @import url("./layout.css");
+
+:root {
+  --discussion-page: #fff;
+  --discussion-surface: #f7f7f7;
+  --discussion-text: #171717;
+  --discussion-muted: #636363;
+  --discussion-line: #dedede;
+  --discussion-accent: #007454;
+  --discussion-action: #006e50;
+  --discussion-on-action: #f0fff8;
+}

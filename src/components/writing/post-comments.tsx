@@ -14,7 +14,10 @@ export function PostComments({ postId }: { postId: string }) {
   )
 
   return (
-    <section id="comments" aria-label="Article comments" className="mt-10 border-t border-border pt-6">
+    <section id="comments" aria-labelledby="discussion-heading" className="mt-12 scroll-mt-20 border-t border-border pt-8">
+      <h2 id="discussion-heading" className="mb-5 text-2xl font-semibold tracking-tight">
+        Discussion
+      </h2>
       <Giscus
         repo="FLCN-16/website-comments"
         repoId="R_kgDOWKJzEg"
