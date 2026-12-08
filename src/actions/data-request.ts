@@ -9,7 +9,7 @@ import { Resend } from "resend"
 import { DataRequestConfirmation } from "@/emails/data-request-confirmation"
 import { DataRequestNotification } from "@/emails/data-request-notification"
 import { getCachedSiteSettings } from "@/lib/data"
-import { USERCHECK_REJECTION_MESSAGE, verifyEmailWithUserCheck } from "@/lib/email/usercheck"
+import { verifyEmailWithUserCheck } from "@/lib/email/usercheck"
 import { dataRequestSchema, REQUEST_TYPE_OPTIONS } from "@/lib/schemas/data-request"
 import { buildIdentity } from "@/lib/site-identity"
 import { verifyTurnstileToken } from "@/lib/turnstile"
@@ -33,8 +33,8 @@ export async function submitDataRequest(data: unknown, turnstileToken: unknown):
   // Silently succeed to fool bots
   if (_honeypot) return { ok: true }
 
-  const verification = await verifyEmailWithUserCheck(email)
-  if (verification === "rejected") return { ok: false, error: USERCHECK_REJECTION_MESSAGE }
+  const verificationError = await verifyEmailWithUserCheck(email)
+  if (verificationError) return { ok: false, error: verificationError }
 
   const requestTypeLabel = REQUEST_TYPE_OPTIONS.find((o) => o.value === requestType)?.label ?? requestType
 

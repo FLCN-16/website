@@ -4,16 +4,12 @@ type UserCheckResponse = {
   spam?: unknown
 }
 
-export type EmailVerificationResult = "accepted" | "rejected" | "unavailable"
-
-export const USERCHECK_REJECTION_MESSAGE = "This email address can't be used to sign up. Please use a different one."
-
 /** Check an address once per form submission. API outages fail open and never block the form. */
-export async function verifyEmailWithUserCheck(email: string): Promise<EmailVerificationResult> {
+export async function verifyEmailWithUserCheck(email: string): Promise<string | null> {
   const apiKey = process.env.USERCHECK_API_KEY?.trim()
   if (!apiKey) {
     console.warn("[usercheck] USERCHECK_API_KEY is not configured; allowing the submission without a check.")
-    return "unavailable"
+    return null
   }
 
   try {
@@ -23,22 +19,26 @@ export async function verifyEmailWithUserCheck(email: string): Promise<EmailVeri
       signal: AbortSignal.timeout(3_000),
     })
 
-    if (response.status === 400) return "rejected"
+    if (response.status === 400) return "Please enter a valid email address."
 
     if (!response.ok) {
       console.warn(`[usercheck] Verification returned HTTP ${response.status}; allowing the submission.`)
-      return "unavailable"
+      return null
     }
 
     const result = (await response.json()) as UserCheckResponse
     if (typeof result.disposable !== "boolean" || typeof result.spam !== "boolean") {
       console.warn("[usercheck] Verification response was incomplete; allowing the submission.")
-      return "unavailable"
+      return null
     }
 
-    return result.disposable || result.spam || result.mx === false ? "rejected" : "accepted"
+    if (result.disposable) return "This is a disposable email address. Please use a different address."
+    if (result.spam) return "This email address is flagged for spam or abuse. Please use another address."
+    if (result.mx === false) return "This email domain can't receive email. Please check the address or use another one."
+
+    return null
   } catch {
     console.warn("[usercheck] Verification timed out or failed; allowing the submission.")
-    return "unavailable"
+    return null
   }
 }

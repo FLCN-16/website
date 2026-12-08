@@ -5,7 +5,7 @@ import { after } from "next/server"
 import { Resend } from "resend"
 import { z } from "zod"
 
-import { USERCHECK_REJECTION_MESSAGE, verifyEmailWithUserCheck } from "@/lib/email/usercheck"
+import { verifyEmailWithUserCheck } from "@/lib/email/usercheck"
 import { verifyTurnstileToken } from "@/lib/turnstile"
 
 const schema = z.object({
@@ -25,8 +25,8 @@ export async function subscribe(data: unknown, turnstileToken: unknown): Promise
 
   const { email } = parsed.data
 
-  const verification = await verifyEmailWithUserCheck(email)
-  if (verification === "rejected") return { ok: false, error: USERCHECK_REJECTION_MESSAGE }
+  const verificationError = await verifyEmailWithUserCheck(email)
+  if (verificationError) return { ok: false, error: verificationError }
 
   if (!process.env.RESEND_API_KEY || !process.env.RESEND_SEGMENT_ID) {
     after(() => console.warn("[subscribe] RESEND_API_KEY or RESEND_SEGMENT_ID not configured"))

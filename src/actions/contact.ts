@@ -9,7 +9,7 @@ import { Resend } from "resend"
 import { ContactConfirmation } from "@/emails/contact-confirmation"
 import { ContactNotification } from "@/emails/contact-notification"
 import { getCachedSiteSettings } from "@/lib/data"
-import { USERCHECK_REJECTION_MESSAGE, verifyEmailWithUserCheck } from "@/lib/email/usercheck"
+import { verifyEmailWithUserCheck } from "@/lib/email/usercheck"
 import { contactSchema } from "@/lib/schemas/contact"
 import { buildIdentity } from "@/lib/site-identity"
 import { verifyTurnstileToken } from "@/lib/turnstile"
@@ -33,8 +33,8 @@ export async function submitContact(data: unknown, turnstileToken: unknown): Pro
   // Silently succeed to fool bots
   if (_honeypot) return { ok: true }
 
-  const verification = await verifyEmailWithUserCheck(email)
-  if (verification === "rejected") return { ok: false, error: USERCHECK_REJECTION_MESSAGE }
+  const verificationError = await verifyEmailWithUserCheck(email)
+  if (verificationError) return { ok: false, error: verificationError }
 
   const settings = await getCachedSiteSettings().catch(() => null)
   const identity = buildIdentity(settings)
