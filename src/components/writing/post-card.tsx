@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import type { Post } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { tagArchivePath } from "@/lib/writing-archive"
 
 function formatDate(iso?: string | null) {
   if (!iso) return "—"
@@ -51,7 +52,7 @@ export function PostCard({ post, className }: PostCardProps) {
             {post.tags.slice(0, 2).map((tag) => (
               <Link
                 key={tag}
-                href={`/writing?tag=${encodeURIComponent(tag)}`}
+                href={tagArchivePath(tag)}
                 className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {tag}

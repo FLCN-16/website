@@ -3,7 +3,7 @@
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from "react"
 
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 import { ChipFilters } from "@/components/writing/chip-filters"
 import { FeaturedSwiper } from "@/components/writing/featured-swiper"
@@ -25,6 +25,8 @@ interface WritingListClientProps {
   initialRows: Post[]
   initialTotalPages: number
   allTags: string[]
+  initialFilters: WritingFilters
+  initialPage: number
 }
 
 interface ArchiveState {
@@ -68,15 +70,22 @@ function WritingArchiveView({
   onPageLinkClick,
 }: WritingArchiveViewProps) {
   const chronological = !hasArchiveFilters(filters)
+  const singleTagArchive =
+    filters.tags.length === 1 && !filters.search && !filters.readingTime && filters.sort === "newest" ? filters.tags[0] : null
+  const heading = singleTagArchive
+    ? page > 1
+      ? `Articles tagged “${singleTagArchive}”. Page ${page}.`
+      : `Articles tagged “${singleTagArchive}”.`
+    : page === 1
+      ? "Articles & Thoughts."
+      : `Articles & Thoughts. Page ${page}.`
 
   return (
     <section className="pt-10 pb-20 md:pt-14 md:pb-28">
       <div className="pb-12 border-b border-border">
         <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-4">Writing</p>
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight">
-            {page === 1 ? "Articles & Thoughts." : `Articles & Thoughts. Page ${page}.`}
-          </h1>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight">{heading}</h1>
           <p className="text-muted-foreground max-w-sm leading-relaxed text-sm md:text-base md:text-right">
             Essays on frontend engineering, system design, and the craft of building software that lasts.
           </p>
@@ -160,19 +169,25 @@ function WritingListInteractive({
   initialRows,
   initialTotalPages,
   allTags: initialTags,
+  initialFilters,
+  initialPage,
 }: WritingListClientProps) {
+  const router = useRouter()
   const searchParams = useSearchParams()
   const searchParamsKey = searchParams.toString()
+  const initialUrl = archivePath(initialPage, initialFilters)
+  const routeKey = `${initialUrl}?${searchParamsKey}`
 
   const urlState = useMemo<ArchiveState>(() => {
+    if (initialFilters.tags.length) return { page: initialPage, filters: initialFilters }
     const { page, filters } = readArchiveParamsFromSearchParams(new URLSearchParams(searchParamsKey))
     return { page: page ?? 1, filters }
-  }, [searchParamsKey])
+  }, [initialFilters, initialPage, searchParamsKey])
 
-  const [syncedUrlKey, setSyncedUrlKey] = useState(searchParamsKey)
+  const [syncedUrlKey, setSyncedUrlKey] = useState(routeKey)
   const [localState, setLocalState] = useState<ArchiveState | null>(null)
-  if (syncedUrlKey !== searchParamsKey) {
-    setSyncedUrlKey(searchParamsKey)
+  if (syncedUrlKey !== routeKey) {
+    setSyncedUrlKey(routeKey)
     setLocalState(null)
   }
 
@@ -188,20 +203,20 @@ function WritingListInteractive({
     setLocalState({ page: nextPage, filters: nextFilters })
 
     const nextUrl = archivePath(nextPage, nextFilters)
-    if (typeof window !== "undefined") {
-      if (historyMode === "push") {
-        window.history.pushState(null, "", nextUrl)
-      } else {
-        window.history.replaceState(null, "", nextUrl)
-      }
+    if (new URL(nextUrl, window.location.href).pathname !== window.location.pathname) {
+      router[historyMode](nextUrl, { scroll: false })
+    } else if (historyMode === "push") {
+      window.history.pushState(null, "", nextUrl)
+    } else {
+      window.history.replaceState(null, "", nextUrl)
     }
   }
 
   const { page, filters } = archiveState
-  const isDefaultView = page === 1 && !hasArchiveFilters(filters)
+  const isInitialView = archivePath(page, filters) === initialUrl
 
   const computed = useMemo(() => {
-    if (isDefaultView) {
+    if (isInitialView) {
       return {
         featured: initialFeatured,
         rows: initialRows,
@@ -210,7 +225,7 @@ function WritingListInteractive({
       }
     }
     return filterArchivePosts(allPosts, page, filters)
-  }, [isDefaultView, initialFeatured, initialRows, initialTotalPages, initialTags, allPosts, page, filters])
+  }, [isInitialView, initialFeatured, initialRows, initialTotalPages, initialTags, allPosts, page, filters])
 
   const search = typedSearch ?? filters.search
   const currentFilters = { ...filters, search }
@@ -269,9 +284,9 @@ export function WritingListClient(props: WritingListClientProps) {
       fallback={
         <WritingArchiveView
           allPosts={props.allPosts}
-          page={1}
-          filters={defaultFilters}
-          search=""
+          page={props.initialPage}
+          filters={props.initialFilters}
+          search={props.initialFilters.search}
           featured={props.initialFeatured}
           rows={props.initialRows}
           totalPages={props.initialTotalPages}

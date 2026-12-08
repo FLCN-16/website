@@ -61,6 +61,7 @@ export function resolveMetaImage(image: unknown): MetaImage | undefined {
 export function createMetadata({
   title,
   description,
+  keywords,
   image,
   path,
   absolute = false,
@@ -71,6 +72,7 @@ export function createMetadata({
 }: {
   title: string
   description?: string
+  keywords?: string[]
   image?: string | MetaImage
   path?: string
   absolute?: boolean
@@ -102,6 +104,7 @@ export function createMetadata({
     description,
     authors: [{ name: identity.name, url: identity.url }],
     creator: identity.name,
+    ...(keywords?.length ? { keywords } : {}),
     ...(article?.tags?.length ? { keywords: article.tags } : {}),
     alternates: {
       ...(path ? { canonical: `${identity.url}${path}` } : {}),

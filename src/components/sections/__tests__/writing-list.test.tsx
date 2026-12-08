@@ -7,17 +7,20 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import * as writingPage from "@/app/(site)/writing/page"
+import * as tagPage from "@/app/(site)/writing/tag/[tag]/page"
 import type { Post } from "@/lib/types"
 import { defaultFilters, filterArchivePosts } from "@/lib/writing-archive"
 
 import { WritingList } from "../writing-list"
 
+const mockReplace = vi.fn()
+const mockPush = vi.fn()
 let mockSearchParams = new URLSearchParams()
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
-    push: vi.fn(),
-    replace: vi.fn(),
+    push: mockPush,
+    replace: mockReplace,
   }),
   useSearchParams: () => mockSearchParams,
 }))
@@ -119,7 +122,7 @@ describe("/writing ISR page and WritingList", () => {
     expect(html).not.toContain("Engineering Note 14")
   })
 
-  it("filters and paginates instantaneously on client interactions without dynamic SSR", () => {
+  it("filters and paginates instantly while syncing clean tag paths", () => {
     const initial = filterArchivePosts(samplePosts, 1, defaultFilters)
 
     renderWithQuery(
@@ -145,7 +148,45 @@ describe("/writing ISR page and WritingList", () => {
     fireEvent.click(screen.getByRole("button", { name: "Architecture" }))
     expect(screen.getByText("Featured Architecture Essay")).toBeTruthy()
     expect(screen.queryByText("Next.js Caching Patterns")).toBeNull()
-    expect(window.location.search).toBe("?tag=Architecture")
+    expect(mockReplace).toHaveBeenCalledWith("/writing/tag/Architecture", { scroll: false })
+  })
+
+  it.each(["AI Infrastructure", "C++", "Google I/O", "100% coverage", "literal%20tag"])(
+    "serves a one-article archive and its canonical for %s",
+    async (tag) => {
+      const post = makePost({ id: "only", title: "Matching article", slug: "matching", tags: [tag] })
+      mockGetCachedPosts.mockResolvedValue([post, samplePosts[0]])
+      mockGetCachedSiteSettings.mockResolvedValue(null)
+      const segment = encodeURIComponent(tag)
+      const props = { params: Promise.resolve({ tag: segment }) }
+      const metadata = await tagPage.generateMetadata(props)
+      expect(new URL(String(metadata.alternates?.canonical)).pathname).toBe(`/writing/tag/${segment}`)
+      expect(metadata.robots).toMatchObject({ index: true })
+      const element = await tagPage.default(props)
+      const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}>{element}</QueryClientProvider>)
+      expect(html).toContain("Matching article")
+      expect(html).not.toContain("Featured Architecture Essay")
+    },
+  )
+
+  it("clears an initially rendered tag before the destination page loads", () => {
+    window.history.replaceState(null, "", "/writing/tag/Architecture")
+    const filters = { ...defaultFilters, tags: ["Architecture"] }
+    const initial = filterArchivePosts(samplePosts, 1, filters)
+    renderWithQuery(
+      <WritingList
+        allPosts={samplePosts}
+        initialFeatured={initial.featured}
+        initialRows={initial.rows}
+        initialTotalPages={initial.totalPages}
+        allTags={initial.allTags}
+        initialFilters={filters}
+      />,
+    )
+    expect(screen.queryByText("Next.js Caching Patterns")).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: /Clear/ }))
+    expect(screen.getByText("Next.js Caching Patterns")).toBeTruthy()
+    expect(mockReplace).toHaveBeenCalledWith("/writing", { scroll: false })
   })
 
   it("applies URL searchParams (such as ?tag=... or ?page=2) on initial load", () => {
