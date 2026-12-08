@@ -68,8 +68,13 @@
 
 .gsc-reactions > .justify-center {
   flex-wrap: wrap;
-  margin: 0;
+  /* Giscus applies an important top margin to this controls row. */
+  margin-top: 0 !important;
   justify-content: flex-start !important;
+}
+
+.gsc-main .gsc-direct-reaction-button {
+  align-items: center;
 }
 
 .gsc-main .gsc-social-reaction-summary-item {
