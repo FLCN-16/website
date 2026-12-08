@@ -87,7 +87,7 @@ Out of the box the template is optimized for fast cold-start rendering and low C
 | `RESEND_FROM_NAME`      | Display name for outgoing emails (e.g. `Your Name`)                                                                                                                      |
 | `RESEND_TO`             | Recipient address for contact form notification emails                                                                                                                   |
 | `RESEND_SEGMENT_ID`     | Resend Audience Segment ID used by the subscribe action and post broadcast feature                                                                                       |
-| `BOUNCELESS_API_KEY`    | Server-side Bounceless API key used to verify newsletter addresses before subscription                                                                                    |
+| `USERCHECK_API_KEY`     | Server-side UserCheck API key used to screen email addresses submitted through public forms                                                                               |
 | `PREVIEW_SECRET`        | Random secret string that protects the `/next/preview` draft-mode route                                                                                                  |
 
 ## Deployment (Vercel)
