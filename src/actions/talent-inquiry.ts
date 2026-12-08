@@ -10,6 +10,7 @@ import { z } from "zod"
 import { TalentInquiryNotification } from "@/emails/talent-inquiry-notification"
 import { getCachedSiteSettings } from "@/lib/data"
 import { buildIdentity } from "@/lib/site-identity"
+import { verifyEmailWithBounceless } from "@/lib/email/bounceless"
 import { verifyTurnstileToken } from "@/lib/turnstile"
 
 export type TalentInquiryResult = { ok: boolean; error?: string }
@@ -34,6 +35,14 @@ export async function submitTalentInquiry(formData: FormData): Promise<TalentInq
   const parsedEmail = emailSchema.safeParse(emailInput)
   if (!parsedEmail.success) return { ok: false, error: "Enter a valid email address." }
   const email = parsedEmail.data
+
+  const verification = await verifyEmailWithBounceless(email)
+  if (verification === "not-deliverable") {
+    return { ok: false, error: "This email address could not be confirmed as deliverable. Please check it or try another address." }
+  }
+  if (verification === "unavailable" && process.env.BOUNCELESS_API_KEY) {
+    return { ok: false, error: "Email verification is temporarily unavailable. Please try again shortly." }
+  }
 
   const pitchText = typeof pitch === "string" ? pitch.trim() : ""
   const file = jdFile instanceof File && jdFile.size > 0 ? jdFile : null

@@ -11,6 +11,7 @@ import { ContactNotification } from "@/emails/contact-notification"
 import { getCachedSiteSettings } from "@/lib/data"
 import { contactSchema } from "@/lib/schemas/contact"
 import { buildIdentity } from "@/lib/site-identity"
+import { verifyEmailWithBounceless } from "@/lib/email/bounceless"
 import { verifyTurnstileToken } from "@/lib/turnstile"
 
 export type ContactResult = { ok: boolean; error?: string }
@@ -31,6 +32,14 @@ export async function submitContact(data: unknown, turnstileToken: unknown): Pro
 
   // Silently succeed to fool bots
   if (_honeypot) return { ok: true }
+
+  const verification = await verifyEmailWithBounceless(email)
+  if (verification === "not-deliverable") {
+    return { ok: false, error: "This email address could not be confirmed as deliverable. Please check it or try another address." }
+  }
+  if (verification === "unavailable" && process.env.BOUNCELESS_API_KEY) {
+    return { ok: false, error: "Email verification is temporarily unavailable. Please try again shortly." }
+  }
 
   const settings = await getCachedSiteSettings().catch(() => null)
   const identity = buildIdentity(settings)
