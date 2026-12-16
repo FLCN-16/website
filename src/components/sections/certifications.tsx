@@ -23,11 +23,11 @@ function CertRow({ item }: { item: CertificationEntry }) {
         >
           {item.name}
         </p>
-        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{item.issuer}</p>
+        <p className="font-mono text-xs text-muted-foreground">{item.issuer}</p>
       </div>
 
       <div className="flex items-center gap-3 shrink-0">
-        <span className="font-mono text-[10px] text-muted-foreground/60 tabular-nums">{item.year}</span>
+        <span className="font-mono text-xs text-muted-foreground tabular-nums">{item.year}</span>
         {item.credentialUrl && (
           <span className="font-mono text-xs text-muted-foreground/40 group-hover:text-foreground transition-[color,transform] duration-200 group-hover:translate-x-0.5">
             →
@@ -54,8 +54,8 @@ export function Certifications({ items }: CertificationsProps) {
   return (
     <section id="certifications" className="py-16 md:py-20 lg:py-24">
       <FadeRise>
-        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">Certifications</p>
-        <h2 className="text-3xl font-semibold tracking-tight mb-12">Credentials</h2>
+        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Certifications</p>
+        <h2 className="text-3xl font-semibold tracking-tight mb-10 md:mb-14">Credentials</h2>
 
         <div className="border-t border-border">
           {items.map((item) => (

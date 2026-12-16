@@ -15,8 +15,8 @@ export function Journey({ items }: JourneyProps) {
   return (
     <section id="journey" className="py-16 md:py-20 lg:py-24">
       <FadeRise>
-        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">Experience</p>
-        <h2 className="text-3xl font-semibold tracking-tight mb-12">Where I&apos;ve worked</h2>
+        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Experience</p>
+        <h2 className="text-3xl font-semibold tracking-tight mb-10 md:mb-14">Where I&apos;ve worked</h2>
 
         <div>
           {items.map((item, i) => (
@@ -30,15 +30,12 @@ export function Journey({ items }: JourneyProps) {
               {/* Left: company + dates */}
               <div className="flex flex-col gap-1">
                 <p className="text-xl font-semibold text-foreground leading-snug">{item.company}</p>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <p className="font-mono text-xs text-muted-foreground tabular-nums">
                   {item.start} – {item.end ?? "Present"}
                 </p>
                 {isCurrent(item) && (
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-primary/80 mt-1">
-                    <span className="relative flex size-1.5 shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                      <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-                    </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-primary-ink mt-1">
+                    <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary-ink" />
                     Current
                   </span>
                 )}
@@ -51,7 +48,7 @@ export function Journey({ items }: JourneyProps) {
                 {item.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-4">
                     {item.tags.map((tag) => (
-                      <Badge key={tag} variant="secondary" className="font-mono text-[10px] py-0 h-5">
+                      <Badge key={tag} variant="secondary" className="font-mono text-[11px] py-0 h-5">
                         {tag}
                       </Badge>
                     ))}

@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { FadeRise } from "@/components/anim/fade-rise"
 import { Certifications } from "@/components/sections/certifications"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { Education } from "@/components/sections/education"
@@ -127,24 +128,27 @@ export default async function Home() {
       <SelectedWork projects={workEntries.slice(0, 3)} showViewAll />
       {homepageProjects.length > 0 && <ProjectsGrid projects={homepageProjects} showViewAll carousel />}
       {recentPosts.length > 0 && (
-        <section id="latest-writing" className="py-16 border-t border-border">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">Latest Writing</p>
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight">From the blog.</h2>
+        <section id="latest-writing" className="py-16 md:py-20 lg:py-24">
+          <FadeRise>
+            <div className="mb-10 md:mb-14">
+              <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Writing</p>
+              <h2 className="text-3xl font-semibold tracking-tight">Recent essays</h2>
             </div>
-            <Link
-              href="/writing"
-              className="font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-            >
-              All articles →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
-            {recentPosts.map((post) => (
-              <PostRow key={post.id} post={post} />
-            ))}
-          </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {recentPosts.map((post) => (
+                <PostRow key={post.id} post={post} />
+              ))}
+            </div>
+            <div className="mt-12 flex justify-start">
+              <Link
+                href="/writing"
+                className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                View All Writing
+                <span className="transition-transform group-hover:translate-x-0.5">→</span>
+              </Link>
+            </div>
+          </FadeRise>
         </section>
       )}
       <Education items={educationItems} />

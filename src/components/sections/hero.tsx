@@ -18,10 +18,10 @@ interface StatCellProps {
 function StatCell({ stat, index: i }: StatCellProps) {
   return (
     <div className={statCellClasses(i)}>
-      <div className="text-3xl md:text-4xl font-mono font-bold text-foreground tabular-nums">
+      <div className="text-3xl md:text-4xl font-mono font-medium text-foreground tabular-nums">
         <CountUp value={stat.value} />
       </div>
-      <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mt-1.5">{stat.label}</p>
+      <p className="text-xs font-mono text-muted-foreground mt-2">{stat.label}</p>
     </div>
   )
 }
@@ -45,36 +45,24 @@ export function Hero({ eyebrow, headline, subheadline, status, stats, primaryCta
   })
 
   return (
-    <section id="hero" className="relative overflow-hidden pt-6 pb-16 md:pt-8 md:pb-20 lg:pb-24">
-      {/* Dot grid background */}
-      <div
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          backgroundImage: "radial-gradient(circle, color-mix(in oklch, var(--foreground) 8%, transparent) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-          WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 40%, transparent 100%)",
-          maskImage: "linear-gradient(to bottom, black 0%, black 40%, transparent 100%)",
-        }}
-      />
-      <FadeRise className="relative z-10">
+    <section id="hero" className="pt-6 pb-16 md:pt-8 md:pb-20 lg:pb-24">
+      <FadeRise>
         {/* Top bar — eyebrow + status */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-border">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            {eyebrow}
-          </p>
+          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{eyebrow}</p>
           {/* Hidden when unavailable — one treatment for one datum */}
           <AvailabilityPill available={status.available} label={status.label} />
         </div>
 
         {/* Headline — each \n becomes its own animated line */}
         <div className="mt-8 md:mt-10">
-          <MaskReveal as="h1" className="text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tighter leading-[1.1] text-balance">
+          <MaskReveal as="h1" className="text-5xl lg:text-6xl xl:text-7xl font-semibold tracking-tighter leading-[1.1] text-balance">
             {headlineLines.map(({ line, key }) => (
               <span key={key} className="block overflow-hidden">
                 <span className="mask-line block">
                   {parseAccentLine(line).map((seg, segIdx) =>
                     seg.accent ? (
-                      <span key={`${segIdx}-${seg.text}`} className="text-primary">
+                      <span key={`${segIdx}-${seg.text}`} className="text-primary-ink">
                         {seg.text}
                       </span>
                     ) : (

@@ -24,7 +24,7 @@ export function PostRow({ post, className }: PostRowProps) {
   return (
     <div
       className={cn(
-        "group relative flex flex-col border border-border overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md",
+        "group relative flex flex-col border border-border overflow-hidden transition-colors duration-200 hover:border-foreground/25",
         className,
       )}
     >
@@ -39,22 +39,20 @@ export function PostRow({ post, className }: PostRowProps) {
             alt={post.cover.alt ?? post.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="object-cover"
           />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-muted-foreground/5 to-muted-foreground/15" />
-        )}
+        ) : null}
       </div>
 
       {/* Text content */}
-      <div className="flex flex-col gap-1.5 min-w-0 flex-1 p-4">
+      <div className="flex flex-col gap-2 min-w-0 flex-1 p-5">
         {post.tags && post.tags.length > 0 && (
-          <div className="relative z-10 flex flex-wrap gap-2 mb-0.5">
+          <div className="relative z-10 flex flex-wrap gap-x-3 gap-y-1">
             {post.tags.slice(0, 2).map((tag) => (
               <Link
                 key={tag}
                 href={tagArchivePath(tag)}
-                className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="font-mono text-xs text-muted-foreground hover:text-foreground transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {tag}
               </Link>
@@ -65,7 +63,7 @@ export function PostRow({ post, className }: PostRowProps) {
         <h3 className="font-sans text-base font-semibold tracking-tight leading-snug">
           <Link
             href={`/writing/${post.slug}`}
-            className="block line-clamp-2 hover:text-primary transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
+            className="block line-clamp-2 hover:text-primary-ink transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
           >
             {post.title}
           </Link>
@@ -73,8 +71,8 @@ export function PostRow({ post, className }: PostRowProps) {
 
         {post.excerpt && <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">{post.excerpt}</p>}
 
-        <div className="flex items-center gap-1.5 mt-auto pt-3 border-t border-border/60">
-          <span className="font-mono text-xs text-muted-foreground">{formatDate(post.publishedAt)}</span>
+        <div className="flex items-center gap-2 mt-auto pt-4 border-t border-border/60">
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">{formatDate(post.publishedAt)}</span>
           {post.readingTime && (
             <>
               <span className="text-muted-foreground/30 text-xs">·</span>

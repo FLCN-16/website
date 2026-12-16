@@ -216,12 +216,12 @@ export function ChipFilters({
           <input
             ref={inputRef}
             aria-label="Search articles"
-            placeholder="Search articles…"
+            placeholder="Search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             onKeyDown={handleKeyDown}
             onFocus={() => dispatch({ type: "OPEN_IF_HAS_RESULTS" })}
-            className="w-full font-mono text-sm h-8 min-w-0 bg-transparent px-2.5 py-1 text-xs outline-none placeholder:text-muted-foreground transition-colors pr-14"
+            className="w-full font-mono text-xs h-9 min-w-0 bg-transparent px-0 py-1 outline-none placeholder:text-muted-foreground transition-colors pr-24 focus-visible:placeholder:text-foreground"
           />
           {!search && (
             <KbdGroup className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -232,7 +232,7 @@ export function ChipFilters({
 
           {/* Dropdown */}
           {dropdown.open && (
-            <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-background border border-border rounded-md shadow-lg overflow-hidden">
+            <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-background border border-border shadow-lg overflow-hidden">
               {dropdown.loading ? (
                 <div className="px-3 py-2 font-mono text-xs text-muted-foreground">Searching…</div>
               ) : dropdown.results.length === 0 ? (
@@ -264,7 +264,7 @@ export function ChipFilters({
           aria-label="Sort articles"
           value={sort}
           onChange={(e) => onSortChange(e.target.value as SortOption)}
-          className="ml-auto font-mono text-xs bg-transparent border border-border rounded-full px-3 py-1.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          className="ml-auto h-8 font-mono text-xs bg-transparent border border-border px-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
           {SORT_OPTIONS.map(({ value, label }) => (
             <option key={value} value={value}>
@@ -285,51 +285,60 @@ export function ChipFilters({
       </div>
 
       {/* Chips row — always rendered so reading-time chips are always visible */}
-      <div className="flex flex-wrap gap-2 items-center">
+      <div className="flex flex-col gap-3">
         {/* Tag chips — selected first, then top tags up to 8 total */}
-        {allTags.length > 0 &&
-          (() => {
-            const selected = allTags.filter((t) => selectedTagSet.has(t))
-            const unselected = allTags.filter((t) => !selectedTagSet.has(t))
-            const visible = [...selected, ...unselected].slice(0, Math.max(8, selected.length))
-            return visible.map((tag) => {
-              const active = selectedTagSet.has(tag)
-              return (
-                <button
-                  type="button"
-                  key={tag}
-                  onClick={() => onTagToggle(tag)}
-                  className={cn(
-                    "rounded-full border px-2.5 py-1 font-mono text-xs transition-colors",
-                    active
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {tag}
-                </button>
-              )
-            })
-          })()}
+        {allTags.length > 0 && (
+          <div className="flex flex-wrap gap-2 items-center">
+            {(() => {
+              const selected = allTags.filter((t) => selectedTagSet.has(t))
+              const unselected = allTags.filter((t) => !selectedTagSet.has(t))
+              const visible = [...selected, ...unselected].slice(0, Math.max(8, selected.length))
+              return visible.map((tag) => {
+                const active = selectedTagSet.has(tag)
+                return (
+                  <button
+                    type="button"
+                    key={tag}
+                    onClick={() => onTagToggle(tag)}
+                    aria-pressed={active}
+                    className={cn(
+                      "border px-3 py-1 font-mono text-xs transition-colors",
+                      active
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {tag}
+                  </button>
+                )
+              })
+            })()}
+          </div>
+        )}
 
-        {/* Reading time chips */}
-        {READING_TIME_OPTIONS.map(({ value, label, sub }) => {
-          const active = selectedReadingTime === value
-          return (
-            <button
-              type="button"
-              key={value}
-              title={sub}
-              onClick={() => onReadingTimeSelect(active ? null : value)}
-              className={cn(
-                "rounded-full border px-2.5 py-1 font-mono text-xs transition-colors",
-                active ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {label}
-            </button>
-          )
-        })}
+        {/* Reading time chips — their own row, so the two filter groups read apart */}
+        <div className="flex flex-wrap items-center gap-2">
+          {READING_TIME_OPTIONS.map(({ value, label, sub }) => {
+            const active = selectedReadingTime === value
+            return (
+              <button
+                type="button"
+                key={value}
+                title={sub}
+                onClick={() => onReadingTimeSelect(active ? null : value)}
+                aria-pressed={active}
+                className={cn(
+                  "border px-3 py-1 font-mono text-xs whitespace-nowrap transition-colors",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

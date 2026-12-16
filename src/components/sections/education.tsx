@@ -6,36 +6,17 @@ interface EducationProps {
   items: EducationEntry[]
 }
 
-const STATUS_CONFIG: Record<string, { label: string; pulse: boolean; color: string }> = {
-  completed: {
-    label: "Completed",
-    pulse: false,
-    color: "text-muted-foreground/60",
-  },
-  ongoing: { label: "Ongoing", pulse: true, color: "text-primary/80" },
-  expected: {
-    label: "Expected",
-    pulse: false,
-    color: "text-muted-foreground/60",
-  },
+const STATUS_CONFIG: Record<string, { label: string; isActive: boolean }> = {
+  completed: { label: "Completed", isActive: false },
+  ongoing: { label: "Ongoing", isActive: true },
+  expected: { label: "Expected", isActive: false },
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const cfg = STATUS_CONFIG[status] ?? {
-    label: status,
-    pulse: false,
-    color: "text-muted-foreground/60",
-  }
+  const cfg = STATUS_CONFIG[status] ?? { label: status, isActive: false }
   return (
-    <span className={cn("inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em]", cfg.color)}>
-      {cfg.pulse ? (
-        <span className="relative flex size-1.5 shrink-0">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-          <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-        </span>
-      ) : (
-        <span className="inline-flex size-1.5 rounded-full bg-current opacity-50 shrink-0" />
-      )}
+    <span className={cn("inline-flex items-center gap-1.5 font-mono text-xs", cfg.isActive ? "text-primary-ink" : "text-muted-foreground")}>
+      <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full bg-current", !cfg.isActive && "opacity-50")} />
       {cfg.label}
     </span>
   )
@@ -53,8 +34,8 @@ export function Education({ items }: EducationProps) {
   return (
     <section id="education" className="py-16 md:py-20 lg:py-24">
       <FadeRise>
-        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">Education</p>
-        <h2 className="text-3xl font-semibold tracking-tight mb-12">Academic background</h2>
+        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Education</p>
+        <h2 className="text-3xl font-semibold tracking-tight mb-10 md:mb-14">Academic background</h2>
 
         <div>
           {items.map((item, i) => (
@@ -68,11 +49,9 @@ export function Education({ items }: EducationProps) {
               {/* Left: institution meta */}
               <div className="flex flex-col gap-1">
                 <p className="text-sm font-semibold text-foreground leading-snug">{item.institution}</p>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  {[item.location, dateRange(item)].filter(Boolean).join(" · ")}
-                </p>
+                <p className="font-mono text-xs text-muted-foreground">{[item.location, dateRange(item)].filter(Boolean).join(" · ")}</p>
                 {item.status && (
-                  <div className="mt-1.5">
+                  <div className="mt-1">
                     <StatusBadge status={item.status} />
                   </div>
                 )}
@@ -81,7 +60,7 @@ export function Education({ items }: EducationProps) {
               {/* Right: degree + gpa */}
               <div>
                 <p className="text-base font-semibold leading-snug text-foreground">{item.degree}</p>
-                {item.gpa && <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mt-2">GPA · {item.gpa}</p>}
+                {item.gpa && <p className="font-mono text-xs text-muted-foreground mt-2">GPA · {item.gpa}</p>}
               </div>
             </div>
           ))}
