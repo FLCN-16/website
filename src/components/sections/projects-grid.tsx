@@ -1,7 +1,7 @@
 import Image from "next/image"
-import Link from "next/link"
 
 import { FadeRise } from "@/components/anim/fade-rise"
+import { SectionLink } from "@/components/site/section-link"
 import { OutboundLink } from "@/components/site/tracked-link"
 import { Badge } from "@/components/ui/badge"
 import cloudflareLoader from "@/lib/cloudflare-image-loader"
@@ -201,7 +201,6 @@ export function ProjectsGrid({ projects, showSectionHeader = true, showViewAll =
       <FadeRise>
         {showSectionHeader && (
           <div className="mb-10 md:mb-14">
-            <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Projects</p>
             <h2 className="text-3xl font-semibold tracking-tight">Featured projects</h2>
           </div>
         )}
@@ -219,17 +218,7 @@ export function ProjectsGrid({ projects, showSectionHeader = true, showViewAll =
           </div>
         )}
 
-        {showViewAll && (
-          <div className="mt-12 flex justify-start">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              View All Projects
-              <span className="transition-transform group-hover:translate-x-0.5">→</span>
-            </Link>
-          </div>
-        )}
+        {showViewAll && <SectionLink href="/projects">View All Projects</SectionLink>}
       </FadeRise>
     </section>
   )

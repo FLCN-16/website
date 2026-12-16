@@ -1,6 +1,5 @@
 "use client"
 
-import { CountUp } from "@/components/anim/count-up"
 import { FadeRise } from "@/components/anim/fade-rise"
 import { MaskReveal } from "@/components/anim/mask-reveal"
 import { AvailabilityPill } from "@/components/site/availability-pill"
@@ -18,9 +17,7 @@ interface StatCellProps {
 function StatCell({ stat, index: i }: StatCellProps) {
   return (
     <div className={statCellClasses(i)}>
-      <div className="text-3xl md:text-4xl font-mono font-medium text-foreground tabular-nums">
-        <CountUp value={stat.value} />
-      </div>
+      <div className="text-3xl md:text-4xl font-mono font-medium text-foreground tabular-nums">{stat.value}</div>
       <p className="text-xs font-mono text-muted-foreground mt-2">{stat.label}</p>
     </div>
   )
@@ -58,7 +55,7 @@ export function Hero({ eyebrow, headline, subheadline, status, stats, primaryCta
         <div className="mt-8 md:mt-10">
           <MaskReveal as="h1" className="text-5xl lg:text-6xl xl:text-7xl font-semibold tracking-tighter leading-[1.1] text-balance">
             {headlineLines.map(({ line, key }) => (
-              <span key={key} className="block overflow-hidden">
+              <span key={key} className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
                 <span className="mask-line block">
                   {parseAccentLine(line).map((seg, segIdx) =>
                     seg.accent ? (

@@ -34,7 +34,6 @@ export function Education({ items }: EducationProps) {
   return (
     <section id="education" className="py-16 md:py-20 lg:py-24">
       <FadeRise>
-        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Education</p>
         <h2 className="text-3xl font-semibold tracking-tight mb-10 md:mb-14">Academic background</h2>
 
         <div>

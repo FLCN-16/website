@@ -1,5 +1,3 @@
-import Link from "next/link"
-
 import { FadeRise } from "@/components/anim/fade-rise"
 import { Certifications } from "@/components/sections/certifications"
 import { CtaBanner } from "@/components/sections/cta-banner"
@@ -9,6 +7,7 @@ import { Journey } from "@/components/sections/journey"
 import { Philosophy } from "@/components/sections/philosophy"
 import { ProjectsGrid } from "@/components/sections/projects-grid"
 import { SelectedWork } from "@/components/sections/selected-work"
+import { SectionLink } from "@/components/site/section-link"
 import { SectionTracker } from "@/components/site/section-tracker"
 import { JsonLd } from "@/components/structured-data/json-ld"
 import { PostRow } from "@/components/writing/post-row"
@@ -94,11 +93,11 @@ export default async function Home() {
       <SectionTracker
         sections={[
           "hero",
-          "journey",
-          "philosophy",
           "selected-work",
+          "journey",
           "projects",
           "latest-writing",
+          "philosophy",
           "education",
           "certifications",
           "cta-banner",
@@ -121,17 +120,13 @@ export default async function Home() {
         primaryCta={{ label: "View My Work", href: "/work" }}
         secondaryCta={{ label: "Get In Touch", href: "/contact" }}
       />
-      <Journey items={timelineItems} />
-      {cmsSettings?.philosophy && cmsSettings.philosophy.length > 0 && (
-        <Philosophy eyebrow="Engineering Philosophy" heading="How I think about building software" pillars={cmsSettings.philosophy} />
-      )}
       <SelectedWork projects={workEntries.slice(0, 3)} showViewAll />
+      <Journey items={timelineItems} />
       {homepageProjects.length > 0 && <ProjectsGrid projects={homepageProjects} showViewAll carousel />}
       {recentPosts.length > 0 && (
         <section id="latest-writing" className="py-16 md:py-20 lg:py-24">
           <FadeRise>
             <div className="mb-10 md:mb-14">
-              <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Writing</p>
               <h2 className="text-3xl font-semibold tracking-tight">Recent essays</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -139,17 +134,12 @@ export default async function Home() {
                 <PostRow key={post.id} post={post} />
               ))}
             </div>
-            <div className="mt-12 flex justify-start">
-              <Link
-                href="/writing"
-                className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                View All Writing
-                <span className="transition-transform group-hover:translate-x-0.5">→</span>
-              </Link>
-            </div>
+            <SectionLink href="/writing">View All Writing</SectionLink>
           </FadeRise>
         </section>
+      )}
+      {cmsSettings?.philosophy && cmsSettings.philosophy.length > 0 && (
+        <Philosophy heading="How I think about building software" pillars={cmsSettings.philosophy} />
       )}
       <Education items={educationItems} />
       <Certifications items={certificationItems} />

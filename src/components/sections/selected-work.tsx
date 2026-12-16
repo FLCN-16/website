@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { FadeRise } from "@/components/anim/fade-rise"
+import { SectionLink } from "@/components/site/section-link"
 import { Badge } from "@/components/ui/badge"
 import { type WorkEntry } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -18,24 +19,13 @@ export function SelectedWork({ projects, showViewAll, variant = "grid", showSect
       <FadeRise>
         {showSectionHeader && (
           <div className="mb-10 md:mb-14">
-            <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Case Studies</p>
             <h2 className="text-3xl font-semibold tracking-tight">Selected work</h2>
           </div>
         )}
 
         {variant === "grid" ? <GridLayout projects={projects} /> : <ListLayout projects={projects} />}
 
-        {showViewAll && (
-          <div className="mt-12 flex justify-start">
-            <Link
-              href="/work"
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors group"
-            >
-              View All Work
-              <span className="transition-transform group-hover:translate-x-0.5">→</span>
-            </Link>
-          </div>
-        )}
+        {showViewAll && <SectionLink href="/work">View All Work</SectionLink>}
       </FadeRise>
     </section>
   )

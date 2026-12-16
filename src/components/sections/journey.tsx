@@ -15,7 +15,6 @@ export function Journey({ items }: JourneyProps) {
   return (
     <section id="journey" className="py-16 md:py-20 lg:py-24">
       <FadeRise>
-        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Experience</p>
         <h2 className="text-3xl font-semibold tracking-tight mb-10 md:mb-14">Where I&apos;ve worked</h2>
 
         <div>
