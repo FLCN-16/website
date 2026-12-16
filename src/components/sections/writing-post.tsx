@@ -17,6 +17,7 @@ import { RelatedPosts } from "@/components/writing/related-posts"
 import { WritingSocialCTA } from "@/components/writing/social-cta"
 import type { Heading } from "@/lib/lexical-headings"
 import type { PostCover } from "@/lib/types"
+import { tagArchivePath } from "@/lib/writing-archive"
 
 interface WritingPostProps {
   commentsPostId?: string
@@ -80,7 +81,7 @@ function CoverMeta({
       {tags && tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
-            <Link key={tag} href={`/writing?tag=${encodeURIComponent(tag)}`}>
+            <Link key={tag} href={tagArchivePath(tag)}>
               <Badge variant="secondary" className="font-mono text-xs hover:opacity-80 transition-opacity cursor-pointer">
                 {tag}
               </Badge>
@@ -138,7 +139,7 @@ function PostHeader({ publishedAt, readingTime, author, title, tags, cover }: Po
       {tags && tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-10">
           {tags.map((tag) => (
-            <Link key={tag} href={`/writing?tag=${encodeURIComponent(tag)}`}>
+            <Link key={tag} href={tagArchivePath(tag)}>
               <Badge variant="secondary" className="font-mono text-xs hover:opacity-80 transition-opacity cursor-pointer">
                 {tag}
               </Badge>

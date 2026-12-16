@@ -1,13 +1,12 @@
-import Link from "next/link"
-
-import { Certifications } from "@/components/sections/certifications"
+import { FadeRise } from "@/components/anim/fade-rise"
+import { Background } from "@/components/sections/background"
 import { CtaBanner } from "@/components/sections/cta-banner"
-import { Education } from "@/components/sections/education"
 import { Hero } from "@/components/sections/hero"
+import { HomeWork } from "@/components/sections/home-work"
 import { Journey } from "@/components/sections/journey"
 import { Philosophy } from "@/components/sections/philosophy"
 import { ProjectsGrid } from "@/components/sections/projects-grid"
-import { SelectedWork } from "@/components/sections/selected-work"
+import { SectionLink } from "@/components/site/section-link"
 import { SectionTracker } from "@/components/site/section-tracker"
 import { JsonLd } from "@/components/structured-data/json-ld"
 import { PostRow } from "@/components/writing/post-row"
@@ -91,17 +90,7 @@ export default async function Home() {
         ])}
       />
       <SectionTracker
-        sections={[
-          "hero",
-          "journey",
-          "philosophy",
-          "selected-work",
-          "projects",
-          "latest-writing",
-          "education",
-          "certifications",
-          "cta-banner",
-        ]}
+        sections={["hero", "selected-work", "journey", "projects", "latest-writing", "philosophy", "background", "cta-banner"]}
         page="/"
       />
       <Hero
@@ -120,35 +109,28 @@ export default async function Home() {
         primaryCta={{ label: "View My Work", href: "/work" }}
         secondaryCta={{ label: "Get In Touch", href: "/contact" }}
       />
+      <HomeWork projects={workEntries.slice(0, 3)} />
       <Journey items={timelineItems} />
-      {cmsSettings?.philosophy && cmsSettings.philosophy.length > 0 && (
-        <Philosophy eyebrow="Engineering Philosophy" heading="How I think about building software" pillars={cmsSettings.philosophy} />
-      )}
-      <SelectedWork projects={workEntries.slice(0, 3)} showViewAll />
       {homepageProjects.length > 0 && <ProjectsGrid projects={homepageProjects} showViewAll carousel />}
       {recentPosts.length > 0 && (
-        <section id="latest-writing" className="py-16 border-t border-border">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">Latest Writing</p>
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight">From the blog.</h2>
+        <section id="latest-writing" className="py-16 md:py-20 lg:py-24">
+          <FadeRise>
+            <div className="mb-10 md:mb-14">
+              <h2 className="text-3xl font-semibold tracking-tight">Recent writings</h2>
             </div>
-            <Link
-              href="/writing"
-              className="font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-            >
-              All articles →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
-            {recentPosts.map((post) => (
-              <PostRow key={post.id} post={post} />
-            ))}
-          </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {recentPosts.map((post) => (
+                <PostRow key={post.id} post={post} />
+              ))}
+            </div>
+            <SectionLink href="/writing">View All Writing</SectionLink>
+          </FadeRise>
         </section>
       )}
-      <Education items={educationItems} />
-      <Certifications items={certificationItems} />
+      {cmsSettings?.philosophy && cmsSettings.philosophy.length > 0 && (
+        <Philosophy heading="How I think about building software" pillars={cmsSettings.philosophy} />
+      )}
+      <Background education={educationItems} certifications={certificationItems} />
       <CtaBanner
         {...ctaBannerCopy(cmsSettings?.availability?.available ?? false)}
         body="I'm selectively exploring senior full-stack and tech-lead roles at product companies. If you're building something ambitious and care about craft, let's talk."

@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next"
 
-import { getCachedSiteSettings } from "@/lib/data"
-import { getSitemapPages, getSitemapPosts, getSitemapWork } from "@/lib/data"
+import { getCachedSiteSettings, getSitemapPages, getSitemapPosts, getSitemapWork } from "@/lib/data"
 import { buildIdentity } from "@/lib/site-identity"
+import { tagArchivePath } from "@/lib/writing-archive"
 
 const SECTIONS = ["static", "writing", "work", "pages"] as const
 type Section = (typeof SECTIONS)[number]
@@ -17,7 +17,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
   const section = (await props.id) as Section
 
   switch (section) {
-    case "static":
+    case "static": {
       return [
         { url: identity.url, changeFrequency: "weekly", priority: 1 },
         {
@@ -46,15 +46,20 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
           priority: 0.8,
         },
       ]
+    }
 
     case "writing": {
       const posts = await getSitemapPosts()
-      return posts.map((p) => ({
-        url: `${identity.url}/writing/${p.slug}`,
-        lastModified: p.updatedAt || p.publishedAt || undefined,
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
-      }))
+      const tags = [...new Set(posts.flatMap((post) => post.tags))].sort()
+      return [
+        ...posts.map((p) => ({
+          url: `${identity.url}/writing/${p.slug}`,
+          lastModified: p.updatedAt || p.publishedAt || undefined,
+          changeFrequency: "monthly" as const,
+          priority: 0.6,
+        })),
+        ...tags.map((tag) => ({ url: `${identity.url}${tagArchivePath(tag)}`, changeFrequency: "monthly" as const, priority: 0.5 })),
+      ]
     }
 
     case "work": {

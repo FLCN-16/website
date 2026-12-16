@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server"
 
 import { isConsentRequiredCountry } from "./lib/consent-regions"
 import { getLlmPostSlug } from "./lib/llm-request"
+import { tagArchivePath } from "./lib/writing-archive"
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -53,15 +54,9 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
-  // Logged-in users always bypass maintenance mode; still set the consent cookie
-  // since the site layout (including the banner) renders for them too.
-  if (request.cookies.get("payload-token")) {
-    return finalizeBrowserResponse(NextResponse.next())
-  }
-
   try {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
-    if (siteUrl) {
+    if (siteUrl && !request.cookies.get("payload-token")) {
       const controller = new AbortController()
       const timeout = setTimeout(() => controller.abort(), 1500)
       try {
@@ -83,6 +78,38 @@ export async function proxy(request: NextRequest) {
     }
   } catch {
     // CMS unreachable or timed out — fail open
+  }
+
+  // Keep the historical ?tag= URLs working while moving single-tag archives
+  // to stable paths. Preserve attribution parameters across the redirect.
+  if (pathname === "/writing") {
+    const params = request.nextUrl.searchParams
+    const rawTags = params.getAll("tag").filter(Boolean)
+    const tags = [...new Set(rawTags)]
+    const pageValues = params.getAll("page")
+    const pageCandidate = pageValues.length === 1 && /^[1-9]\d*$/.test(pageValues[0]) ? Number(pageValues[0]) : null
+    const page = pageCandidate !== null && Number.isSafeInteger(pageCandidate) ? pageCandidate : null
+    const allowedParams = [...params.keys()].every((key) => {
+      const normalized = key.toLowerCase()
+      return (
+        normalized === "tag" ||
+        normalized === "page" ||
+        normalized === "from" ||
+        normalized === "ref" ||
+        normalized === "gclid" ||
+        normalized === "fbclid" ||
+        normalized.startsWith("utm_")
+      )
+    })
+    const pageIsValid = pageValues.length === 0 || (page !== null && pageValues.length === 1)
+
+    if (tags.length === 1 && allowedParams && pageIsValid) {
+      const destination = request.nextUrl.clone()
+      destination.pathname = tagArchivePath(tags[0], page ?? 1)
+      destination.searchParams.delete("tag")
+      destination.searchParams.delete("page")
+      return finalizeBrowserResponse(NextResponse.redirect(destination, 308))
+    }
   }
 
   return finalizeBrowserResponse(NextResponse.next())

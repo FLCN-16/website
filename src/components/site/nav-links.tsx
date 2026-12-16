@@ -86,7 +86,7 @@ export function NavLinks({ onNavigate, mobile = false }: NavLinksProps) {
               className={[
                 "font-mono transition-colors",
                 mobile ? "text-sm" : "text-xs",
-                isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
+                isActive ? "text-primary-ink" : "text-muted-foreground group-hover:text-foreground",
               ].join(" ")}
             >
               {num}

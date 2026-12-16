@@ -15,7 +15,7 @@ interface FadeRiseProps {
   y?: number
 }
 
-export function FadeRise({ children, className, delay = 0, duration = 0.6, y = 24 }: FadeRiseProps) {
+export function FadeRise({ children, className, delay = 0, duration = 0.6, y = 12 }: FadeRiseProps) {
   const reduced = useReducedMotion()
   const { ref: inViewRef, inView } = useSectionInView()
   const containerRef = useRef<HTMLDivElement>(null)

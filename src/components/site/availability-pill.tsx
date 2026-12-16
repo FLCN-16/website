@@ -19,15 +19,12 @@ export function AvailabilityPill({ available, label, className }: AvailabilityPi
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs",
-        "border-primary/40 bg-primary/10 text-primary",
+        "inline-flex w-fit items-center gap-2 border px-3 py-1 font-mono text-xs",
+        "border-primary-ink/40 bg-primary/10 text-primary-ink",
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse"
-      />
+      <span aria-hidden className="size-1.5 rounded-full bg-primary-ink motion-safe:animate-pulse" />
       {label}
     </span>
   )

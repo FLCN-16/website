@@ -25,3 +25,13 @@ minimumReleaseAgeExclude:
   - '@next/third-parties@16.2.9'
   - eslint-config-next@16.2.9
   - next@16.2.9
+# Security overrides for transitive dependencies (Dependabot alerts).
+# Drop an entry once the parent package ships the patched version itself.
+overrides:
+  cross-spawn@7: ^7.1.2
+  dompurify@3: ^3.5.1
+  happy-dom@20: ^21.0.4
+  minimatch@10: ^11.0.10
+  minimatch@11: ^11.0.10
+  mongodb@6: 6.22.0
+  mongoose@8: 8.24.13

@@ -27,7 +27,7 @@ export function FeaturedCard({ post, wide = false, preload = false, className }:
     <Link
       href={`/writing/${post.slug}`}
       className={cn(
-        "group relative block overflow-hidden border border-border transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 dark:hover:shadow-none",
+        "group relative block overflow-hidden border border-border transition-colors duration-200 hover:border-foreground/25",
         className,
       )}
     >
@@ -43,7 +43,7 @@ export function FeaturedCard({ post, wide = false, preload = false, className }:
               fill
               quality={70}
               sizes="(min-width: 1392px) 1056px, (min-width: 1024px) calc(100vw - 336px), (min-width: 768px) calc(100vw - 96px), calc(100vw - 48px)"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              className="object-cover"
               preload={preload}
             />
             {/* Gradient overlay — md and up only */}
@@ -52,17 +52,11 @@ export function FeaturedCard({ post, wide = false, preload = false, className }:
             {/* Content overlay — md and up only */}
             <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 lg:p-10 hidden md:block">
               {/* Featured chip */}
-              <div className="inline-flex items-center gap-2 mb-3 bg-black/40 backdrop-blur-sm border border-white/15 rounded-full px-3 py-1">
-                <span className="relative flex size-1.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-                </span>
-                <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-white/80">Featured</p>
-              </div>
+              <p className="mb-3 font-mono text-xs text-white/80">Featured</p>
 
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
                 <div className="flex-1 min-w-0">
-                  <h2 className="font-sans text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight leading-tight text-white mb-2 line-clamp-2">
+                  <h2 className="font-sans text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight leading-tight text-white mb-2 line-clamp-2">
                     {post.title}
                   </h2>
                   {post.excerpt && (
@@ -114,15 +108,9 @@ export function FeaturedCard({ post, wide = false, preload = false, className }:
           {/* Stacked caption below the image — mobile only */}
           <div className="md:hidden bg-card p-5">
             {/* Featured chip */}
-            <div className="inline-flex items-center gap-2 mb-2.5">
-              <span className="relative flex size-1.5 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-              </span>
-              <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Featured</p>
-            </div>
+            <p className="mb-2 font-mono text-xs text-muted-foreground">Featured</p>
 
-            <h2 className="font-sans text-xl font-bold tracking-tight leading-tight text-foreground mb-2 line-clamp-2">{post.title}</h2>
+            <h2 className="font-sans text-xl font-semibold tracking-tight leading-tight text-foreground mb-2 line-clamp-2">{post.title}</h2>
 
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               <span className="font-mono text-xs text-muted-foreground">{formatDate(post.publishedAt)}</span>
@@ -148,12 +136,9 @@ export function FeaturedCard({ post, wide = false, preload = false, className }:
       ) : (
         /* Fallback — no cover image */
         <div className="flex flex-col gap-5 p-6 md:p-8 bg-card">
-          <div className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-primary shrink-0" />
-            <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Featured</p>
-          </div>
+          <p className="font-mono text-xs text-muted-foreground">Featured</p>
           <div>
-            <h2 className="font-sans text-2xl md:text-3xl font-bold tracking-tight leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2">
+            <h2 className="font-sans text-2xl md:text-3xl font-semibold tracking-tight leading-tight group-hover:text-primary-ink transition-colors duration-200 line-clamp-2">
               {post.title}
             </h2>
           </div>
@@ -182,7 +167,7 @@ export function FeaturedCard({ post, wide = false, preload = false, className }:
             </div>
           )}
 
-          <span className="font-mono text-xs text-primary mt-1">Read article →</span>
+          <span className="font-mono text-xs text-primary-ink mt-1">Read article →</span>
         </div>
       )}
     </Link>

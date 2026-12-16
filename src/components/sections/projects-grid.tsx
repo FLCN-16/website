@@ -1,13 +1,12 @@
 import Image from "next/image"
-import Link from "next/link"
 
 import { FadeRise } from "@/components/anim/fade-rise"
+import { SectionLink } from "@/components/site/section-link"
 import { OutboundLink } from "@/components/site/tracked-link"
 import { Badge } from "@/components/ui/badge"
 import cloudflareLoader from "@/lib/cloudflare-image-loader"
 import { extraTagCount, projectCardPoints, projectCardTags } from "@/lib/projects"
 import { type ProjectEntry } from "@/lib/types"
-import { cn } from "@/lib/utils"
 
 import { DeferredProjectsCarousel } from "./deferred-projects-carousel"
 
@@ -39,14 +38,12 @@ function PreviewFallback({ project }: { project: ProjectEntry }) {
   return (
     <div
       aria-hidden="true"
-      className="relative flex aspect-[16/9] items-center justify-center overflow-hidden border-b border-border bg-gradient-to-br from-primary/[0.06] via-muted/40 to-background"
+      className="relative flex aspect-[16/9] items-center justify-center overflow-hidden border-b border-border bg-muted/40"
     >
-      <span className="font-mono text-4xl md:text-5xl font-bold tracking-tight text-primary/25 select-none">{initials(project.title)}</span>
-      {project.category && (
-        <span className="absolute bottom-3 right-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/50">
-          {project.category}
-        </span>
-      )}
+      <span className="font-mono text-4xl md:text-5xl font-medium tracking-tight text-muted-foreground/30 select-none">
+        {initials(project.title)}
+      </span>
+      {project.category && <span className="absolute bottom-3 right-4 font-mono text-xs text-muted-foreground">{project.category}</span>}
     </div>
   )
 }
@@ -56,20 +53,15 @@ function ProjectCardMeta({ project }: { project: ProjectEntry }) {
     <div className="flex items-center justify-between gap-2 mb-3">
       <div className="flex items-center gap-2.5 min-w-0">
         {project.featured && (
-          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-primary/80 shrink-0">
-            <span className="relative flex size-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-            </span>
+          <span className="flex items-center gap-1.5 font-mono text-xs text-foreground shrink-0">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary-ink" />
             Featured
           </span>
         )}
-        {project.category && (
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground truncate">{project.category}</span>
-        )}
+        {project.category && <span className="font-mono text-xs text-muted-foreground truncate">{project.category}</span>}
       </div>
       {(project.startDate || project.endDate) && (
-        <span className="font-mono text-[10px] text-muted-foreground/55 shrink-0">
+        <span className="font-mono text-xs text-muted-foreground tabular-nums shrink-0">
           {project.startDate}
           {project.endDate ? `–${project.endDate}` : ""}
         </span>
@@ -85,8 +77,8 @@ function ProjectCardSummary({ project, points }: { project: ProjectEntry; points
       {points.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {points.map((point) => (
-            <li key={point} className="text-[13px] text-muted-foreground/85 leading-relaxed flex gap-2 line-clamp-2">
-              <span aria-hidden="true" className="mt-[7px] size-1 rounded-full bg-primary/50 shrink-0" />
+            <li key={point} className="text-sm text-muted-foreground leading-relaxed flex gap-2 line-clamp-2">
+              <span aria-hidden="true" className="mt-2 size-1 rounded-full bg-muted-foreground/40 shrink-0" />
               <span>{point}</span>
             </li>
           ))}
@@ -107,7 +99,7 @@ function ProjectCardLinks({ project, titleHref }: { project: ProjectEntry; title
           context="project_card"
           className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          Live <span className="text-[10px] opacity-70">↗</span>
+          Live <span className="opacity-70">↗</span>
         </OutboundLink>
       )}
       {project.repoUrl && (
@@ -116,7 +108,7 @@ function ProjectCardLinks({ project, titleHref }: { project: ProjectEntry; title
           context="project_card"
           className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          Code <span className="text-[10px] opacity-70">↗</span>
+          Code <span className="opacity-70">↗</span>
         </OutboundLink>
       )}
     </div>
@@ -141,11 +133,11 @@ function ProjectCardFooter({
       {tags.length > 0 ? (
         <div className="flex flex-wrap gap-1.5 min-w-0 items-center">
           {tags.map((tag) => (
-            <Badge key={tag} variant="secondary" className="font-mono text-[10px] py-0 h-5">
+            <Badge key={tag} variant="secondary" className="font-mono text-[11px] py-0 h-5">
               {tag}
             </Badge>
           ))}
-          {extraTags > 0 && <span className="font-mono text-[10px] text-muted-foreground/55">+{extraTags}</span>}
+          {extraTags > 0 && <span className="font-mono text-[11px] text-muted-foreground">+{extraTags}</span>}
         </div>
       ) : (
         <div />
@@ -162,17 +154,7 @@ export function ProjectCard({ project }: { project: ProjectEntry }) {
   const extraTags = extraTagCount(project.tags)
 
   return (
-    <div
-      className={cn(
-        "group relative flex flex-col h-full border border-border transition-all duration-300",
-        "hover:border-foreground/25 hover:-translate-y-0.5 hover:shadow-lg dark:hover:shadow-black/40",
-        project.featured && "border-primary/20 hover:border-primary/35",
-      )}
-    >
-      {project.featured && (
-        <div className="absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-      )}
-
+    <div className="group relative flex flex-col h-full border border-border transition-colors duration-200 hover:border-foreground/25">
       {project.cover?.url ? (
         <div className="relative aspect-[16/9] overflow-hidden border-b border-border bg-muted/30">
           <Image
@@ -182,7 +164,7 @@ export function ProjectCard({ project }: { project: ProjectEntry }) {
             height={project.cover.height ?? 450}
             loader={cloudflareLoader}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
+            className="object-cover"
           />
         </div>
       ) : (
@@ -198,8 +180,8 @@ export function ProjectCard({ project }: { project: ProjectEntry }) {
               context="project_card_title"
               className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <span className="group-hover:text-primary motion-safe:transition-colors">{project.title}</span>
-              <span className="text-[10px] opacity-60 ml-1">↗</span>
+              <span className="group-hover:text-primary-ink motion-safe:transition-colors">{project.title}</span>
+              <span className="text-xs opacity-60 ml-1">↗</span>
             </OutboundLink>
           ) : (
             project.title
@@ -219,7 +201,6 @@ export function ProjectsGrid({ projects, showSectionHeader = true, showViewAll =
       <FadeRise>
         {showSectionHeader && (
           <div className="mb-10 md:mb-14">
-            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">Projects</p>
             <h2 className="text-3xl font-semibold tracking-tight">Featured projects</h2>
           </div>
         )}
@@ -237,17 +218,7 @@ export function ProjectsGrid({ projects, showSectionHeader = true, showViewAll =
           </div>
         )}
 
-        {showViewAll && (
-          <div className="mt-12 flex justify-start">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              View All Projects
-              <span className="transition-transform group-hover:translate-x-0.5">→</span>
-            </Link>
-          </div>
-        )}
+        {showViewAll && <SectionLink href="/projects">View All Projects</SectionLink>}
       </FadeRise>
     </section>
   )

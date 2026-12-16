@@ -19,7 +19,7 @@ const SOCIAL_ICONS: Record<string, any> = {
 }
 
 const LINK_CLASS =
-  "font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
+  "inline-flex min-h-7 items-center font-mono text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
 
 export function Footer() {
   const identity = useSiteIdentity()
@@ -66,7 +66,7 @@ export function Footer() {
 
         {/* Row 3: socials + back to top */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+          <div className="-ml-[11px] flex items-center gap-1">
             {identity.socials.map((social) => {
               const icon = SOCIAL_ICONS[social.platform]
               if (!icon) return null
@@ -76,7 +76,7 @@ export function Footer() {
                   url={social.url}
                   context="footer"
                   aria-label={social.label}
-                  className="group text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
+                  className="group inline-flex size-9 items-center justify-center text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm"
                 >
                   <HugeiconsIcon
                     icon={icon}

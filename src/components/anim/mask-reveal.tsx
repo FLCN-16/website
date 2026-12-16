@@ -31,7 +31,7 @@ export function MaskReveal({ children, as: Tag = "div", className, delay = 0, du
 
   const content =
     typeof children === "string" ? (
-      <span className="block overflow-hidden">
+      <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
         <span className="mask-line block">{children}</span>
       </span>
     ) : (

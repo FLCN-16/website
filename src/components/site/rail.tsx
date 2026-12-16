@@ -51,7 +51,7 @@ export function Rail() {
             >
               <HugeiconsIcon
                 icon={Download01Icon}
-                size={12}
+                size={14}
                 strokeWidth={1.5}
                 className="motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5"
               />
