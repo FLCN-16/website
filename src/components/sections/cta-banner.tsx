@@ -14,46 +14,46 @@ export function CtaBanner({ eyebrow, heading, body, primaryCta, secondaryCta }: 
   return (
     <section id="cta-banner" className="py-20 md:py-24 lg:py-28 border-t border-border">
       <FadeRise>
-        <div className="max-w-2xl mx-auto text-center">
-          {/* Eyebrow */}
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{eyebrow}</p>
+        {/* Left-aligned like every other section: heading left, pitch and actions right */}
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{eyebrow}</p>
+            <h2 className="mt-3 text-4xl md:text-5xl font-semibold tracking-tighter leading-[1.1] text-balance">{heading}</h2>
+          </div>
 
-          {/* Heading */}
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mt-3">{heading}</h2>
+          <div>
+            <p className="max-w-xl text-lg text-muted-foreground leading-relaxed">{body}</p>
 
-          {/* Body */}
-          <p className="text-muted-foreground mt-4">{body}</p>
-
-          {/* Buttons */}
-          <div className="mt-8 flex gap-3 justify-center flex-wrap">
-            <Button asChild variant="default" size="lg">
-              <TrackedLink
-                href={primaryCta.href}
-                event={{
-                  event: "cta_click",
-                  cta_label: primaryCta.label,
-                  cta_location: "cta_banner",
-                  destination: primaryCta.href,
-                }}
-              >
-                {primaryCta.label}
-              </TrackedLink>
-            </Button>
-            {secondaryCta && (
-              <Button asChild variant="outline" size="lg">
+            <div className="mt-8 flex gap-3 flex-wrap">
+              <Button asChild variant="default" size="lg">
                 <TrackedLink
-                  href={secondaryCta.href}
+                  href={primaryCta.href}
                   event={{
                     event: "cta_click",
-                    cta_label: secondaryCta.label,
+                    cta_label: primaryCta.label,
                     cta_location: "cta_banner",
-                    destination: secondaryCta.href,
+                    destination: primaryCta.href,
                   }}
                 >
-                  {secondaryCta.label}
+                  {primaryCta.label}
                 </TrackedLink>
               </Button>
-            )}
+              {secondaryCta && (
+                <Button asChild variant="outline" size="lg">
+                  <TrackedLink
+                    href={secondaryCta.href}
+                    event={{
+                      event: "cta_click",
+                      cta_label: secondaryCta.label,
+                      cta_location: "cta_banner",
+                      destination: secondaryCta.href,
+                    }}
+                  >
+                    {secondaryCta.label}
+                  </TrackedLink>
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </FadeRise>

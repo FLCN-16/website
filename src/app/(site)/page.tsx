@@ -1,12 +1,11 @@
 import { FadeRise } from "@/components/anim/fade-rise"
-import { Certifications } from "@/components/sections/certifications"
+import { Background } from "@/components/sections/background"
 import { CtaBanner } from "@/components/sections/cta-banner"
-import { Education } from "@/components/sections/education"
 import { Hero } from "@/components/sections/hero"
+import { HomeWork } from "@/components/sections/home-work"
 import { Journey } from "@/components/sections/journey"
 import { Philosophy } from "@/components/sections/philosophy"
 import { ProjectsGrid } from "@/components/sections/projects-grid"
-import { SelectedWork } from "@/components/sections/selected-work"
 import { SectionLink } from "@/components/site/section-link"
 import { SectionTracker } from "@/components/site/section-tracker"
 import { JsonLd } from "@/components/structured-data/json-ld"
@@ -91,17 +90,7 @@ export default async function Home() {
         ])}
       />
       <SectionTracker
-        sections={[
-          "hero",
-          "selected-work",
-          "journey",
-          "projects",
-          "latest-writing",
-          "philosophy",
-          "education",
-          "certifications",
-          "cta-banner",
-        ]}
+        sections={["hero", "selected-work", "journey", "projects", "latest-writing", "philosophy", "background", "cta-banner"]}
         page="/"
       />
       <Hero
@@ -120,14 +109,14 @@ export default async function Home() {
         primaryCta={{ label: "View My Work", href: "/work" }}
         secondaryCta={{ label: "Get In Touch", href: "/contact" }}
       />
-      <SelectedWork projects={workEntries.slice(0, 3)} showViewAll />
+      <HomeWork projects={workEntries.slice(0, 3)} />
       <Journey items={timelineItems} />
       {homepageProjects.length > 0 && <ProjectsGrid projects={homepageProjects} showViewAll carousel />}
       {recentPosts.length > 0 && (
         <section id="latest-writing" className="py-16 md:py-20 lg:py-24">
           <FadeRise>
             <div className="mb-10 md:mb-14">
-              <h2 className="text-3xl font-semibold tracking-tight">Recent essays</h2>
+              <h2 className="text-3xl font-semibold tracking-tight">Recent writings</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {recentPosts.map((post) => (
@@ -141,8 +130,7 @@ export default async function Home() {
       {cmsSettings?.philosophy && cmsSettings.philosophy.length > 0 && (
         <Philosophy heading="How I think about building software" pillars={cmsSettings.philosophy} />
       )}
-      <Education items={educationItems} />
-      <Certifications items={certificationItems} />
+      <Background education={educationItems} certifications={certificationItems} />
       <CtaBanner
         {...ctaBannerCopy(cmsSettings?.availability?.available ?? false)}
         body="I'm selectively exploring senior full-stack and tech-lead roles at product companies. If you're building something ambitious and care about craft, let's talk."
