@@ -44,6 +44,9 @@ export async function submitTalentInquiry(formData: FormData): Promise<TalentInq
   if (file && file.size > MAX_FILE_SIZE) {
     return { ok: false, error: "File must be under 4 MB." }
   }
+  if (file && !/\.(pdf|docx?)$/i.test(file.name)) {
+    return { ok: false, error: "File must be a PDF or Word document." }
+  }
   if (pitchText.length > 2000) return { ok: false, error: "Message must be under 2000 characters." }
 
   const settings = await getCachedSiteSettings().catch(() => null)
