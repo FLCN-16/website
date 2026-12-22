@@ -1,15 +1,12 @@
 import { redirect } from "next/navigation"
 
-import config from "@payload-config"
-import { getPayload } from "payload"
-
 import { getCachedSiteSettings } from "@/lib/data"
 import { buildIdentity } from "@/lib/site-identity"
 
-export const dynamic = "force-dynamic"
+export const revalidate = false
 
 export async function generateMetadata() {
-  const settings = await getCachedSiteSettings().catch(() => null)
+  const settings = await getCachedSiteSettings()
   const identity = buildIdentity(settings)
   return {
     title: "Under Maintenance",
@@ -19,21 +16,11 @@ export async function generateMetadata() {
 }
 
 export default async function MaintenancePage() {
-  let enabled = true
-  let message = "We're doing some work on the site. We'll be back shortly."
-
-  const settings = await getCachedSiteSettings().catch(() => null)
+  const settings = await getCachedSiteSettings()
   const identity = buildIdentity(settings)
-
-  try {
-    const payload = await getPayload({ config })
-    const siteSettings = await payload.findGlobal({ slug: "site-settings" })
-    const mm = siteSettings.maintenanceMode as { enabled?: boolean | null; message?: string | null } | null | undefined
-    enabled = mm?.enabled ?? true
-    message = mm?.message || message
-  } catch {
-    // CMS unreachable — assume maintenance is active
-  }
+  // CMS unreachable — assume maintenance is active
+  const enabled = settings?.maintenanceMode?.enabled ?? true
+  const message = settings?.maintenanceMode?.message || "We're doing some work on the site. We'll be back shortly."
 
   if (!enabled) redirect("/")
 
