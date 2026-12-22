@@ -236,6 +236,12 @@ export default buildConfig({
       },
     }),
   ],
+  // Origins allowed to use the admin cookie; also the hosts trusted for password-reset links.
+  csrf: [
+    "https://www.thefalcon.dev",
+    "https://beta.thefalcon.dev",
+    ...(process.env.NODE_ENV === "development" ? ["http://localhost:3000"] : []),
+  ],
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
     outputFile: path.resolve(dirname, "../payload-types.ts"),

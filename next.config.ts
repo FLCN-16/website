@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // Subdomains stay allowed so admin live preview can frame the site.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self' https://*.thefalcon.dev" },
+        ],
+      },
+      {
         source: "/giscus/:theme.css",
         headers: [{ key: "Access-Control-Allow-Origin", value: "https://giscus.app" }],
       },

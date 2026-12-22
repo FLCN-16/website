@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { personName } from "./contact"
+
 export const REQUEST_TYPE_OPTIONS = [
   { value: "access", label: "Access my data (Art. 15)" },
   { value: "rectification", label: "Correct my data (Art. 16)" },
@@ -15,7 +17,7 @@ export const REQUEST_TYPE_OPTIONS = [
 ] as const
 
 export const dataRequestSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name must be under 100 characters"),
+  name: personName,
   email: z.email("Invalid email address"),
   requestType: z.enum(
     ["access", "rectification", "erasure", "restriction", "portability", "objection", "withdraw-consent", "automated-decision"],
