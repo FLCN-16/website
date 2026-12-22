@@ -45,11 +45,16 @@ function AccordionTrigger({ className, children, ...props }: React.ComponentProp
   )
 }
 
-function AccordionContent({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+function AccordionContent({
+  className,
+  containerClassName,
+  children,
+  ...props
+}: React.ComponentProps<typeof AccordionPrimitive.Content> & { containerClassName?: string }) {
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden text-xs data-open:animate-accordion-down data-closed:animate-accordion-up"
+      className={cn("overflow-hidden text-xs data-open:animate-accordion-down data-closed:animate-accordion-up", containerClassName)}
       {...props}
     >
       <div

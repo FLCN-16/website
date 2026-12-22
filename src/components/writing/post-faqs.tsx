@@ -1,3 +1,4 @@
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import type { RawPostDoc } from "@/lib/data"
 
 export function PostFaqs({ faqs }: { faqs: RawPostDoc["faqs"] }) {
@@ -8,12 +9,17 @@ export function PostFaqs({ faqs }: { faqs: RawPostDoc["faqs"] }) {
       <h2 id="faq" className="text-2xl font-semibold tracking-tight mb-4 scroll-mt-24">
         FAQ
       </h2>
-      {faqs.map((faq, i) => (
-        <div key={faq.id ?? i} className="mt-8">
-          <h3 className="text-xl font-semibold tracking-tight mb-3">{faq.question}</h3>
-          <p className="text-base leading-relaxed whitespace-pre-line">{faq.answer}</p>
-        </div>
-      ))}
+      <Accordion type="single" collapsible>
+        {faqs.map((faq, i) => (
+          <AccordionItem key={faq.id ?? i} value={faq.id ?? String(i)}>
+            <AccordionTrigger className="py-4 text-lg font-semibold tracking-tight">{faq.question}</AccordionTrigger>
+            {/* forceMount keeps closed answers in the HTML for search engines; CSS hides them. */}
+            <AccordionContent forceMount containerClassName="data-closed:hidden" className="pb-5 text-base leading-relaxed whitespace-pre-line">
+              {faq.answer}
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </section>
   )
 }
