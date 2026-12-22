@@ -36,11 +36,12 @@ export async function subscribe(data: unknown, turnstileToken: unknown): Promise
   const resend = new Resend(process.env.RESEND_API_KEY)
 
   try {
-    await resend.contacts.create({
+    const { error } = await resend.contacts.create({
       email,
       audienceId: process.env.RESEND_SEGMENT_ID,
       unsubscribed: false,
     })
+    if (error) throw new Error(error.message)
     return { ok: true }
   } catch (err) {
     console.error("[subscribe] Resend error:", err)

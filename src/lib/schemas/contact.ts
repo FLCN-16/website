@@ -8,7 +8,7 @@ export const INQUIRY_OPTIONS = [
 ] as const
 
 export const contactSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
+  name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name must be under 100 characters"),
   email: z.email("Invalid email address"),
   inquiry: z.enum(["project", "consulting", "fulltime", "other"], {
     error: "Please select an inquiry type",

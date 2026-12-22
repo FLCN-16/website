@@ -179,8 +179,8 @@ export function TalentInquiryDialog({ form }: Props) {
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0]
-                if (f && f.size > 5 * 1024 * 1024) {
-                  setError("File must be under 5 MB.")
+                if (f && f.size > 4 * 1024 * 1024) {
+                  setError("File must be under 4 MB.")
                   e.target.value = ""
                   return
                 }

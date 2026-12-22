@@ -10,6 +10,19 @@ vi.mock("next/cache", () => ({
   revalidatePath: (...args: unknown[]) => mockRevalidatePath(...args),
 }))
 
+const mockBroadcast = vi.fn()
+let deferred: (() => Promise<void>) | undefined
+
+vi.mock("next/server", () => ({
+  after: (task: () => Promise<void>) => {
+    deferred = task
+  },
+}))
+
+vi.mock("@/lib/email/post-broadcast", () => ({
+  sendPostBroadcast: (...args: unknown[]) => mockBroadcast(...args),
+}))
+
 vi.mock("@payloadcms/richtext-lexical", () => ({
   lexicalEditor: () => ({}),
 }))
@@ -148,5 +161,22 @@ describe("Posts revalidation hooks", () => {
         req,
       }),
     ).not.toThrow()
+  })
+})
+
+describe("Posts newsletter stamp", () => {
+  const notify = Posts.hooks!.afterChange![1] as unknown as AfterChangeHook
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("when the broadcast returns %s, stamps the post %i times", async (sent, stamps) => {
+    mockBroadcast.mockResolvedValueOnce(sent)
+    const req = { payload: { logger: { error: vi.fn() }, update: vi.fn() } }
+
+    await notify({ doc: { id: "1", slug: "p", status: "published" }, operation: "create", req })
+    await deferred!()
+
+    expect(req.payload.update).toHaveBeenCalledTimes(stamps)
   })
 })

@@ -29,3 +29,10 @@ describe("form honeypot schemas", () => {
     expect(result.success).toBe(true)
   })
 })
+
+describe("form name length", () => {
+  it.each([contactSchema, dataRequestSchema])("rejects a name over 100 characters", (schema) => {
+    const result = schema.safeParse({ name: "a".repeat(101) })
+    expect(result.error?.issues.some((issue) => issue.path[0] === "name")).toBe(true)
+  })
+})
