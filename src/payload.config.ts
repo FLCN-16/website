@@ -24,6 +24,7 @@ import { Work } from "./collections/Work"
 import { CodeHighlightFeature } from "./features/code-highlight-feature"
 import { SiteSettings } from "./globals/SiteSettings"
 import { generatePreviewUrl } from "./lib/preview"
+import { clampPublicLimit } from "./lib/public-limit"
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -114,7 +115,10 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Users, Posts, Media, Work, Projects, Timeline, Education, Certifications, Pages],
+  collections: [Users, Posts, Media, Work, Projects, Timeline, Education, Certifications, Pages].map((collection) => ({
+    ...collection,
+    hooks: { ...collection.hooks, beforeOperation: [clampPublicLimit] },
+  })),
   globals: [SiteSettings],
   db: mongooseAdapter({
     url: process.env.MONGODB_URI || "",
