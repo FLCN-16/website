@@ -4,6 +4,7 @@ import { NodeFormat } from "@payloadcms/richtext-lexical"
 import type { JSXConvertersFunction } from "@payloadcms/richtext-lexical/react"
 
 import { highlightCode, lexicalCodeText } from "@/lib/highlight-code"
+import { resolveInternalHref } from "@/lib/post-markdown"
 
 function slugify(text: string): string {
   return text
@@ -84,10 +85,7 @@ export const richTextConverters: JSXConvertersFunction = ({ defaultConverters })
     const rel = node.fields.newTab ? "noopener noreferrer" : undefined
     const target = node.fields.newTab ? "_blank" : undefined
     let href: string = node.fields.url ?? "#"
-    if (node.fields.linkType === "internal") {
-      const slug = node.fields.doc?.value?.slug
-      href = slug ? `/${slug}` : "#"
-    }
+    if (node.fields.linkType === "internal") href = resolveInternalHref(node.fields) || "#"
     return (
       <a
         href={href}

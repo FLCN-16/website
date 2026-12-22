@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { unstable_cache } from "next/cache"
-import { draftMode } from "next/headers"
 import { Inter, JetBrains_Mono } from "next/font/google"
+import { draftMode } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { GoogleTagManager } from "@next/third-parties/google"
@@ -80,10 +80,12 @@ const getCachedTalentForm = unstable_cache(
       where: { slug: { equals: "talent-inquiry" } },
       limit: 1,
       depth: 0,
+      // `emails` holds recipient config and this document is sent to the browser.
+      select: { emails: false },
     })
     return (result.docs[0] as unknown as Form) ?? null
   },
-  ["talent-form"],
+  ["talent-form-v2"],
   { tags: ["talent-form"], revalidate: false },
 )
 

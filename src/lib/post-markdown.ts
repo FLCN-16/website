@@ -68,7 +68,7 @@ function formatTextNode(node: LexicalNode): string {
   return out
 }
 
-function resolveInternalHref(fields: LexicalNode | undefined, baseUrl?: string): string {
+export function resolveInternalHref(fields: LexicalNode | undefined, baseUrl?: string): string {
   const doc = fields?.doc
   const relationTo = typeof doc?.relationTo === "string" ? doc.relationTo : ""
   const value = doc?.value

@@ -39,6 +39,7 @@ export async function submitContact(data: unknown, turnstileToken: unknown): Pro
   const settings = await getCachedSiteSettings().catch(() => null)
   const identity = buildIdentity(settings)
 
+  let saved = false
   try {
     const payload = await getPayload({ config })
     const { docs } = await payload.find({
@@ -46,7 +47,7 @@ export async function submitContact(data: unknown, turnstileToken: unknown): Pro
       where: { slug: { equals: "contact" } },
       limit: 1,
     })
-    if (docs[0]) {
+    if (docs[0] && docs[0].enabled !== false) {
       await payload.create({
         collection: "form-submissions",
         data: {
@@ -59,14 +60,23 @@ export async function submitContact(data: unknown, turnstileToken: unknown): Pro
           ],
         },
       })
+      saved = true
     }
   } catch (err) {
     console.error("[contact] Failed to save submission to Payload:", err)
   }
 
+  // A saved submission is not lost, so only an unsaved one is reported as failed when email does not go out.
+  const emailFailed = saved
+    ? { ok: true }
+    : {
+        ok: false,
+        error: "Failed to send message. Please try again or email me directly.",
+      }
+
   if (!process.env.RESEND_API_KEY) {
     after(() => console.warn("[contact] RESEND_API_KEY not configured — skipping email send"))
-    return { ok: true }
+    return emailFailed
   }
 
   const resend = new Resend(process.env.RESEND_API_KEY)
@@ -75,7 +85,7 @@ export async function submitContact(data: unknown, turnstileToken: unknown): Pro
   const inquiryLabel = inquiry.charAt(0).toUpperCase() + inquiry.slice(1)
 
   try {
-    await Promise.all([
+    const [notification, confirmation] = await Promise.all([
       resend.emails.send({
         from,
         to: ownerEmail,
@@ -95,12 +105,15 @@ export async function submitContact(data: unknown, turnstileToken: unknown): Pro
       }),
     ])
 
+    if (confirmation.error) console.error("[contact] Confirmation email rejected:", confirmation.error)
+    if (notification.error) {
+      console.error("[contact] Notification email rejected:", notification.error)
+      return emailFailed
+    }
+
     return { ok: true }
   } catch (err) {
     console.error("[contact] Resend error:", err)
-    return {
-      ok: false,
-      error: "Failed to send message. Please try again or email me directly.",
-    }
+    return emailFailed
   }
 }

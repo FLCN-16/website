@@ -1,6 +1,6 @@
 /**
  * Sends a Resend Broadcast to the subscriber audience when a post is published.
- * Called fire-and-forget from the Posts afterChange hook — never throws into the caller.
+ * Returns true only when Resend accepted the broadcast — never throws into the caller.
  */
 import type { Payload } from "payload"
 import { Resend } from "resend"
@@ -15,13 +15,13 @@ interface SendPostBroadcastArgs {
   payload: Payload
 }
 
-export async function sendPostBroadcast({ doc, payload }: SendPostBroadcastArgs): Promise<void> {
+export async function sendPostBroadcast({ doc, payload }: SendPostBroadcastArgs): Promise<boolean> {
   try {
     const apiKey = process.env.RESEND_API_KEY
     const segmentId = process.env.RESEND_SEGMENT_ID
     if (!apiKey || !segmentId) {
       payload.logger.warn("[post-broadcast] Missing RESEND_API_KEY or RESEND_SEGMENT_ID — skipping broadcast.")
-      return
+      return false
     }
 
     const settings = await getCachedSiteSettings().catch(() => null)
@@ -99,15 +99,17 @@ export async function sendPostBroadcast({ doc, payload }: SendPostBroadcastArgs)
         msg: "[post-broadcast] Broadcast create/send failed",
         err: created.error,
       })
-      return
+      return false
     }
 
     payload.logger.info(`[post-broadcast] Broadcast ${created.data.id} sent for post "${hero.slug}".`)
+    return true
   } catch (err) {
     try {
       payload.logger.error({ msg: "[post-broadcast] Unexpected error", err })
     } catch {
       /* noop — logger itself may be unavailable */
     }
+    return false
   }
 }

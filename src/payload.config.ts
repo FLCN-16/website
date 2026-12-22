@@ -1,3 +1,5 @@
+import { revalidateTag } from "next/cache"
+
 import { mongooseAdapter } from "@payloadcms/db-mongodb"
 import { resendAdapter } from "@payloadcms/email-resend"
 import { formBuilderPlugin } from "@payloadcms/plugin-form-builder"
@@ -25,6 +27,14 @@ import { generatePreviewUrl } from "./lib/preview"
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+function revalidateTalentForm() {
+  try {
+    revalidateTag("talent-form", { expire: 0 })
+  } catch {
+    // not in Next.js request context
+  }
+}
 
 export default buildConfig({
   admin: {
@@ -162,11 +172,17 @@ export default buildConfig({
       },
       searchOverrides: {
         admin: { group: "Admin" },
+        // The plugin default is public, and its draft check ignores our custom `status` field.
+        access: { read: ({ req }) => Boolean(req.user) },
       },
     }),
     formBuilderPlugin({
       formOverrides: {
         admin: { group: "Admin" },
+        hooks: {
+          afterChange: [revalidateTalentForm],
+          afterDelete: [revalidateTalentForm],
+        },
         fields: ({ defaultFields }) => [
           ...defaultFields,
           {
@@ -200,6 +216,8 @@ export default buildConfig({
       defaultToEmail: "hello@thefalcon.dev",
       formSubmissionOverrides: {
         admin: { group: "Admin" },
+        // Public REST create would skip Turnstile and validation. Server actions use the Local API, which bypasses this.
+        access: { create: () => false },
       },
     }),
     mcpPlugin({

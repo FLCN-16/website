@@ -4,6 +4,8 @@ import { withPayload } from "@payloadcms/next/withPayload"
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["194.36.85.25"],
+  // Talent inquiry attaches a file (4 MB cap) to a Server Action; the default limit is 1 MB.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   async redirects() {
     return [
       {

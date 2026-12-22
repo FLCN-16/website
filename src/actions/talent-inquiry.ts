@@ -16,7 +16,7 @@ import { verifyTurnstileToken } from "@/lib/turnstile"
 export type TalentInquiryResult = { ok: boolean; error?: string }
 
 const emailSchema = z.string().trim().email()
-const MAX_FILE_SIZE = 5 * 1024 * 1024
+const MAX_FILE_SIZE = 4 * 1024 * 1024
 
 // react-doctor-disable-next-line server-auth-actions -- Public talent inquiry form; inputs are validated and its Payload form is resolved server-side by fixed slug.
 export async function submitTalentInquiry(formData: FormData): Promise<TalentInquiryResult> {
@@ -42,8 +42,9 @@ export async function submitTalentInquiry(formData: FormData): Promise<TalentInq
   const pitchText = typeof pitch === "string" ? pitch.trim() : ""
   const file = jdFile instanceof File && jdFile.size > 0 ? jdFile : null
   if (file && file.size > MAX_FILE_SIZE) {
-    return { ok: false, error: "File must be under 5 MB." }
+    return { ok: false, error: "File must be under 4 MB." }
   }
+  if (pitchText.length > 2000) return { ok: false, error: "Message must be under 2000 characters." }
 
   const settings = await getCachedSiteSettings().catch(() => null)
   const identity = buildIdentity(settings)
@@ -88,7 +89,7 @@ export async function submitTalentInquiry(formData: FormData): Promise<TalentInq
       attachments = [{ filename: file.name, content: buffer }]
     }
 
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from,
       to,
       subject: "[thefalcon.dev] New talent inquiry",
@@ -99,6 +100,8 @@ export async function submitTalentInquiry(formData: FormData): Promise<TalentInq
       }),
       attachments,
     })
+    // The attachment exists only in this email, so a rejected send must reach the visitor.
+    if (error) throw new Error(error.message)
 
     return { ok: true }
   } catch (err) {

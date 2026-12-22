@@ -1,4 +1,5 @@
 import { revalidatePath, revalidateTag } from "next/cache"
+import { after } from "next/server"
 
 import { lexicalEditor } from "@payloadcms/richtext-lexical"
 import type { CollectionConfig } from "payload"
@@ -196,11 +197,12 @@ export const Posts: CollectionConfig = {
           return doc
         }
 
-        // Fire-and-forget so the admin save isn't blocked on Resend latency.
-        void (async () => {
+        // Runs after the response so the admin save isn't blocked on Resend latency.
+        const broadcast = async () => {
           try {
             const { sendPostBroadcast } = await import("@/lib/email/post-broadcast")
-            await sendPostBroadcast({ doc, payload: req.payload })
+            // Leave unstamped on failure so a re-publish can retry.
+            if (!(await sendPostBroadcast({ doc, payload: req.payload }))) return
 
             // Stamp the post so future re-publishes don't re-blast.
             // The context flag prevents this update from re-entering this branch.
@@ -221,7 +223,12 @@ export const Posts: CollectionConfig = {
               /* noop */
             }
           }
-        })()
+        }
+        try {
+          after(broadcast)
+        } catch {
+          void broadcast() // outside a Next.js request (scripts)
+        }
 
         return doc
       },

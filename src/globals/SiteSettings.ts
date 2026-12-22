@@ -57,36 +57,44 @@ export const SiteSettings: GlobalConfig = {
         const oldFilename = (media as { filename?: string }).filename ?? ""
         if (!oldFilename || oldFilename === RESUME_FILENAME) return data
 
-        // Copy to fixed key, then delete old object and update media record in parallel
         const client = buildS3Client()
         const bucket = process.env.R2_BUCKET_NAME!
-
-        await client.send(
-          new CopyObjectCommand({
-            Bucket: bucket,
-            CopySource: `${bucket}/${oldFilename}`,
-            Key: RESUME_FILENAME,
-            ContentType: "application/pdf",
-          }),
-        )
-
-        await Promise.all([
+        const copy = (from: string, to: string) =>
           client.send(
-            new DeleteObjectCommand({
+            new CopyObjectCommand({
               Bucket: bucket,
-              Key: oldFilename,
+              CopySource: `${bucket}/${encodeURIComponent(from)}`,
+              Key: to,
+              ContentType: "application/pdf",
             }),
-          ),
+          )
+        const rename = (id: string, filename: string) =>
           req.payload.update({
             collection: "media",
-            id: resumeId,
-            data: {
-              filename: RESUME_FILENAME,
-              url: `${process.env.R2_PUBLIC_URL}/${RESUME_FILENAME}`,
-            },
+            id,
+            data: { filename, url: `${process.env.R2_PUBLIC_URL}/${filename}` },
             overrideAccess: true,
-          }),
-        ])
+          })
+
+        // Media filenames are unique: move the previous resume off the fixed key first.
+        const { docs: holders } = await req.payload.find({
+          collection: "media",
+          where: { filename: { equals: RESUME_FILENAME } },
+          limit: 1,
+          overrideAccess: true,
+        })
+        if (holders[0]) {
+          const archived = `resume-${holders[0].id}.pdf`
+          await copy(RESUME_FILENAME, archived).catch((err: Error) => {
+            if (err.name !== "NoSuchKey") throw err
+          })
+          await rename(String(holders[0].id), archived)
+        }
+
+        await copy(oldFilename, RESUME_FILENAME)
+        await rename(resumeId, RESUME_FILENAME)
+        // Last, so a failure above never leaves a record pointing at a deleted object.
+        await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: oldFilename }))
 
         return data
       },
