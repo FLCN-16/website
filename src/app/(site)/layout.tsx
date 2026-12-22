@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { unstable_cache } from "next/cache"
+import { draftMode } from "next/headers"
 import { Inter, JetBrains_Mono } from "next/font/google"
+import { redirect } from "next/navigation"
 
 import { GoogleTagManager } from "@next/third-parties/google"
 import config from "@payload-config"
@@ -87,6 +89,9 @@ const getCachedTalentForm = unstable_cache(
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [settings, talentForm] = await Promise.all([getCachedSiteSettings().catch(() => null), getCachedTalentForm().catch(() => null)])
+
+  // Checked here, not in the proxy: this is cached, a proxy check costs a function call per request.
+  if (settings?.maintenanceMode?.enabled && !(await draftMode()).isEnabled) redirect("/maintenance")
 
   const identity = buildIdentity(settings)
 

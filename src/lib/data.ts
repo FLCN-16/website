@@ -595,6 +595,7 @@ export const getCachedLegalPage = (slug: string) => _getCachedLegalPage(slug)
 // ─── Site Settings ────────────────────────────────────────────────────────────
 
 export interface RawSiteSettings {
+  maintenanceMode?: { enabled?: boolean | null; message?: string | null } | null
   availability?: { available?: boolean | null; label?: string | null } | null
   headline?: string | null
   subheadline?: string | null
@@ -630,7 +631,7 @@ const _getCachedSiteSettings = unstable_cache(
     return result as unknown as RawSiteSettings
   },
   ["site-settings"],
-  { tags: [CACHE_TAGS.home], revalidate: false },
+  { tags: [CACHE_TAGS.siteSettings], revalidate: false },
 )
 
 export async function getCachedSiteSettings(): Promise<RawSiteSettings | null> {

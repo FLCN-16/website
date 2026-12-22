@@ -54,32 +54,6 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
-  try {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
-    if (siteUrl && !request.cookies.get("payload-token")) {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 1500)
-      try {
-        const res = await fetch(`${siteUrl}/api/globals/site-settings`, {
-          signal: controller.signal,
-          next: { revalidate: 60 },
-        })
-        if (res.ok) {
-          const settings = await res.json()
-          const mm = settings?.maintenanceMode as { enabled?: boolean | null } | null | undefined
-          if (mm?.enabled) {
-            // Maintenance page doesn't need the banner cookie
-            return NextResponse.redirect(new URL("/maintenance", request.url))
-          }
-        }
-      } finally {
-        clearTimeout(timeout)
-      }
-    }
-  } catch {
-    // CMS unreachable or timed out — fail open
-  }
-
   // Keep the historical ?tag= URLs working while moving single-tag archives
   // to stable paths. Preserve attribution parameters across the redirect.
   if (pathname === "/writing") {

@@ -94,7 +94,7 @@ export const SiteSettings: GlobalConfig = {
     afterChange: [
       ({ doc }) => {
         try {
-          revalidateTag(CACHE_TAGS.home, "max")
+          revalidateTag(CACHE_TAGS.siteSettings, { expire: 0 })
         } catch {
           // not in Next.js request context
         }

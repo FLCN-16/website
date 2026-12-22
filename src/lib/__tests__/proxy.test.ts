@@ -1,12 +1,23 @@
 import { NextRequest } from "next/server"
 
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { proxy, config as proxyConfig } from "@/proxy"
 
 describe("src/proxy", () => {
   it("matches /writing/<slug> and excludes /writing-md/", () => {
     expect(proxyConfig.matcher[0]).toContain("writing-md/")
+  })
+
+  it("never makes a network call per page request", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://beta.thefalcon.dev")
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"))
+
+    await proxy(new NextRequest("https://beta.thefalcon.dev/work"))
+
+    expect(fetchSpy).not.toHaveBeenCalled()
+    fetchSpy.mockRestore()
+    vi.unstubAllEnvs()
   })
 
   it("rewrites LLM requests on /writing/<slug> to /writing-md/<slug> with Vary header", async () => {
