@@ -13,8 +13,13 @@ export function PostFaqs({ faqs }: { faqs: RawPostDoc["faqs"] }) {
         {faqs.map((faq, i) => (
           <AccordionItem key={faq.id ?? i} value={faq.id ?? String(i)}>
             <AccordionTrigger className="py-4 text-lg font-semibold tracking-tight">{faq.question}</AccordionTrigger>
-            {/* forceMount keeps closed answers in the HTML for search engines; CSS hides them. */}
-            <AccordionContent forceMount containerClassName="data-closed:hidden" className="pb-5 text-base leading-relaxed whitespace-pre-line">
+            {/* forceMount keeps closed answers in the HTML for search engines; CSS hides them.
+                Height is auto because Radix measures a hidden panel as 0 and would clip the answer. */}
+            <AccordionContent
+              forceMount
+              containerClassName="data-closed:hidden data-open:animate-none"
+              className="h-auto pb-5 text-base leading-relaxed whitespace-pre-line"
+            >
               {faq.answer}
             </AccordionContent>
           </AccordionItem>

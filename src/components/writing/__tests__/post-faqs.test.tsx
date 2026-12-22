@@ -26,5 +26,8 @@ describe("PostFaqs", () => {
     fireEvent.click(screen.getByRole("button", { name: "First?" }))
     fireEvent.click(screen.getByRole("button", { name: "Second?" }))
     expect([isOpen("First?"), isOpen("Second?")]).toEqual(["false", "true"])
+    // happy-dom has no layout, so pin the class that stops the measured (0px) height clipping the answer.
+    expect(screen.getByText("Two.").className).toContain("h-auto")
+    expect(screen.getByText("Two.").className).not.toContain("accordion-content-height")
   })
 })
