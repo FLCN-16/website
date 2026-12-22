@@ -26,6 +26,7 @@ export interface RawPostDoc {
   // string[] after the tags migration; Array<{ tag }> for docs not yet migrated
   tags?: Array<string | { tag?: string | null }> | null
   body?: unknown
+  faqs?: Array<{ id?: string | null; question: string; answer: string }> | null
   updatedAt: string
   meta?: {
     title?: string | null

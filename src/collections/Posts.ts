@@ -82,6 +82,17 @@ export const Posts: CollectionConfig = {
                 features: ({ defaultFeatures }) => [...defaultFeatures, CodeHighlightFeature()],
               }),
             },
+            {
+              name: "faqs",
+              label: "FAQs",
+              type: "array",
+              labels: { singular: "FAQ", plural: "FAQs" },
+              admin: { description: "Shown in an FAQ section at the bottom of the article." },
+              fields: [
+                { name: "question", type: "text", required: true },
+                { name: "answer", type: "textarea", required: true },
+              ],
+            },
           ],
         },
       ],

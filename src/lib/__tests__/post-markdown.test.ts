@@ -313,3 +313,16 @@ describe("GET /writing-md/[slug]", () => {
     })
   })
 })
+
+describe("buildPostMarkdown FAQs", () => {
+  const post = { id: "1", title: "T", slug: "t", updatedAt: "2026-01-01T00:00:00.000Z" }
+
+  it("appends FAQs after the body", () => {
+    const md = buildPostMarkdown({ post: { ...post, faqs: [{ question: "Why?", answer: "Because." }] }, identity: TEST_IDENTITY })
+    expect(md.endsWith("## FAQ\n\n### Why?\n\nBecause.\n")).toBe(true)
+  })
+
+  it("omits the section when there are none", () => {
+    expect(buildPostMarkdown({ post: { ...post, faqs: [] }, identity: TEST_IDENTITY })).not.toContain("## FAQ")
+  })
+})

@@ -393,5 +393,9 @@ export function buildPostMarkdown({ post, identity }: { post: RawPostDoc; identi
     sections.push(bodyMarkdown)
   }
 
+  if (post.faqs?.length) {
+    sections.push("## FAQ", ...post.faqs.flatMap((faq) => [`### ${toSingleLine(faq.question)}`, faq.answer.trim()]))
+  }
+
   return `${sections.join("\n\n")}\n`
 }
