@@ -7,6 +7,7 @@ import { RichText } from "@payloadcms/richtext-lexical/react"
 import { RefreshRouteOnSaveClient } from "@/components/refresh-route-on-save"
 import { WritingPost } from "@/components/sections/writing-post"
 import { JsonLd } from "@/components/structured-data/json-ld"
+import { PostFaqs } from "@/components/writing/post-faqs"
 import { richTextConverters } from "@/components/writing/richtext-converters"
 import { getCachedAdjacentPosts, getCachedPost, getCachedSiteSettings, getPreviewPost } from "@/lib/data"
 import { extractHeadings } from "@/lib/lexical-headings"
@@ -115,6 +116,7 @@ export default async function PostPage({ params }: PostPageProps) {
         next={adjacent.next}
       >
         <RichText data={post.body as Parameters<typeof RichText>[0]["data"]} converters={richTextConverters} />
+        <PostFaqs faqs={post.faqs} />
       </WritingPost>
     </>
   )
